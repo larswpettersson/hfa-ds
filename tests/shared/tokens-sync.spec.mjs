@@ -42,6 +42,11 @@ const SYNC = [{
       "--bg-success": { tool: "#1A5A42", token: "#2B5945" },
     },
   },
+}, {
+  // FETA uses the token names for its variables.
+  tool: "feta",
+  map: { "--background-base": "--background-base", "--background-elevated": "--background-elevated", "--background-sunken": "--background-sunken", "--foreground-base": "--foreground-base", "--foreground-muted": "--foreground-muted", "--foreground-subtle": "--foreground-subtle", "--brand-primary": "--brand-primary", "--brand-primary-subtle": "--brand-primary-subtle", "--info": "--info", "--success": "--success", "--warning": "--warning", "--error": "--error", "--background-info": "--background-info", "--background-success": "--background-success", "--background-warning": "--background-warning", "--background-error": "--background-error", "--brand-on-primary": "--brand-on-primary" },
+  knownDrift: { light: {}, dark: {} },
 }];
 
 for (const s of SYNC) {

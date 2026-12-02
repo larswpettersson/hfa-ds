@@ -12,6 +12,7 @@ const CASES = [
   { id: "stpa-workbench", ready: "#diagram g.node", offline: "workbench/stpa_offline.html", repo: "hfa-stpa" },
   { id: "hta", ready: ".task", offline: "hta_offline.html", repo: "hfa-hta" },
   { id: "bowtie", ready: ".card", offline: "Bowtie_offline.html", repo: "hfa-bowtie" },
+  { id: "feta", ready: ".node", offline: "FETA_offline.html", repo: "hfa-feta" },
 ];
 
 for (const c of CASES) {
