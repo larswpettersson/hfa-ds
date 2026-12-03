@@ -11,6 +11,9 @@ const TOOLS = [
   { id: "bowtie", api: "BowtieEditor", newAction: "newDiagram",
     edit: (page) => page.evaluate(() => { const s = BowtieEditor.getState(); s.hazard.label = "Edited hazard"; BowtieEditor.replaceState(s); }),
     content: (page) => page.evaluate(() => BowtieEditor.getState().hazard.label), example: "Hazard" },
+  { id: "feta", api: "FetaEditor", newAction: "newAnalysis",
+    edit: (page) => page.evaluate(() => { const s = FetaEditor.getState(); s.top.label = "Edited top event"; FetaEditor.replaceState(s); }),
+    content: (page) => page.evaluate(() => FetaEditor.getState().top.label), example: "Top event" },
 ];
 
 for (const t of TOOLS) {

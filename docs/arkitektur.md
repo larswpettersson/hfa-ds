@@ -278,9 +278,9 @@ Ett förslag från AI:n om nya kolumner (en patch med `columns`) väntar tills f
 
 ## 10. AI-panelen: en gemensam komponent med verktygsspecifik konfiguration
 
-AI-panelen finns i en enda fil, `ai-assist.js`, och används av HTA, Bowtie och STPA Workbench. Panelen sköter allt som ska vara lika i alla verktyg: leverantörerna (Claude, Gemini, Hugging Face och lokal modell), modellvalet, strömning av svar, Markdown-visning, indragbara svar, export till Markdown, ikonknappen som visar och döljer panelen (designprincip 4.7), Enter-regeln (4.6) och läget utan leverantör.
+AI-panelen finns i en enda fil, `ai-assist.js`, och används av HTA, Bowtie, STPA Workbench och FETA. Panelen sköter allt som ska vara lika i alla verktyg: leverantörerna (Claude, Gemini, Hugging Face och lokal modell), modellvalet, strömning av svar, Markdown-visning, indragbara svar, export till Markdown, ikonknappen som visar och döljer panelen (designprincip 4.7), Enter-regeln (4.6) och läget utan leverantör.
 
-**Originalet ligger i hfa-ds**, i `scripts/ai-panel/ai-assist.js`. Varje verktyg har en kopia: `hfa-hta/scripts/ai-assist.js`, `hfa-bowtie/scripts/ai-assist.js` och `hfa-stpa/workbench/ai-assist.js`. Kopiorna ändras aldrig för hand. Ändringar görs i originalet, och `npm run sync:ai-panel` i hfa-ds kopierar filen till verktygen (`npm run check:ai-panel` jämför bara). Testet `tests/shared/ai-panel-copies.spec.mjs` misslyckas om en kopia skiljer sig från originalet. Ett nytt verktyg läggs till i listan `TARGETS` i `scripts/ai-panel/sync.mjs`.
+**Originalet ligger i hfa-ds**, i `scripts/ai-panel/ai-assist.js`. Varje verktyg har en kopia: `hfa-hta/scripts/ai-assist.js`, `hfa-bowtie/scripts/ai-assist.js`, `hfa-stpa/workbench/ai-assist.js` och `hfa-feta/scripts/ai-assist.js`. Kopiorna ändras aldrig för hand. Ändringar görs i originalet, och `npm run sync:ai-panel` i hfa-ds kopierar filen till verktygen (`npm run check:ai-panel` jämför bara). Testet `tests/shared/ai-panel-copies.spec.mjs` misslyckas om en kopia skiljer sig från originalet. Ett nytt verktyg läggs till i listan `TARGETS` i `scripts/ai-panel/sync.mjs`.
 
 **Det som skiljer verktygen åt är konfiguration, inte kod.** Varje verktyg monterar panelen med `HFAAssist.mount({…})` när det byggs upp, och där anges:
 

@@ -278,9 +278,9 @@ An AI suggestion of new columns (a patch with `columns`) waits until suggestions
 
 ## 10. The AI Panel: One Shared Component with Per-Tool Configuration
 
-The AI panel is a single file, `ai-assist.js`, used by HTA, Bowtie and STPA Workbench. The panel does everything that should be the same in every tool: the providers (Claude, Gemini, Hugging Face and a local model), the model picker, streaming, Markdown rendering, foldable answers, export to Markdown, the icon button that shows and hides the panel (design principle 4.7), the Enter rule (4.6) and the state without a provider.
+The AI panel is a single file, `ai-assist.js`, used by HTA, Bowtie, STPA Workbench and FETA. The panel does everything that should be the same in every tool: the providers (Claude, Gemini, Hugging Face and a local model), the model picker, streaming, Markdown rendering, foldable answers, export to Markdown, the icon button that shows and hides the panel (design principle 4.7), the Enter rule (4.6) and the state without a provider.
 
-**The source is in hfa-ds**, in `scripts/ai-panel/ai-assist.js`. Each tool holds a copy: `hfa-hta/scripts/ai-assist.js`, `hfa-bowtie/scripts/ai-assist.js` and `hfa-stpa/workbench/ai-assist.js`. The copies are never edited by hand. A change is made in the source, and `npm run sync:ai-panel` in hfa-ds copies the file into the tools (`npm run check:ai-panel` only compares). The test `tests/shared/ai-panel-copies.spec.mjs` fails if a copy differs from the source. A new tool is added to the `TARGETS` list in `scripts/ai-panel/sync.mjs`.
+**The source is in hfa-ds**, in `scripts/ai-panel/ai-assist.js`. Each tool holds a copy: `hfa-hta/scripts/ai-assist.js`, `hfa-bowtie/scripts/ai-assist.js`, `hfa-stpa/workbench/ai-assist.js` and `hfa-feta/scripts/ai-assist.js`. The copies are never edited by hand. A change is made in the source, and `npm run sync:ai-panel` in hfa-ds copies the file into the tools (`npm run check:ai-panel` only compares). The test `tests/shared/ai-panel-copies.spec.mjs` fails if a copy differs from the source. A new tool is added to the `TARGETS` list in `scripts/ai-panel/sync.mjs`.
 
 **What differs between the tools is configuration, not code.** Each tool mounts the panel with `HFAAssist.mount({…})` when it is built up, and that call sets:
 
