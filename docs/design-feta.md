@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** första version byggd (2026-12-02) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [docs/kravunderlag.md](https://github.com/larswpettersson/hfa-feta/blob/main/docs/kravunderlag.md) i hfa-feta. Grafiken är inte ritad i Penpot än (projektet *HFA Feta*).
+**Status:** första version byggd (2026-12-02) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [kravunderlag-feta.md](kravunderlag-feta.md). Grafiken är inte ritad i Penpot än (projektet *HFA Feta*). Engelsk version: [design-feta.en.md](design-feta.en.md).
 
 De generella reglerna står i designprinciperna ([4.3 New](designprinciper.md), [4.4 Open… och Save](designprinciper.md), [4.10 titelraden](designprinciper.md), [4.14 ångra och gör om](designprinciper.md), [4.15 datafilen beskriver sitt format](designprinciper.md) och [5.2](designprinciper.md)). Det här dokumentet beskriver det som gäller för FETA.
 
