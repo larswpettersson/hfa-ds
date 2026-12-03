@@ -1,4 +1,4 @@
-# Architecture: The HFA Family (hfa-ds, hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd)
+# Architecture: The HFA Family (hfa-ds, hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd, hfa-feta)
 
 > **Status:** All tools and their data models are under development. File formats and data structures may change without backward compatibility, and the tools should therefore not be used for production analyses.
 
@@ -10,6 +10,7 @@
 | Bowtie | [larswpettersson.github.io/hfa-bowtie/Bowtie.html](https://larswpettersson.github.io/hfa-bowtie/Bowtie.html) · [standalone offline file](https://larswpettersson.github.io/hfa-bowtie/Bowtie_offline.html) | Runnable, under development |
 | STPA Workbench | [larswpettersson.github.io/hfa-stpa/workbench/](https://larswpettersson.github.io/hfa-stpa/workbench/) | Runnable, under development; being adapted for cumulative, step-by-step AI-supported analysis |
 | RBD (Reliability Block Diagram) | No live version – see the [hfa-rbd repository](https://github.com/larswpettersson/hfa-rbd) | Early design stage, not runnable |
+| FETA (Fault and Event Tree Analysis) | [larswpettersson.github.io/hfa-feta/FETA.html](https://larswpettersson.github.io/hfa-feta/FETA.html) · [standalone offline file](https://larswpettersson.github.io/hfa-feta/FETA_offline.html) | Runnable, first version (2026-12-02) |
 
 The live versions are published through GitHub Pages. They are ordinary web pages with no server behind them: whatever is entered stays in the browser and leaves it only if the user exports it (see section 1).
 
@@ -27,7 +28,7 @@ These requirements drive the technical choices in every tool repository:
 | Requirement | Architectural choice |
 |---|---|
 | No installation | Each tool consists of one or a few HTML files with plain JavaScript and CSS. Nothing needs to be built, installed or run on a server. A modern web browser is enough. |
-| Works without a network | The pages fetch nothing from the internet (no outside scripts, fonts or services) for their basic functions. HTA and Bowtie are also available as a single self-contained file (`hta_offline.html`, `Bowtie_offline.html`) with the script inlined; the STPA Workbench is already a single file. The file can be transferred to an isolated environment and opened directly via `file://`. |
+| Works without a network | The pages fetch nothing from the internet (no outside scripts, fonts or services) for their basic functions. HTA, Bowtie and FETA are also available as a single self-contained file (`hta_offline.html`, `Bowtie_offline.html`, `FETA_offline.html`) with the script inlined; the STPA Workbench is already a single file. The file can be transferred to an isolated environment and opened directly via `file://`. |
 | Confidentiality | There is no server and no database. The analysis exists only in the browser's memory and is saved when the user exports it to a JSON file on their own computer. `localStorage` is used only for preferences (theme, column selection, panel width, etc.). |
 | Confidentiality with AI support | AI support in the STPA Workbench is optional; the editor, diagram and safety-case tables work without a language model. If a cloud provider (Claude, Gemini) is selected, the structure is sent to that provider, and so are images attached to a question (planned, section 7). For confidential analyses, a model running locally (Ollama, LM Studio, LocalAI) should be used. Then no data leaves the computer or the organisation's own network. Images require a local model that reads images. |
 
@@ -35,13 +36,14 @@ This choice is deliberate. Because the tools have no build step and use no exter
 
 ## 2. Purpose and Structure
 
-This document describes the architecture of five related repositories within the Human Factors Analysis (HFA) family:
+This document describes the architecture of six related repositories within the Human Factors Analysis (HFA) family:
 
 - **hfa-ds** – Design system repository. Contains no runnable applications. It is the source of truth for design tokens (colours, typography, corner radii, etc.) and holds scripts that keep a central design library in Penpot and the tools' own Penpot files up to date. It also holds shared automated tests (Playwright) that run against the tools in the other repositories. The scripts run on Node.js and need no other packages.
 - **hfa-hta** – Standalone web tool for Hierarchical Task Analysis (HTA) combined with Tabular Task Analysis (TTA) and HEI fields. The main editor is `HTA.html`, with its logic in `scripts/hta-app.js`. Export to JSON and to CSV (for Excel and SmartArt), undo/redo, keyboard shortcuts and a help dialog. The data model is version 2.
 - **hfa-bowtie** – Standalone web tool for drawing and editing bowtie diagrams (causes → top event → consequences, with preventive and recovery barriers). The logic lives in `scripts/bowtie-app.js`. The example data is based on a signal passed at danger (SPAD, Swedish OSPA) scenario. Printing scales the diagram to a single A4 landscape page. The data model is version 1.
 - **hfa-stpa** – Support for System-Theoretic Process Analysis (STPA). Its core is the **STPA Workbench** (`workbench/index.html`), a single-file application with a JSON editor for the control structure, an automatically drawn SVG diagram, tables for losses, hazards, unsafe control actions (UCAs) and safety constraints, and an analysis chat with a language model of choice. The repository also contains `mermaid-stpa`, a separate Mermaid diagram plugin for STPA control structures (a separate TypeScript package with its own build step, which the Workbench does not use).
 - **hfa-rbd** – Tool for Reliability Block Diagrams (RBD). It is at an **early design stage and is not runnable**. Its current content is a three-panel interface shell (library, canvas, analysis) with static sample content, `styles/rbd.css` and an initial `scripts/rbd-app.js`.
+- **hfa-feta** – Standalone web tool for cause-consequence diagrams (Fault and Event Tree Analysis): a top event, the cause side as a fault tree and the consequence side with the same gates, mirrored. AND and OR gates, transfers, IEC 61025 symbols, repeated events, barrier links with status colour, minimal cut sets and optional quantification. The logic lives in `scripts/feta-app.js`. Requirements: [kravunderlag-feta.en.md](kravunderlag-feta.en.md); design: [design-feta.en.md](design-feta.en.md). The data model is version 1.
 
 The shared purpose is to support safety and human factors analysis through separate, focused in-browser editors, while visual consistency (colours, fonts, component appearance) is maintained through a shared design system in Penpot, sourced from `hfa-ds`.
 
@@ -59,6 +61,7 @@ The shared purpose is to support safety and human factors analysis through separ
 | Bowtie | `Bowtie.html` | `Bowtie_offline.html` | JSON v1 | JSON export/import, print | Runnable, under development |
 | STPA Workbench | `workbench/index.html` (+ `ai-assist.js`) | `workbench/stpa_offline.html` | JSON (losses, hazards, constraints, UCAs, control structure, actuators, sensors) | JSON export/import, chat export as Markdown | Runnable, under development; transition to cumulative analysis in progress |
 | RBD | `RBD.html` | – | Draft | – | Early design stage, not runnable |
+| FETA | `FETA.html` | `FETA_offline.html` | JSON v1 (top event, consequences, `events`) | JSON export/import | Runnable, first version |
 
 All data models are under development. Exported files may need to be converted or recreated when the models change.
 
@@ -133,7 +136,7 @@ flowchart TB
 
 - `hfa-ds` is the only repository with a build step (check tokens → package them for Penpot → generate CSS) and the only one that sends changes to Penpot through MCP.
 - Penpot is the centre: tokens come in from `hfa-ds` and are then shared as a component library with each tool's Penpot file (Bowtie, HTA, STPA, RBD).
-- `hfa-hta`, `hfa-bowtie` and the STPA Workbench are built the same way: one HTML page, JavaScript that keeps all data in memory, and import/export of JSON files to save the work (no server, no database).
+- `hfa-hta`, `hfa-bowtie`, `hfa-feta` and the STPA Workbench are built the same way: one HTML page, JavaScript that keeps all data in memory, and import/export of JSON files to save the work (no server, no database).
 - Dashed lines show steps done by hand or not needed when the tool is in use (design → code, test → tool, optional AI call). Solid lines show steps handled by scripts.
 
 ## 5. Sequence Diagram – How a Changed Token Reaches a Tool
@@ -290,6 +293,6 @@ The AI panel is a single file, `ai-assist.js`, used by HTA, Bowtie and STPA Work
 
 A future tool therefore gets the same panel by loading `ai-assist.js` and calling `mount` with its own configuration. The provider settings (keys, models, address) are shared by the tools under `hfa-ai:providers` when they run from the same origin.
 
-**Offline files.** The tools must still work as one file. `npm run build:offline -- <tool.html> <output.html>` (the script `scripts/build/inline-offline.mjs`) inlines every `<script src="…"></script>` that stands on a line of its own. HTA and Bowtie have their offline files (`hta_offline.html`, `Bowtie_offline.html`) built this way, and STPA has `workbench/stpa_offline.html`. Rebuild when `ai-assist.js` or the tool's HTML changes.
+**Offline files.** The tools must still work as one file. `npm run build:offline -- <tool.html> <output.html>` (the script `scripts/build/inline-offline.mjs`) inlines every `<script src="…"></script>` that stands on a line of its own. HTA, Bowtie and FETA have their offline files (`hta_offline.html`, `Bowtie_offline.html`, `FETA_offline.html`) built this way, and STPA has `workbench/stpa_offline.html`. Rebuild when `ai-assist.js` or the tool's HTML changes.
 
 STPA Workbench no longer has a provider or MCP layer of its own; it was removed when the tool moved to the shared panel.

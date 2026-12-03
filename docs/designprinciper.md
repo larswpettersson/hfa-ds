@@ -10,7 +10,7 @@ Designbeslut som gäller alla HFA-verktyg (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rb
 
 Verktygen används i två situationer:
 
-- **Analys:** en analytiker eller en arbetsgrupp gör en STPA, HTA, bowtie eller RBD.
+- **Analys:** en analytiker eller en arbetsgrupp gör en STPA, HTA, bowtie, RBD eller ett orsak-konsekvensdiagram (FETA).
 - **Möten:** status för säkerhetsrelaterade förlopp presenteras och diskuteras, ofta på projektor och med deltagare som inte själva använder verktyget.
 
 Båda situationerna kräver att verktyget går att förstå direkt, utan introduktion.
@@ -417,6 +417,7 @@ AI-stödet utgår från analysen som är öppen. Ligger det en stor eller domän
   - **STPA:** en förlust, en fara, ett säkerhetskrav, två styrenheter i hierarki med processmodell (variabler och antaganden), en styrd process, en aktuator, en sensor, styråtgärder och återkopplingar (även via aktuator och sensor) och en UCA.
   - **HTA:** ett övergripande mål, två deluppgifter varav en med två operationer, TTA-kolumnerna med beskrivningar, en ifylld rad och övriga tomma.
   - **Bowtie:** fara, topphändelse, två orsaker, två konsekvenser, en förebyggande och en återställande barriär med styrka och status, och en barriär som skyddar två vägar.
+  - **FETA:** topphändelse med ELLER-grind, en mellanhändelse med OCH-grind över en grundhändelse, en länkad och upprepad barriärhändelse och en hus-händelse, en outvecklad händelse och två konsekvenser, varav en med den upprepade händelsen.
 - **AI-samtalet rensas samtidigt**, eftersom tidigare frågor och svar gäller den gamla analysen.
 - **New frågar först**, eftersom hela analysen ersätts (4.2), och ändringen går att ångra med Ctrl/⌘+Z. Finns osparade ändringar påminner frågan om **Save**.
 - Exempel och förval, som ACA759 eller STPA-workbenchens förval, laddas som tidigare. New är det neutrala startläget.
@@ -438,6 +439,7 @@ Analysfilen hanteras på samma sätt i alla verktyg, som i de flesta program (Wi
 | STPA | Saknas; bara *Load preset…* och *New chat* (rensar bara samtalet) | **Open…** och **Save** |
 | HTA | **New** (2026-11-04) | **Open…** och **Save**; Open… frågar om osparade ändringar |
 | Bowtie | **New** (2026-11-04) | **Open…** och **Save**; Open… frågar om osparade ändringar |
+| FETA | **New** (2026-12-02) | **Open…** och **Save**; Open… frågar om osparade ändringar |
 | Penpot (HFA DS) | **New** (komponenten Action Button) | **Open…** och **Save** (komponenten Action Button) |
 
 Införs i verktygen efter hand.
@@ -496,7 +498,7 @@ Varje verktyg har en titelrad överst, lika i alla verktyg:
 - **Alla verktyg har samma knappar** i titelraden, även när ett verktyg inte använder alla. *Undo* fungerar i alla verktyg (4.14). Det är bara appnamnet som skiljer.
 - **Raden är responsiv i verktygen.** Bredden 1440 px gäller bara komponenten *Title bar* i HFA DS (varianterna `Tool` = STPA, HTA, Bowtie); i verktyget fyller raden bredden och den högra gruppen ligger kvar längst till höger.
 
-**Nuläge (2026-11-12):** titelraden med 28 px höga knappar är byggd i HTA, Bowtie och STPA, och temaväxlaren (komponenten *Theme*, 44 × 24, `role="switch"` med namnet *Dark theme*) ersätter knappen *Theme* i alla tre; testet `tests/shared/theme-toggle.spec.mjs` kontrollerar det. De gamla verktygsfälten (komponenten *Toolbar*) ligger kvar i HFA DS.
+**Nuläge (2026-11-12):** titelraden med 28 px höga knappar är byggd i HTA, Bowtie och STPA, och temaväxlaren (komponenten *Theme*, 44 × 24, `role="switch"` med namnet *Dark theme*) ersätter knappen *Theme* i alla tre; testet `tests/shared/theme-toggle.spec.mjs` kontrollerar det. FETA (2026-12-02) har samma titelrad och temaväxlare. De gamla verktygsfälten (komponenten *Toolbar*) ligger kvar i HFA DS.
 
 ### 4.11 Dragfält mellan paneler
 
@@ -554,6 +556,7 @@ Alla verktyg ångrar och gör om på samma sätt:
 | HTA | Ja | Ctrl/⌘+Shift+Z och Ctrl+Y | 100 |
 | STPA | Ja | Ctrl/⌘+Shift+Z och Ctrl+Y (2026-11-14) | 200 |
 | Bowtie | Ja (2026-11-14) | Ctrl/⌘+Shift+Z och Ctrl+Y | 100 |
+| FETA | Ja (2026-12-02) | Ctrl/⌘+Shift+Z och Ctrl+Y | 100 |
 
 Reglerna om textfält, statusmeddelanden och osparade ändringar är byggda och testade i Bowtie (`tests/bowtie/undo.spec.mjs`); de är inte kontrollerade i HTA och STPA.
 
@@ -567,7 +570,7 @@ Ett verktygs JSON-fil börjar med en **`$comment`**: en lista med korta texter s
 - **En begränsning kontrolleras också när filen öppnas.** En text över gränsen i en öppnad fil behålls, men användaren varnas, som när man skriver (`BOWTIE-FILE-3`).
 - **AI-stödet får samma begränsningar** i sina instruktioner, så att dess förslag håller sig inom dem.
 
-**Nuläge (2026-11-16):** byggt i Bowtie och HTA, vars data- och fixturfiler har kommentaren. STPA:s Save skriver den inte än, och hfa-stpa har inga JSON-datafiler i repot.
+**Nuläge (2026-11-16):** byggt i Bowtie och HTA, vars data- och fixturfiler har kommentaren. STPA:s Save skriver den inte än, och hfa-stpa har inga JSON-datafiler i repot. FETA (2026-12-02) skriver `$comment` först vid Save (`FETA-FILE-1`) och kontrollerar textgränsen på 200 tecken när en fil öppnas.
 
 ## 5. Navigera, markera och flytta objekt
 
@@ -678,6 +681,7 @@ När samma modell visas i två vyer, till exempel diagrammet och TTA-tabellen i 
 | STPA | Saknas | – | Klick i diagrammet visar raden i strukturtabellen | Shift+klick på block, styråtgärder och återkopplingar (kopplingarna bör i stället nås via tabellen, 5.1) | Saknas (diagrammet placerar själv) | Diagrammet placerar själv | – |
 | HTA | Efter trädet: ↑ förälder, ↓ nästa i trädordning, ←/→ bara bland syskon | Musen tar inte bort tangentbordets indikering | Med musen i båda riktningarna; med tangentbordet saknas det, och Tab går mellan textfälten i uppgifterna | Saknas (en uppgift åt gången) | Saknas; vanliga pilar flyttar en markerad uppgift | Trädet placerar själv | – |
 | Bowtie | Egna regler per objekttyp | Musen tar inte bort tangentbordets indikering | – (ingen tabell) | Shift+klick på barriärer, Ctrl/⌘+klick på kort | ←/→ flyttar markerade barriärer, Alt+↑/↓ flyttar kort | Ja | Ja: förebyggande och återställande barriärer flyttas inte tillsammans |
+| FETA | Följer skärmen (5.2), mellanslag väljer | Musen och pilarna flyttar samma indikering (5.3) | – (ingen tabell) | Saknas | Saknas (diagrammet placerar själv) | Diagrammet placerar själv | – |
 
 ### 5.10 Bygga och ändra strukturen i diagrammet
 
@@ -728,7 +732,7 @@ Samma i alla verktyg, för varje objekt som har en text: en uppgift i HTA, en or
 - **Vad ett verktygstips visar:** texten i elementets `data-tip`-attribut, som vilket element som helst i vilket verktyg som helst kan använda (en knapps förklaring, en förkortning), eller annars hela texten i ett objekt vars text är kortad med `...`. En text som inte är kortad får inget verktygstips.
 - **Den röda kvadraten i titelraden** (4.10) är primärfärgen som en variabel verktyget måste definiera i båda teman. Testet `tests/shared/brand-mark.spec.mjs` kontrollerar kvadraten och att titelradens kommandon följer efter namnet från vänster i alla verktyg.
 
-**Nuläge (2026-11-15):** byggt i HTA och Bowtie, med testerna `tests/hta/select-edit.spec.mjs`, `tests/bowtie/select-link.spec.mjs` och `tests/bowtie/edit-focus.spec.mjs`. Efter den första granskningen rättades följande i båda verktygen: tangenterna blev kvar i AI-fältet efter ett klick på ett objekt, orsaken till en tidigare Enter läckte över till nästa blur, och Tab kastade redigeringen. I HTA ersatte dessutom Ctrl+Z under redigering en annan uppgifts text, och ett klick på en annan uppgifts id under redigering markerade den inte. STPA markerar redan vid klick och redigerar med Enter (`STPA-SEL-1` till `STPA-SEL-7`) och har egen cellredigering (5.9). Efter den andra granskningen visar verktygstipset hela texten och rullar, går att hovra, döljs när fokus lämnar och läggs aldrig ovanpå sitt objekt. Kortningen till 100 tecken, gränsen på 300 tecken och verktygstipset är byggda bara i Bowtie; `data-tip` är kroken för de andra verktygen.
+**Nuläge (2026-11-15, FETA 2026-12-02):** byggt i HTA, Bowtie och FETA (`FETA-NAV-1`), med testerna `tests/hta/select-edit.spec.mjs`, `tests/bowtie/select-link.spec.mjs` och `tests/bowtie/edit-focus.spec.mjs`. Efter den första granskningen rättades följande i båda verktygen: tangenterna blev kvar i AI-fältet efter ett klick på ett objekt, orsaken till en tidigare Enter läckte över till nästa blur, och Tab kastade redigeringen. I HTA ersatte dessutom Ctrl+Z under redigering en annan uppgifts text, och ett klick på en annan uppgifts id under redigering markerade den inte. STPA markerar redan vid klick och redigerar med Enter (`STPA-SEL-1` till `STPA-SEL-7`) och har egen cellredigering (5.9). Efter den andra granskningen visar verktygstipset hela texten och rullar, går att hovra, döljs när fokus lämnar och läggs aldrig ovanpå sitt objekt. Kortningen till 100 tecken, gränsen på 300 tecken och verktygstipset är byggda bara i Bowtie; `data-tip` är kroken för de andra verktygen.
 
 ### 5.12 Kortkommandon och webbläsaren
 
