@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** första version byggd (2026-12-02) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [kravunderlag-feta.md](kravunderlag-feta.md). Grafiken är inte ritad i Penpot än (projektet *HFA Feta*). Engelsk version: [design-feta.en.md](design-feta.en.md).
+**Status:** första version byggd (2026-12-02), AI-panelen och mittkolumnen (2026-12-03) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [kravunderlag-feta.md](kravunderlag-feta.md). Grafiken är inte ritad i Penpot än (projektet *HFA Feta*). Engelsk version: [design-feta.en.md](design-feta.en.md).
 
 De generella reglerna står i designprinciperna ([4.3 New](designprinciper.md), [4.4 Open… och Save](designprinciper.md), [4.10 titelraden](designprinciper.md), [4.14 ångra och gör om](designprinciper.md), [4.15 datafilen beskriver sitt format](designprinciper.md) och [5.2](designprinciper.md)). Det här dokumentet beskriver det som gäller för FETA.
 
@@ -20,6 +20,9 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 8. **Upprepade händelser** är samma händelse (samma id i `events`). En textändring gäller alla och ger en varning. Beräkningen räknar dem inte som oberoende.
 9. **Kvantifiering** är valfri. Med sannolikhet på alla grund- och outvecklade händelser visas exakta sannolikheter (Shannon-expansion över de upprepade händelserna); annars är analysen kvalitativ. Minimala snittmängder för topphändelsen visas alltid.
 10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 1) med `$comment` först (4.15).
+11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Event** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger. Dragfält mellan kolumnerna (4.11) byggs senare, för alla verktyg samtidigt.
+12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras.
+13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet.
 
 ## 3. Krav i Gherkin
 
@@ -181,15 +184,49 @@ Feature: Ångra och gör om
     And Ctrl/⌘+Shift+Z tar bort den igen
 ```
 
+### FETA-AI: AI-panelen
+
+```gherkin
+Feature: AI-panelen
+  @FETA-AI-1
+  Scenario: Analysen, resultaten och markeringen följer med frågan
+    Given AI-panelen "FETA analysis" är öppen och E2 är vald
+    When användaren ställer en fråga
+    Then frågan har med analysen, de minimala snittmängderna och sannolikheterna
+    And scopet är "E2 Barrier X fails"
+
+  @FETA-AI-2
+  Scenario: En patch från svaret tillämpas som ett steg
+    Given svaret har en patch som lägger till E9 under G1 och tar bort E4
+    When användaren väljer Apply to diagram
+    Then analysen har E9 under G1 och inte E4
+    And Ctrl/⌘+Z ångrar hela patchen
+
+  @FETA-AI-3
+  Scenario: En patch som gör modellen felaktig tillämpas inte
+    Given svaret har en patch som pekar på en händelse som inte finns
+    When användaren väljer Apply to diagram
+    Then analysen är oförändrad
+```
+
+### FETA-VIEW: mittkolumnen
+
+```gherkin
+Feature: Mittkolumnen
+  @FETA-VIEW-1
+  Scenario: Event och Results ligger mellan diagrammet och AI-panelen och fälls ihop med ▾
+    Then Event och Results ligger till höger om diagrammet och till vänster om AI-panelen
+    When användaren klickar på ▾ Results
+    Then Results visar bara rubriken
+    And valet finns kvar när sidan laddas om
+```
+
 ### Senare
 
 ```gherkin
 Feature: Senare
   @FETA-LATER-1 @later
   Scenario: Export till Open-PSA MEF och Mermaid
-
-  @FETA-LATER-2 @later
-  Scenario: AI-panelen, med stöd för formuleringen "Barriär X fallerar"
 
   @FETA-LATER-3 @later
   Scenario: Barriärbiblioteket och HFA Hub: länkar åt båda håll, STPA-UCA som händelser, RARA-sannolikheter från HTA

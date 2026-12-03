@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** first version built (2026-12-02) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The graphics are not drawn in Penpot yet (the project *HFA Feta*). Swedish version: [design-feta.md](design-feta.md).
+**Status:** first version built (2026-12-02), the AI panel and the middle column (2026-12-03) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The graphics are not drawn in Penpot yet (the project *HFA Feta*). Swedish version: [design-feta.md](design-feta.md).
 
 The general rules are in the design principles ([4.3 New](design-principles.md), [4.4 Open… and Save](design-principles.md), [4.10 the title bar](design-principles.md), [4.14 undo and redo](design-principles.md), [4.15 a data file describes its own format](design-principles.md) and [5.2](design-principles.md)). This document describes what applies to FETA.
 
@@ -20,6 +20,9 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 8. **Repeated events** are the same event (the same id in `events`). A text change applies to all and gives a warning. The calculation does not count them as independent.
 9. **Quantification** is optional. With a probability on every basic and undeveloped event, exact probabilities are shown (Shannon expansion over the repeated events); otherwise the analysis is qualitative. The minimal cut sets of the top event are always shown.
 10. **File format:** its own JSON (`format: "hfa-feta"`, version 1) with `$comment` first (4.15).
+11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Event** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right. Drag bars between the columns (4.11) are built later, for all tools at once.
+12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step.
+13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation.
 
 ## 3. Requirements in Gherkin
 
@@ -181,15 +184,49 @@ Feature: Undo and redo
     And Ctrl/⌘+Shift+Z deletes it again
 ```
 
+### FETA-AI: the AI panel
+
+```gherkin
+Feature: The AI panel
+  @FETA-AI-1
+  Scenario: The analysis, the results and the selection go with the question
+    Given the AI panel "FETA analysis" is open and E2 is selected
+    When the user asks a question
+    Then the question carries the analysis, the minimal cut sets and the probabilities
+    And the scope is "E2 Barrier X fails"
+
+  @FETA-AI-2
+  Scenario: A patch from the answer is applied as one step
+    Given the answer has a patch that adds E9 under G1 and removes E4
+    When the user chooses Apply to diagram
+    Then the analysis has E9 under G1 and no E4
+    And Ctrl/⌘+Z undoes the whole patch
+
+  @FETA-AI-3
+  Scenario: A patch that breaks the model is not applied
+    Given the answer has a patch that points to an event that does not exist
+    When the user chooses Apply to diagram
+    Then the analysis is unchanged
+```
+
+### FETA-VIEW: the middle column
+
+```gherkin
+Feature: The middle column
+  @FETA-VIEW-1
+  Scenario: Event and Results lie between the diagram and the AI panel and close with ▾
+    Then Event and Results are to the right of the diagram and to the left of the AI panel
+    When the user clicks ▾ Results
+    Then Results shows only its heading
+    And the choice remains when the page is reloaded
+```
+
 ### Later
 
 ```gherkin
 Feature: Later
   @FETA-LATER-1 @later
   Scenario: Export to Open-PSA MEF and Mermaid
-
-  @FETA-LATER-2 @later
-  Scenario: The AI panel, with support for the phrasing "Barrier X fails"
 
   @FETA-LATER-3 @later
   Scenario: The barrier library and HFA Hub: links in both directions, STPA UCAs as events, RARA probabilities from HTA
