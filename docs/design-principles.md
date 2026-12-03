@@ -498,7 +498,7 @@ Every tool has a title bar at the top, the same in all tools:
 - **All tools have the same buttons** in the title bar, even when a tool does not use all of them. *Undo* works in all tools (4.14). Only the application name differs.
 - **The bar is responsive in the tools.** The width 1440 px applies only to the component *Title bar* in HFA DS (the variants `Tool` = STPA, HTA, Bowtie); in a tool the bar fills the width and the right group stays at the far right.
 
-**Current state (2026-11-12):** the title bar with 28 px buttons is built in HTA, Bowtie and STPA, and the theme switch (the component *Theme*, 44 × 24, `role="switch"` named *Dark theme*) replaces the *Theme* button in all three; the test `tests/shared/theme-toggle.spec.mjs` checks it. FETA (2026-12-02) has the same title bar and theme switch, but no *Settings…*, since the AI panel is not built there yet. The old toolbars (the component *Toolbar*) are still in HFA DS.
+**Current state (2026-11-12):** the title bar with 28 px buttons is built in HTA, Bowtie and STPA, and the theme switch (the component *Theme*, 44 × 24, `role="switch"` named *Dark theme*) replaces the *Theme* button in all three; the test `tests/shared/theme-toggle.spec.mjs` checks it. FETA (2026-12-02) has the same title bar and theme switch. The old toolbars (the component *Toolbar*) are still in HFA DS.
 
 ### 4.11 Drag bar between panels
 

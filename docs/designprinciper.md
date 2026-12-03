@@ -498,7 +498,7 @@ Varje verktyg har en titelrad överst, lika i alla verktyg:
 - **Alla verktyg har samma knappar** i titelraden, även när ett verktyg inte använder alla. *Undo* fungerar i alla verktyg (4.14). Det är bara appnamnet som skiljer.
 - **Raden är responsiv i verktygen.** Bredden 1440 px gäller bara komponenten *Title bar* i HFA DS (varianterna `Tool` = STPA, HTA, Bowtie); i verktyget fyller raden bredden och den högra gruppen ligger kvar längst till höger.
 
-**Nuläge (2026-11-12):** titelraden med 28 px höga knappar är byggd i HTA, Bowtie och STPA, och temaväxlaren (komponenten *Theme*, 44 × 24, `role="switch"` med namnet *Dark theme*) ersätter knappen *Theme* i alla tre; testet `tests/shared/theme-toggle.spec.mjs` kontrollerar det. FETA (2026-12-02) har samma titelrad och temaväxlare, men saknar *Settings…* eftersom AI-panelen inte är byggd där än. De gamla verktygsfälten (komponenten *Toolbar*) ligger kvar i HFA DS.
+**Nuläge (2026-11-12):** titelraden med 28 px höga knappar är byggd i HTA, Bowtie och STPA, och temaväxlaren (komponenten *Theme*, 44 × 24, `role="switch"` med namnet *Dark theme*) ersätter knappen *Theme* i alla tre; testet `tests/shared/theme-toggle.spec.mjs` kontrollerar det. FETA (2026-12-02) har samma titelrad och temaväxlare. De gamla verktygsfälten (komponenten *Toolbar*) ligger kvar i HFA DS.
 
 ### 4.11 Dragfält mellan paneler
 
