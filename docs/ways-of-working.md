@@ -2,7 +2,7 @@
 
 *Swedish version: [arbetssatt.md](arbetssatt.md)*
 
-This document describes how we work on the HFA tools (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd) and the **HFA DS** Penpot file. [design-principles.md](design-principles.md) describes what the tools should be and how they should look. This document describes how we get there.
+This document describes how we work on the HFA tools (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd, hfa-feta) and the **HFA DS** Penpot file. [design-principles.md](design-principles.md) describes what the tools should be and how they should look. This document describes how we get there.
 
 Each chapter describes one way of working. More chapters are added over time.
 
@@ -70,6 +70,15 @@ Toolbar button. Default: elevated + 1 px muted border. Hovered: sunken + base bo
 2. **Describe the flow in the repository**: a short text with a state table and example data before and after, referring to the board names and the share link.
 3. **When something changes:** select the changed part in Penpot and write one sentence on what changed. The AI reads the selection through the MCP and changes the code.
 4. **Check** the result in the tool and with the tests (`npm test` in hfa-ds).
+
+### 1.6 A new tool: the first version without Penpot
+
+A new tool does not need to wait for a design in Penpot. The design space is already settled enough (the design principles, tokens, the title bar, the panels, the AI panel and the navigation) for the first version to be built directly from it and from how the existing tools solve the same thing. FETA was built this way (2026-12-02).
+
+1. **The requirements** come first, as `kravunderlag-<tool>.md` in `docs/`.
+2. **The first version** is built with the shared parts and the patterns of the other tools. What has no precedent is described as a decision in `design-<tool>.md`, which also states that the graphics are not drawn in Penpot yet.
+3. **Gherkin and tests** are written in the same round, and the tool is added to the shared tests (`tests/lib/tools.mjs` and `tests/shared/`).
+4. **Penpot catches up:** the tool's own parts (for FETA the gates and event symbols) are drawn in Penpot afterwards. From then on 1.5 applies to changes.
 
 ## 2. Documentation, Gherkin and tests
 
@@ -147,3 +156,4 @@ The template is in English because it is a prompt. The documentation and descrip
 - **New or changed behaviour:** the whole chain. Document, write the scenario, implement and test.
 - **Pure appearance changes from Penpot:** chapter 1 is enough, and `npm test` checks that the colours still match `tokens.json`.
 - **Small fixes** (spelling, a label): no plan is needed, but the tests are run.
+- **A new tool:** the requirements first, then the first version, the design document, the scenarios and the tests in the same round (1.6).

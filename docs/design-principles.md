@@ -10,7 +10,7 @@ Design decisions shared by all HFA tools (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd
 
 The tools are used in two situations:
 
-- **Analysis:** an analyst or a working group builds an STPA, HTA, bowtie or RBD.
+- **Analysis:** an analyst or a working group builds an STPA, HTA, bowtie, RBD or cause-consequence diagram (FETA).
 - **Meetings:** the status of safety-related sequences of events is presented and discussed, often on a projector and with participants who do not use the tool themselves.
 
 Both situations require a tool that can be understood at once, without an introduction.
@@ -417,6 +417,7 @@ The AI support starts from the analysis that is open. If a large or domain-speci
   - **STPA:** one loss, one hazard, one safety constraint, two controllers in a hierarchy with a process model (variables and assumptions), one controlled process, one actuator, one sensor, control actions and feedback (also through the actuator and sensor), and one UCA.
   - **HTA:** an overall goal, two sub-tasks of which one has two operations, the TTA columns with descriptions, one filled-in row and the others empty.
   - **Bowtie:** hazard, top event, two causes, two consequences, one preventive and one recovery barrier with strength and status, and one barrier that protects two paths.
+  - **FETA:** a top event with an OR gate, an intermediate event with an AND gate over a basic event, a linked and repeated barrier event and a house event, one undeveloped event, and two consequences, one of them with the repeated event.
 - **The AI conversation is cleared at the same time**, since earlier questions and answers concern the old analysis.
 - **New asks first**, because the whole analysis is replaced (4.2), and the change can be undone with Ctrl/⌘+Z. If there are unsaved changes, the question mentions **Save**.
 - Examples and presets, such as ACA759 or the STPA workbench's presets, load as before. New is the neutral starting point.
@@ -438,6 +439,7 @@ The analysis file is handled the same way in every tool, as in most programs (Wi
 | STPA | Missing; only *Load preset…* and *New chat* (clears only the conversation) | **Open…** and **Save** |
 | HTA | **New** (2026-11-04) | **Open…** and **Save**; Open… asks about unsaved changes |
 | Bowtie | **New** (2026-11-04) | **Open…** and **Save**; Open… asks about unsaved changes |
+| FETA | **New** (2026-12-02) | **Open…** and **Save**; Open… asks about unsaved changes |
 | Penpot (HFA DS) | **New** (the Action Button component) | **Open…** and **Save** (the Action Button component) |
 
 Introduced in the tools step by step.
@@ -459,7 +461,7 @@ A **primary button** is a button with a red fill (`brand.primary`) and white tex
 - **An empty field sends nothing.** Enter while composing with an input method (IME, for example for Chinese or Japanese) does not send.
 - **Ctrl/⌘+Enter no longer sends** (it was the rule before). That key means *select* (5.4).
 
-**Current state (2026-11-08):** HTA, Bowtie (`ai-assist.js`) and STPA follow the rule: Enter sends, Shift+Enter gives a new line, and Ctrl/⌘+Enter does not send. An empty field sends nothing, and Enter does nothing while a reply is running (it is ended only with *Stop*) or during IME input. The test `tests/shared/enter-sends.spec.mjs` checks it in all three.
+**Current state (2026-11-08):** HTA, Bowtie (`ai-assist.js`) and STPA follow the rule: Enter sends, Shift+Enter gives a new line, and Ctrl/⌘+Enter does not send. An empty field sends nothing, and Enter does nothing while a reply is running (it is ended only with *Stop*) or during IME input. The test `tests/shared/enter-sends.spec.mjs` checks it in all three, and in FETA (2026-12-03).
 
 ### 4.7 The AI panel: a toggle button, open by default
 
@@ -470,7 +472,7 @@ A **primary button** is a button with a red fill (`brand.primary`) and white tex
 - **The I key shows and hides the panel** in all tools, when no text is being edited (5.4). It replaces A, which *Add Above* (5.10) is to use; until *Add Above* is built, A applies.
 - **The provider pill shows the chosen provider** (for example *Local*), not whether the connection responds.
 
-**Current state (2026-11-12):** HTA, Bowtie and STPA (`ai-assist.js`) follow 4.7 and the design *Example AI-panel* in Penpot: the panel is a card under the full-width title bar, open by default; the icon button is in the panel's header when it is open and floats at the top right of the content area when it is hidden, at the same place on the screen; *Settings…*, *Send* and the toggle are Compact Buttons (4.10) and *Compress*, *Expand*, *Clear* and *Export .md* are Narrow (4.9) on a row of their own under the scope line. Without a provider they show *No provider*, a warning box, *Settings…* as an ordinary button, and a disabled *Send* (primary once a provider exists) and question field. The choice made with the button is remembered. On a narrow screen (under 760 px) the panel lies over the content as the same card, with the same gutters, corners and toggle place. The test `tests/shared/ai-panel-toggle.spec.mjs` checks it. The quick actions are still in the tools, as compact buttons, while the design in Penpot has removed them.
+**Current state (2026-11-12):** HTA, Bowtie and STPA (`ai-assist.js`) follow 4.7 and the design *Example AI-panel* in Penpot: the panel is a card under the full-width title bar, open by default; the icon button is in the panel's header when it is open and floats at the top right of the content area when it is hidden, at the same place on the screen; *Settings…*, *Send* and the toggle are Compact Buttons (4.10) and *Compress*, *Expand*, *Clear* and *Export .md* are Narrow (4.9) on a row of their own under the scope line. Without a provider they show *No provider*, a warning box, *Settings…* as an ordinary button, and a disabled *Send* (primary once a provider exists) and question field. The choice made with the button is remembered. On a narrow screen (under 760 px) the panel lies over the content as the same card, with the same gutters, corners and toggle place. The test `tests/shared/ai-panel-toggle.spec.mjs` checks it, in FETA too (2026-12-03). The quick actions are still in the tools, as compact buttons, while the design in Penpot has removed them.
 
 ### 4.8 Auto: step by step or auto
 
@@ -496,7 +498,7 @@ Every tool has a title bar at the top, the same in all tools:
 - **All tools have the same buttons** in the title bar, even when a tool does not use all of them. *Undo* works in all tools (4.14). Only the application name differs.
 - **The bar is responsive in the tools.** The width 1440 px applies only to the component *Title bar* in HFA DS (the variants `Tool` = STPA, HTA, Bowtie); in a tool the bar fills the width and the right group stays at the far right.
 
-**Current state (2026-11-12):** the title bar with 28 px buttons is built in HTA, Bowtie and STPA, and the theme switch (the component *Theme*, 44 × 24, `role="switch"` named *Dark theme*) replaces the *Theme* button in all three; the test `tests/shared/theme-toggle.spec.mjs` checks it. The old toolbars (the component *Toolbar*) are still in HFA DS.
+**Current state (2026-11-12):** the title bar with 28 px buttons is built in HTA, Bowtie and STPA, and the theme switch (the component *Theme*, 44 × 24, `role="switch"` named *Dark theme*) replaces the *Theme* button in all three; the test `tests/shared/theme-toggle.spec.mjs` checks it. FETA (2026-12-02) has the same title bar and theme switch. The old toolbars (the component *Toolbar*) are still in HFA DS.
 
 ### 4.11 Drag bar between panels
 
@@ -554,6 +556,7 @@ All tools undo and redo in the same way:
 | HTA | Yes | Ctrl/⌘+Shift+Z and Ctrl+Y | 100 |
 | STPA | Yes | Ctrl/⌘+Shift+Z and Ctrl+Y (2026-11-14) | 200 |
 | Bowtie | Yes (2026-11-14) | Ctrl/⌘+Shift+Z and Ctrl+Y | 100 |
+| FETA | Yes (2026-12-02) | Ctrl/⌘+Shift+Z and Ctrl+Y | 100 |
 
 The rules about text fields, status messages and unsaved changes are built and tested in Bowtie (`tests/bowtie/undo.spec.mjs`); they have not been checked in HTA and STPA.
 
@@ -567,7 +570,7 @@ A tool's JSON file starts with a **`$comment`**: a list of short texts that says
 - **A limit is checked when the file is opened as well.** A text over the limit in an opened file is kept, but the user is warned, as when typing (`BOWTIE-FILE-3`).
 - **The AI support gets the same limits** in its instructions, so that its suggestions keep within them.
 
-**Current state (2026-11-16):** built in Bowtie and HTA, whose data and fixture files carry the note. STPA's Save does not write it yet, and hfa-stpa has no JSON data files in the repository.
+**Current state (2026-11-16):** built in Bowtie and HTA, whose data and fixture files carry the note. STPA's Save does not write it yet, and hfa-stpa has no JSON data files in the repository. FETA (2026-12-02) writes `$comment` first on Save (`FETA-FILE-1`) and checks the 200-character limit when a file is opened.
 
 ## 5. Navigating, selecting and moving objects
 
@@ -678,6 +681,7 @@ When the same model is shown in two views, for example the diagram and the TTA t
 | STPA | Missing | – | A click in the diagram shows the row in the structure table | Shift+click on blocks, control actions and feedback (connections should be reached through the table instead, 5.1) | Missing (the diagram places itself) | The diagram places itself | – |
 | HTA | Follows the tree: ↑ parent, ↓ next in tree order, ←/→ only among siblings | The mouse does not clear the keyboard's indication | With the mouse in both directions; missing with the keyboard, and Tab goes between the text fields in the tasks | Missing (one task at a time) | Missing; plain arrows move a selected task | The tree places itself | – |
 | Bowtie | Own rules per object type | The mouse does not clear the keyboard's indication | – (no table) | Shift+click on barriers, Ctrl/⌘+click on cards | ←/→ moves selected barriers, Alt+↑/↓ moves cards | Yes | Yes: preventive and recovery barriers are not moved together |
+| FETA | Follows the screen (5.2); Space selects | The mouse and the arrows move the same indication (5.3) | – (no table) | Missing | Missing (the diagram places itself) | The diagram places itself | – |
 
 ### 5.10 Building and changing the structure in the diagram
 
@@ -728,7 +732,7 @@ The same in every tool, for every object that has a text: a task in HTA, a cause
 - **What a tooltip shows:** the text in the element's `data-tip` attribute, which any element in any tool can use (a button's explanation, an abbreviation), or else the full text of an object whose text is capped with `...`. A text that is not capped gets no tooltip.
 - **The red square in the title bar** (4.10) is the primary colour as a variable the tool must define in both themes. The test `tests/shared/brand-mark.spec.mjs` checks the square and that the title-bar commands follow the name from the left in every tool.
 
-**Current state (2026-11-15):** built in HTA and Bowtie, with the tests `tests/hta/select-edit.spec.mjs`, `tests/bowtie/select-link.spec.mjs` and `tests/bowtie/edit-focus.spec.mjs`. After the first review the following were fixed in both tools: the keys stayed in the AI field after a click on an object, the reason of an earlier Enter leaked into the next blur, Tab discarded the edit, and in HTA Ctrl+Z during editing replaced another task's text and a click on another task's id while editing did not select it. STPA already selects on a click and edits with Enter (`STPA-SEL-1` to `STPA-SEL-7`) and has its own cell editing (5.9). After the second review the tooltip shows the whole text and scrolls, can be hovered, hides when focus leaves, and is never placed on its object. The 100-character cap, the 300-character limit and the tooltip are built in Bowtie only; `data-tip` is the hook for the other tools.
+**Current state (2026-11-15, FETA 2026-12-02):** built in HTA, Bowtie and FETA (`FETA-NAV-1`), with the tests `tests/hta/select-edit.spec.mjs`, `tests/bowtie/select-link.spec.mjs` and `tests/bowtie/edit-focus.spec.mjs`. After the first review the following were fixed in both tools: the keys stayed in the AI field after a click on an object, the reason of an earlier Enter leaked into the next blur, Tab discarded the edit, and in HTA Ctrl+Z during editing replaced another task's text and a click on another task's id while editing did not select it. STPA already selects on a click and edits with Enter (`STPA-SEL-1` to `STPA-SEL-7`) and has its own cell editing (5.9). After the second review the tooltip shows the whole text and scrolls, can be hovered, hides when focus leaves, and is never placed on its object. The 100-character cap, the 300-character limit and the tooltip are built in Bowtie only; `data-tip` is the hook for the other tools.
 
 ### 5.12 Key combinations and the browser
 

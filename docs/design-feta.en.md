@@ -1,0 +1,238 @@
+# Design: FETA
+
+**Status:** first version built (2026-12-02), the AI panel and the middle column (2026-12-03) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The Penpot file *FETA* (the project *HFA Feta*, 2026-12-06) has a library of its own with gates, event symbols and event boxes with status fills bound to tokens (Mode/Light and Mode/Dark), the example in the vertical orientation and the application view with three columns. The link and repeat icons and the status fills are shared parts that are to move to HFA DS. Swedish version: [design-feta.md](design-feta.md).
+
+The general rules are in the design principles ([4.3 New](design-principles.md), [4.4 Open… and Save](design-principles.md), [4.10 the title bar](design-principles.md), [4.14 undo and redo](design-principles.md), [4.15 a data file describes its own format](design-principles.md) and [5.2](design-principles.md)). This document describes what applies to FETA.
+
+## 1. Goal
+
+FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** according to IEC 61508-7: a top event, the cause side as a fault tree and the consequence side with the same gates, mirrored. It is a deepening of a Bowtie when a bounded part has to be reviewable and, where needed, quantifiable (CSM RA, RARA). The model is a net, not a chain of events.
+
+## 2. Decisions
+
+1. **Gates:** AND and OR, plus transfer. No K-out-of-N.
+2. **Events (IEC 61025):** a rectangle for the top event (thick border), intermediate events and consequences (rounded corners). A basic event has a circle, an undeveloped event a diamond, a house event a house (struck through when the condition does not hold) and a transfer a triangle, on the input side of the box.
+3. **The consequence side:** every consequence is a gate whose inputs are the top event and further events (for example "Barrier Y fails"). The consequences are outermost, their inputs between them and the top event, like the barriers in a Bowtie.
+4. **Orientation** is a view setting (saved in the browser, not in the file). *Vertical:* causes below the top event, consequences above. *Horizontal:* causes to the left, consequences to the right, as in Bowtie. The symbols are rotated; the text is always horizontal.
+5. **Corners:** id at the upper left, the link to a barrier at the lower left (a chain and a status letter), a repeated event at the lower right (arrows and the number).
+6. **Status:** a linked event is filled with the barrier's status colour (`background.success`, `background.warning`, `background.error`; unknown = `background.sunken` with a dashed border). The letter I/P/N/? in the link means the colour is never the only cue.
+7. **Links** point to the barrier in the library (`barrier.ref`), not to a diagram. A click on the link shows the occurrences; if there is only one other, the tool jumps there. A right click gives *Show links*.
+8. **Repeated events** are the same event (the same id in `events`). A text change applies to all and gives a warning. The calculation does not count them as independent.
+9. **Quantification** is optional. With a probability on every basic and undeveloped event, exact probabilities are shown (Shannon expansion over the repeated events); otherwise the analysis is qualitative. The minimal cut sets of the top event are always shown.
+10. **File format:** its own JSON (`format: "hfa-feta"`, version 1) with `$comment` first (4.15).
+11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Event** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right. Drag bars between the columns (4.11) are built later, for all tools at once.
+12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step.
+13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation.
+
+## 3. Requirements in Gherkin
+
+Every scenario has a test in `tests/feta/` with the id first in its name. Scenarios tagged `@later` are skipped. The ids are the same as in the Swedish version, which the test `tests/shared/scenario-ids.spec.mjs` reads.
+
+### FETA-GATE: gates
+
+```gherkin
+Feature: Gates
+  @FETA-GATE-1
+  Scenario: AND and OR are switched
+    Given the top event is selected and has an OR gate
+    When the user presses O
+    Then the gate is AND
+    And Ctrl/⌘+Z makes it OR again
+
+  @FETA-GATE-2
+  Scenario: An input is added under the selected gate
+    Given an intermediate event is selected
+    When the user presses I
+    Then a new basic event is an input of the intermediate event
+    And its text is edited at once
+```
+
+### FETA-SYM: symbols
+
+```gherkin
+Feature: Symbols according to IEC 61025
+  @FETA-SYM-1
+  Scenario: Each kind of event has its symbol
+    Given the example is open
+    Then basic events have a circle, undeveloped ones a diamond and house events a house
+    And the gates have the title "AND gate" or "OR gate"
+```
+
+### FETA-ORIENT: orientation
+
+```gherkin
+Feature: Orientation
+  @FETA-ORIENT-1
+  Scenario: Horizontal, as in Bowtie
+    When the user chooses Horizontal
+    Then the causes are to the left of the top event and the consequences to the right
+    And the symbols are rotated 90 degrees and the text is horizontal
+
+  @FETA-ORIENT-2
+  Scenario: The orientation is not part of the analysis
+    Given the user has chosen Horizontal
+    When the analysis is saved
+    Then the file says nothing about orientation
+    And the analysis has no unsaved changes because of the choice
+    And the choice remains when the page is reloaded
+```
+
+### FETA-CORNER: corners and status
+
+```gherkin
+Feature: Corners and status
+  @FETA-CORNER-1
+  Scenario: Id, link and repetition
+    Given an event that is linked to a barrier and occurs twice
+    Then the id is at the upper left, the link at the lower left and "2" at the lower right
+
+  @FETA-CORNER-2
+  Scenario: Status colour and letter
+    Given an event linked to a barrier with the status partly
+    Then the box has the fill background.warning and the link shows P
+    And an unlinked event has no status fill
+```
+
+### FETA-LINK: links
+
+```gherkin
+Feature: Links to the barrier
+  @FETA-LINK-1
+  Scenario: One other occurrence gives a direct jump
+    Given the barrier occurs in two places
+    When the user clicks the link on one of them
+    Then the other is selected
+
+  @FETA-LINK-2
+  Scenario: A right click shows the links
+    When the user right-clicks a linked event
+    Then the menu has "Show links"
+```
+
+### FETA-REPEAT: repeated events
+
+```gherkin
+Feature: Repeated events
+  @FETA-REPEAT-1
+  Scenario: A text change applies to every occurrence
+    Given an event occurs twice
+    When the user changes the text of one of them
+    Then both show the new text
+    And a warning says that the change applies to two occurrences
+```
+
+### FETA-CALC: calculation
+
+```gherkin
+Feature: Qualitative and quantitative analysis
+  @FETA-CALC-1
+  Scenario: Repeated events are not counted as independent
+    Given the example, where E2 is both on the cause side and under C2
+    Then C2 has the probability 5.495e-5 and not the product of the two sides' probabilities
+    And the minimal cut sets of the top event are {E4} and {E1, E2}
+
+  @FETA-CALC-2
+  Scenario: Without probabilities the analysis is qualitative
+    Given a basic event has no probability
+    Then the analysis panel says "Qualitative" and names the event
+
+  @FETA-CALC-3
+  Scenario: The house event is a switch
+    When the house event under an AND gate is set to "no (off)"
+    Then that branch cannot occur and disappears from the cut sets
+```
+
+### FETA-FILE: the file
+
+```gherkin
+Feature: The analysis file
+  @FETA-FILE-1
+  Scenario: Save writes the format note first
+    When the user chooses Save
+    Then the file starts with $comment, which is the tool's formatNote
+    And the file opens again without changes
+
+  @FETA-FILE-2
+  Scenario: A broken file is not opened
+    When the user opens a file where an input points to an event that does not exist
+    Then a message says what is wrong
+    And the analysis that was open remains
+```
+
+### FETA-NAV: the keyboard
+
+```gherkin
+Feature: Navigation
+  @FETA-NAV-1
+  Scenario: The arrows follow the screen, Space selects, Enter edits
+    Given the top event is indicated
+    When the user presses the down arrow
+    Then the event nearest below the top event is indicated but not selected
+    When the user presses Space and then Enter
+    Then it is selected and its text is edited
+```
+
+### FETA-UNDO: undo
+
+```gherkin
+Feature: Undo and redo
+  @FETA-UNDO-1
+  Scenario: A deletion is undone
+    Given an intermediate event is selected
+    When the user presses Delete and then Ctrl/⌘+Z
+    Then the intermediate event and its inputs are back
+    And Ctrl/⌘+Shift+Z deletes it again
+```
+
+### FETA-AI: the AI panel
+
+```gherkin
+Feature: The AI panel
+  @FETA-AI-1
+  Scenario: The analysis, the results and the selection go with the question
+    Given the AI panel "FETA analysis" is open and E2 is selected
+    When the user asks a question
+    Then the question carries the analysis, the minimal cut sets and the probabilities
+    And the scope is "E2 Barrier X fails"
+
+  @FETA-AI-2
+  Scenario: A patch from the answer is applied as one step
+    Given the answer has a patch that adds E9 under G1 and removes E4
+    When the user chooses Apply to diagram
+    Then the analysis has E9 under G1 and no E4
+    And Ctrl/⌘+Z undoes the whole patch
+
+  @FETA-AI-3
+  Scenario: A patch that breaks the model is not applied
+    Given the answer has a patch that points to an event that does not exist
+    When the user chooses Apply to diagram
+    Then the analysis is unchanged
+```
+
+### FETA-VIEW: the middle column
+
+```gherkin
+Feature: The middle column
+  @FETA-VIEW-1
+  Scenario: Event and Results lie between the diagram and the AI panel and close with ▾
+    Then Event and Results are to the right of the diagram and to the left of the AI panel
+    When the user clicks ▾ Results
+    Then Results shows only its heading
+    And the choice remains when the page is reloaded
+```
+
+### Later
+
+```gherkin
+Feature: Later
+  @FETA-LATER-1 @later
+  Scenario: Export to Open-PSA MEF and Mermaid
+
+  @FETA-LATER-3 @later
+  Scenario: The barrier library and HFA Hub: links in both directions, STPA UCAs as events, RARA probabilities from HTA
+```
+
+## 4. Open questions
+
+- Vertical orientation: causes below the top event (the classic fault tree) and consequences above. Should the consequences instead be below and the causes above (time running downwards)?
+- The unit of the probabilities (per demand or per year) is not stated in the file yet.

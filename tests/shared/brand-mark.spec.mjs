@@ -3,7 +3,7 @@ import { tool, toolExists } from "../lib/tools.mjs";
 import { openTool } from "../lib/page.mjs";
 
 // The title bar of every tool starts with the red brand square, and the commands follow it from the left; only the theme switch is at the right.
-for (const id of ["stpa-workbench", "hta", "bowtie"]) {
+for (const id of ["stpa-workbench", "hta", "bowtie", "feta"]) {
   const T = tool(id);
   test(`${id}: red brand square and left-aligned commands`, async ({ page }) => {
     test.skip(!toolExists(T), `${T.file} not found in the workspace`);
