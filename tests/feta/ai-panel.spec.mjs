@@ -74,4 +74,25 @@ test.describe("FETA: AI panel and views", () => {
     await page.locator('.view[data-view="results"] .view-toggle').click();
     await expect(page.locator("#results")).toBeVisible();
   });
+
+  test("FETA-VIEW-2: Results fills the middle column and scrolls inside it; nothing overlaps", async ({ page }) => {
+    await page.evaluate(() => {
+      const events = {}, inputs = [];
+      for (let i = 1; i <= 40; i++) {
+        events["E" + (2 * i - 1)] = { kind: "basic", label: "Cause " + i, p: 0.01 };
+        events["E" + 2 * i] = { kind: "basic", label: "Barrier " + i + " fails", p: 0.1 };
+        inputs.push({ id: "G" + i, label: "Path " + i, gate: "and", inputs: [{ ref: "E" + (2 * i - 1) }, { ref: "E" + 2 * i }] });
+      }
+      FetaEditor.replaceState({ format: "hfa-feta", version: 1, title: "Many cut sets", top: { id: "TE", label: "Top", gate: "or", inputs }, consequences: [], events });
+    });
+    const box = async (sel) => page.locator(sel).boundingBox();
+    const side = await box(".side"), ev = await box('.view[data-view="event"]'), rs = await box('.view[data-view="results"]');
+    expect(ev.y + ev.height).toBeLessThanOrEqual(rs.y);
+    expect(Math.abs(rs.y + rs.height - (side.y + side.height))).toBeLessThan(2);
+    const body = await page.locator("#results").evaluate((e) => ({ s: e.scrollHeight, c: e.clientHeight }));
+    expect(body.s).toBeGreaterThan(body.c);
+    await page.locator('.view[data-view="event"] .view-toggle').click();
+    const rs2 = await box('.view[data-view="results"]');
+    expect(rs2.height).toBeGreaterThan(rs.height);
+  });
 });

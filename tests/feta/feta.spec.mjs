@@ -145,7 +145,7 @@ test.describe("FETA", () => {
     expect(await state(page)).toEqual(before);
   });
 
-  test("FETA-NAV-1: arrows indicate, Space selects, Enter edits", async ({ page }) => {
+  test("FETA-NAV-1: arrows indicate, Ctrl/⌘+Enter selects, Enter edits", async ({ page }) => {
     await node(page, "t").hover();
     await page.mouse.move(0, 0);
     await toDiagram(page);
@@ -155,7 +155,48 @@ test.describe("FETA", () => {
     expect(key).toMatch(/^t\.\d$/);
     await expect(page.locator(".node.is-selected")).toHaveCount(0);
     await page.keyboard.press(" ");
+    await expect(page.locator(".node.is-selected")).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+Enter");
     await expect(node(page, key)).toHaveClass(/is-selected/);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".node-editor")).toBeFocused();
+    await expect(node(page, key)).toHaveClass(/is-editing/);
+  });
+
+  test("FETA-NAV-2: Enter confirms and selects, Esc cancels and leaves only the indication", async ({ page }) => {
+    await node(page, "t.0").click();
+    await toDiagram(page);
+    await page.keyboard.press("F2");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Cause path B");
+    await page.keyboard.press("Enter");
+    expect((await state(page)).top.inputs[0].label).toBe("Cause path B");
+    await expect(node(page, "t.0")).toHaveClass(/is-selected/);
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("discarded");
+    await page.keyboard.press("Escape");
+    expect((await state(page)).top.inputs[0].label).toBe("Cause path B");
+    await expect(page.locator(".node.is-selected")).toHaveCount(0);
+    await expect(node(page, "t.0")).toHaveClass(/is-indicated/);
+  });
+
+  test("FETA-NAV-3: the mouse indicates and selects but never edits; the indication look is the hovered shadow", async ({ page }) => {
+    await node(page, "t.1").hover();
+    await expect(node(page, "t.1")).toHaveClass(/is-indicated/);
+    await expect(page.locator(".node.is-selected")).toHaveCount(0);
+    await node(page, "t.1").dblclick();
+    await expect(node(page, "t.1")).toHaveClass(/is-selected/);
+    await expect(page.locator(".node-editor")).toHaveCount(0);
+    const shadow = await node(page, "t.1").locator(".node-box").evaluate((e) => getComputedStyle(e).boxShadow);
+    expect(shadow).toContain("0px 0px 2px 4px");
+    await page.mouse.move(2, 2);
+    await expect(page.locator(".node.is-indicated")).toHaveCount(0);
+    await toDiagram(page);
+    await page.keyboard.press("ArrowLeft");
+    await expect(node(page, "t.0")).toHaveClass(/is-indicated/);
+    // A click takes the keys from the AI question field: Enter then edits the event instead of sending.
+    await page.locator(".ai-panel textarea").first().focus();
+    await node(page, "t.1").click();
     await page.keyboard.press("Enter");
     await expect(page.locator(".node-editor")).toBeFocused();
   });

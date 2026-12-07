@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** first version built (2026-12-02), the AI panel and the middle column (2026-12-03) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The Penpot file *FETA* (the project *HFA Feta*, 2026-12-06) has a library of its own with gates, event symbols and event boxes with status fills bound to tokens (Mode/Light and Mode/Dark), the example in the vertical orientation and the application view with three columns. The link and repeat icons and the status fills are shared parts that are to move to HFA DS. Swedish version: [design-feta.md](design-feta.md).
+**Status:** first version built (2026-12-02), the AI panel and the middle column (2026-12-03), selection and navigation as in HTA (2026-12-07) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The Penpot file *FETA* (the project *HFA Feta*, 2026-12-06) has a library of its own with gates, event symbols and event boxes with status fills bound to tokens (Mode/Light and Mode/Dark), the example in the vertical orientation and the application view with three columns. The link and repeat icons and the status fills are shared parts that are to move to HFA DS. Swedish version: [design-feta.md](design-feta.md).
 
 The general rules are in the design principles ([4.3 New](design-principles.md), [4.4 Open… and Save](design-principles.md), [4.10 the title bar](design-principles.md), [4.14 undo and redo](design-principles.md), [4.15 a data file describes its own format](design-principles.md) and [5.2](design-principles.md)). This document describes what applies to FETA.
 
@@ -23,6 +23,8 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Event** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right. Drag bars between the columns (4.11) are built later, for all tools at once.
 12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step.
 13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation.
+14. **Selection and navigation as in HTA** (design principles 5.3 and 5.11, 2026-12-07): the indication (mouse or arrows) has `shadow.hovered`, the selection `shadow.selected`, neither in the brand colour. A click or Ctrl/⌘+Enter selects, Enter or F2 edits the text, and the mouse never starts editing (no double-click). Enter confirms and selects, Esc cancels and leaves only the indication. While its text is edited the event has no shadow.
+15. **The middle column fills the height:** Event takes the height it needs, Results fills the rest and scrolls inside, so long lists of cut sets never run outside the panel.
 
 ## 3. Requirements in Gherkin
 
@@ -164,12 +166,32 @@ Feature: The analysis file
 ```gherkin
 Feature: Navigation
   @FETA-NAV-1
-  Scenario: The arrows follow the screen, Space selects, Enter edits
+  Scenario: The arrows follow the screen, Ctrl/⌘+Enter selects, Enter edits
     Given the top event is indicated
     When the user presses the down arrow
     Then the event nearest below the top event is indicated but not selected
-    When the user presses Space and then Enter
-    Then it is selected and its text is edited
+    And Space selects nothing
+    When the user presses Ctrl/⌘+Enter and then Enter
+    Then it is selected and its text is edited, without a shadow
+
+  @FETA-NAV-2
+  Scenario: Enter confirms and selects, Esc cancels and leaves the indication
+    Given an intermediate event is selected
+    When the user presses F2, types a new text and presses Enter
+    Then the text is stored and the event is selected
+    When the user presses Enter, types and presses Esc
+    Then the text is unchanged and the event is indicated but not selected
+
+  @FETA-NAV-3
+  Scenario: The mouse indicates and selects but never edits
+    When the user moves the mouse over an event
+    Then it has the shadow shadow.hovered but is not selected
+    When the user double-clicks it
+    Then it is selected with the shadow shadow.selected and no text is edited
+    When the mouse leaves the events and the user presses the left arrow
+    Then the indication continues from the event the mouse was last over
+    When the question field of the AI panel has focus and the user clicks an event and presses Enter
+    Then the event's text is edited and no question is sent
 ```
 
 ### FETA-UNDO: undo
@@ -219,6 +241,14 @@ Feature: The middle column
     When the user clicks ▾ Results
     Then Results shows only its heading
     And the choice remains when the page is reloaded
+
+  @FETA-VIEW-2
+  Scenario: Results fills the middle column and scrolls inside it
+    Given the analysis has many minimal cut sets
+    Then Event ends above Results and Results ends at the bottom of the column
+    And the list scrolls inside Results
+    When the user collapses ▾ Event
+    Then Results grows taller
 ```
 
 ### Later

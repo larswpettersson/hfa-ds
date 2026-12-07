@@ -681,7 +681,7 @@ When the same model is shown in two views, for example the diagram and the TTA t
 | STPA | Missing | – | A click in the diagram shows the row in the structure table | Shift+click on blocks, control actions and feedback (connections should be reached through the table instead, 5.1) | Missing (the diagram places itself) | The diagram places itself | – |
 | HTA | Follows the tree: ↑ parent, ↓ next in tree order, ←/→ only among siblings | The mouse does not clear the keyboard's indication | With the mouse in both directions; missing with the keyboard, and Tab goes between the text fields in the tasks | Missing (one task at a time) | Missing; plain arrows move a selected task | The tree places itself | – |
 | Bowtie | Own rules per object type | The mouse does not clear the keyboard's indication | – (no table) | Shift+click on barriers, Ctrl/⌘+click on cards | ←/→ moves selected barriers, Alt+↑/↓ moves cards | Yes | Yes: preventive and recovery barriers are not moved together |
-| FETA | Follows the screen (5.2); Space selects | The mouse and the arrows move the same indication (5.3) | – (no table) | Missing | Missing (the diagram places itself) | The diagram places itself | – |
+| FETA | Follows the screen (5.2); Ctrl/⌘+Enter selects, as in HTA (2026-12-07) | The mouse and the arrows move the same indication (5.3), with the shadows `shadow.hovered` and `shadow.selected` | – (no table) | Missing | Missing (the diagram places itself) | The diagram places itself | – |
 
 ### 5.10 Building and changing the structure in the diagram
 

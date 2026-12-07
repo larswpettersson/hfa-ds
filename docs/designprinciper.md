@@ -681,7 +681,7 @@ När samma modell visas i två vyer, till exempel diagrammet och TTA-tabellen i 
 | STPA | Saknas | – | Klick i diagrammet visar raden i strukturtabellen | Shift+klick på block, styråtgärder och återkopplingar (kopplingarna bör i stället nås via tabellen, 5.1) | Saknas (diagrammet placerar själv) | Diagrammet placerar själv | – |
 | HTA | Efter trädet: ↑ förälder, ↓ nästa i trädordning, ←/→ bara bland syskon | Musen tar inte bort tangentbordets indikering | Med musen i båda riktningarna; med tangentbordet saknas det, och Tab går mellan textfälten i uppgifterna | Saknas (en uppgift åt gången) | Saknas; vanliga pilar flyttar en markerad uppgift | Trädet placerar själv | – |
 | Bowtie | Egna regler per objekttyp | Musen tar inte bort tangentbordets indikering | – (ingen tabell) | Shift+klick på barriärer, Ctrl/⌘+klick på kort | ←/→ flyttar markerade barriärer, Alt+↑/↓ flyttar kort | Ja | Ja: förebyggande och återställande barriärer flyttas inte tillsammans |
-| FETA | Följer skärmen (5.2), mellanslag väljer | Musen och pilarna flyttar samma indikering (5.3) | – (ingen tabell) | Saknas | Saknas (diagrammet placerar själv) | Diagrammet placerar själv | – |
+| FETA | Följer skärmen (5.2); Ctrl/⌘+Enter väljer, som i HTA (2026-12-07) | Musen och pilarna flyttar samma indikering (5.3), med skuggorna `shadow.hovered` och `shadow.selected` | – (ingen tabell) | Saknas | Saknas (diagrammet placerar själv) | Diagrammet placerar själv | – |
 
 ### 5.10 Bygga och ändra strukturen i diagrammet
 
