@@ -77,7 +77,7 @@ Ett nytt verktyg behöver inte vänta på en design i Penpot. Designrymden är r
 Ett nytt verktyg går igenom två faser, och **fasen avgör vad som är master**:
 
 - **Prototypfasen: verktyget leder.** Den första versionen byggs i kod och prövas. Penpot ritas efteråt utifrån det som byggts (steg 4).
-- **Designfasen: Penpot är master.** Den börjar när verktygets egna delar och applikationsvyn är ritade i Penpot. Därefter görs varje ändring först i Penpot och implementeras sedan i verktyget (1.5). Där verktyget och Penpot skiljer sig är det verktyget som är fel och rättas efter Penpot, om inte ett beslut i `design-<verktyg>.md` säger annat.
+- **Designfasen: Penpot är master.** Den börjar först när **alla delar av verktyget** finns i Penpot: de egna delarna, applikationsvyn, varje vy och panel med sitt innehåll, dialogerna och tillstånden (indikerad, vald, redigering, hopfälld). Därefter görs varje ändring först i Penpot och implementeras sedan i verktyget (1.5). Där verktyget och Penpot skiljer sig är det verktyget som är fel och rättas efter Penpot, om inte ett beslut i `design-<verktyg>.md` säger annat.
 - **Fasen anges** i statusraden i `design-<verktyg>.md`, med datum för när designfasen började.
 
 Stegen i prototypfasen:
@@ -85,8 +85,8 @@ Stegen i prototypfasen:
 1. **Kravunderlaget** finns först, som `kravunderlag-<verktyg>.md` i `docs/`.
 2. **Den första versionen** byggs med de gemensamma delarna och mönstren från de andra verktygen. Det som saknar förebild beskrivs som beslut i `design-<verktyg>.md`, och där står också att grafiken inte är ritad i Penpot än.
 3. **Gherkin och tester** skrivs i samma omgång, och verktyget läggs till i de gemensamma testerna (`tests/lib/tools.mjs` och `tests/shared/`).
-4. **Penpot kommer ikapp:** verktygets egna delar (för FETA grindar och händelsesymboler) och applikationsvyn ritas i Penpot utifrån verktyget.
-5. **Designfasen börjar:** Penpot jämförs med verktyget en gång till, statusraden i `design-<verktyg>.md` säger *designfas* med datum, och därefter är Penpot master och 1.5 gäller för varje ändring. FETA gick in i designfasen 2026-12-08.
+4. **Penpot kommer ikapp:** verktygets egna delar (för FETA grindar och händelsesymboler), applikationsvyn och sedan alla andra delar ritas i Penpot utifrån verktyget. Tills allt finns där är verktyget fortfarande master.
+5. **Designfasen börjar:** Penpot jämförs med verktyget en gång till, statusraden i `design-<verktyg>.md` säger *designfas* med datum, och därefter är Penpot master och 1.5 gäller för varje ändring.
 
 ## 2. Dokumentation, Gherkin och tester
 

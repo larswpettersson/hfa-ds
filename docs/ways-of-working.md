@@ -78,7 +78,7 @@ A new tool does not need to wait for a design in Penpot. The design space is alr
 A new tool goes through two phases, and **which one it is in decides what is master**:
 
 - **The prototype phase: the tool leads.** The first version is built in code and tried out. Penpot is drawn afterwards from what was built (step 4).
-- **The design phase: Penpot is master.** It starts when the tool's own parts and the application view are drawn in Penpot. From then on every change is made in Penpot first and then implemented in the tool (1.5). Where the tool and Penpot differ, the tool is wrong and is corrected to match Penpot, unless a decision in `design-<tool>.md` says otherwise.
+- **The design phase: Penpot is master.** It starts only when **every part of the tool** is in Penpot: its own parts, the application view, every view and panel with its content, the dialogs and the states (indicated, selected, editing, collapsed). From then on every change is made in Penpot first and then implemented in the tool (1.5). Where the tool and Penpot differ, the tool is wrong and is corrected to match Penpot, unless a decision in `design-<tool>.md` says otherwise.
 - **The phase is stated** in the status line of `design-<tool>.md`, with the date the design phase started.
 
 The steps of the prototype phase:
@@ -86,8 +86,8 @@ The steps of the prototype phase:
 1. **The requirements** come first, as `kravunderlag-<tool>.md` in `docs/`.
 2. **The first version** is built with the shared parts and the patterns of the other tools. What has no precedent is described as a decision in `design-<tool>.md`, which also states that the graphics are not drawn in Penpot yet.
 3. **Gherkin and tests** are written in the same round, and the tool is added to the shared tests (`tests/lib/tools.mjs` and `tests/shared/`).
-4. **Penpot catches up:** the tool's own parts (for FETA the gates and event symbols) and the application view are drawn in Penpot from the tool.
-5. **The design phase starts:** Penpot is compared with the tool once more, the status line in `design-<tool>.md` says *design phase* with the date, and from then on Penpot is master and 1.5 applies to every change. FETA entered the design phase on 2026-12-08.
+4. **Penpot catches up:** the tool's own parts (for FETA the gates and event symbols), the application view and then every other part are drawn in Penpot from the tool. Until everything is there, the tool is still master.
+5. **The design phase starts:** Penpot is compared with the tool once more, the status line in `design-<tool>.md` says *design phase* with the date, and from then on Penpot is master and 1.5 applies to every change.
 
 ## 2. Documentation, Gherkin and tests
 
