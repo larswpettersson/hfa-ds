@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** prototypfas (arbetssätt 1.6): verktyget är master tills alla delar finns i Penpot-filen *FETA*; där saknas ännu bland annat Event- och Results-vyernas innehåll, dialogerna och den horisontella orienteringen. Första version byggd (2026-12-02), AI-panelen och mittkolumnen (2026-12-03), markering och navigering som i HTA (2026-12-07) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [kravunderlag-feta.md](kravunderlag-feta.md). Penpot-filen *FETA* (projektet *HFA Feta*, 2026-12-06) har ett eget bibliotek med grindar, händelsesymboler och händelserutor med statusfyllning bundna till tokens (Mode/Light och Mode/Dark), exemplet i vertikal orientering och applikationsvyn med tre kolumner. Länk- och upprepningsikonerna och statusfyllningarna är delade delar som ska flyttas till HFA DS. Engelsk version: [design-feta.en.md](design-feta.en.md).
+**Status:** prototypfas (arbetssätt 1.6): verktyget är master tills alla delar finns i Penpot-filen *FETA*; där saknas ännu bland annat Results-vyns innehåll, dialogerna och den horisontella orienteringen. Första version byggd (2026-12-02), AI-panelen och mittkolumnen (2026-12-03), markering och navigering som i HTA (2026-12-07), Events-tabellen och dragfälten (2026-12-08) i [hfa-feta](https://github.com/larswpettersson/hfa-feta). Kravunderlaget är [kravunderlag-feta.md](kravunderlag-feta.md). Penpot-filen *FETA* (projektet *HFA Feta*, 2026-12-06) har ett eget bibliotek med grindar, händelsesymboler och händelserutor med statusfyllning bundna till tokens (Mode/Light och Mode/Dark), exemplet i vertikal orientering och applikationsvyn med tre kolumner. Länk- och upprepningsikonerna och statusfyllningarna är delade delar som ska flyttas till HFA DS. Engelsk version: [design-feta.en.md](design-feta.en.md).
 
 De generella reglerna står i designprinciperna ([4.3 New](designprinciper.md), [4.4 Open… och Save](designprinciper.md), [4.10 titelraden](designprinciper.md), [4.14 ångra och gör om](designprinciper.md), [4.15 datafilen beskriver sitt format](designprinciper.md) och [5.2](designprinciper.md)). Det här dokumentet beskriver det som gäller för FETA.
 
@@ -20,11 +20,16 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 8. **Upprepade händelser** är samma händelse (samma id i `events`). En textändring gäller alla och ger en varning. Beräkningen räknar dem inte som oberoende.
 9. **Kvantifiering** är valfri. Med sannolikhet på alla grund- och outvecklade händelser visas exakta sannolikheter (Shannon-expansion över de upprepade händelserna); annars är analysen kvalitativ. Minimala snittmängder för topphändelsen visas alltid.
 10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 1) med `$comment` först (4.15).
-11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Event** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger. Dragfält mellan kolumnerna (4.11) byggs senare, för alla verktyg samtidigt.
+11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Events** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger, med dragfält mellan kolumnerna (17).
 12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras.
 13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet.
 14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga. Grinden och symbolen hör till händelsen: de får samma indikering och val (skuggan och glorian, som pilarna i STPA), och ett klick eller en hovring på dem gäller händelsen. I Penpot-filen FETA är grindarna, symbolerna och händelserutorna varianter med `State` = Unselected, Hovered och Selected, som Task, Card och Barrier i HFA DS.
-15. **Mittkolumnen fyller höjden:** Event tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
+15. **Mittkolumnen fyller höjden:** Events tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
+16. **Events-tabellen ersätter Event-formuläret** (2026-12-08, ritad i Penpot först), som TTA-tabellen i HTA och strukturtabellerna i STPA. En rad per händelse i `events`, i id-ordning, med kolumnerna Id, Text, Kind, Probability, Barrier och Status. En upprepad händelse är en rad. För en husfelhändelse visar Probability om villkoret gäller (*yes (on)* eller *no (off)*). Så syns alla sannolikheter samtidigt, och tomma celler visar vad som saknas för en kvantitativ analys.
+    - **Grindhändelserna** (topphändelsen, mellanhändelserna och konsekvenserna) och överföringarna är inga rader. Deras text redigeras i diagrammet (Enter eller F2), grinden byts med O, och en befintlig händelse eller en överföring läggs till som ingång med högerklick, *Add existing input…*.
+    - **Tabellen följer 5.9:** valet delas med diagrammet, och tabellen är ett Tab-steg. Pilarna flyttar mellan cellerna, och ↑/↓ till en annan rad väljer den händelsen i diagrammet (dess första förekomst) medan fokus stannar i tabellen. Enter eller F2 redigerar cellen, liksom att börja skriva. Enter sparar, Esc ångrar och Tab sparar och går vidare. Esc utan pågående redigering går tillbaka till diagrammet med indikeringen på den valda händelsen. Varje sparad cell är ett steg som kan ångras.
+    - **Valda raden** har `background.info` i alla celler, som TTA Row. Id kan inte redigeras.
+17. **Dragfält mellan kolumnerna** (4.11): ett mellan diagrammet och mittkolumnen och ett mellan mittkolumnen och AI-panelen. Fältet är 16 px med en 4 px rundad stapel i `background.info`. Dra med musen, eller ge fältet fokus och tryck ←/→ (40 px per tryck). Fälten har `role="separator"`, och bredderna sparas i webbläsaren. Fältet vid AI-panelen är den gemensamma panelens eget (`ai-resize`), med 4.11-utseendet i FETA; den gemensamma koden ändras inte. Standardbredderna: mittkolumnen 452 px, AI-panelen 440 px.
 
 ## 3. Krav i Gherkin
 
@@ -243,8 +248,8 @@ Feature: AI-panelen
 ```gherkin
 Feature: Mittkolumnen
   @FETA-VIEW-1
-  Scenario: Event och Results ligger mellan diagrammet och AI-panelen och fälls ihop med ▾
-    Then Event och Results ligger till höger om diagrammet och till vänster om AI-panelen
+  Scenario: Events och Results ligger mellan diagrammet och AI-panelen och fälls ihop med ▾
+    Then Events och Results ligger till höger om diagrammet och till vänster om AI-panelen
     When användaren klickar på ▾ Results
     Then Results visar bara rubriken
     And valet finns kvar när sidan laddas om
@@ -252,10 +257,86 @@ Feature: Mittkolumnen
   @FETA-VIEW-2
   Scenario: Results fyller mittkolumnen och rullar inuti den
     Given analysen har många minimala snittmängder
-    Then Event slutar ovanför Results och Results slutar vid kolumnens nederkant
+    Then Events slutar ovanför Results och Results slutar vid kolumnens nederkant
     And listan rullar inuti Results
-    When användaren fäller ihop ▾ Event
+    When användaren fäller ihop ▾ Events
     Then Results blir högre
+```
+
+### FETA-TABLE: Events-tabellen
+
+```gherkin
+Feature: Events-tabellen
+  @FETA-TABLE-1
+  Scenario: En rad per händelse
+    Given exemplet är öppet
+    Then Events-tabellen har raderna E1 till E5 i den ordningen
+    And E2, som förekommer två gånger, är en rad
+    And grindhändelserna TE, G1, C1 och C2 är inga rader
+
+  @FETA-TABLE-2
+  Scenario: Valet delas med diagrammet
+    When användaren väljer E2 i diagrammet
+    Then raden E2 är vald i tabellen
+    When användaren klickar på raden E4
+    Then E4 är vald i diagrammet
+
+  @FETA-TABLE-3
+  Scenario: Pilarna flyttar mellan cellerna och väljer raden
+    Given cellen Text på raden E1 är aktiv
+    When användaren trycker pil ned
+    Then E2 är vald i diagrammet och fokus är kvar i tabellen
+    When användaren trycker pil höger
+    Then cellen Kind på raden E2 är aktiv
+
+  @FETA-TABLE-4
+  Scenario: Enter redigerar cellen, Enter sparar och Esc ångrar
+    Given cellen Probability på raden E1 är aktiv
+    When användaren trycker Enter, skriver 0.02 och trycker Enter
+    Then E1 har sannolikheten 0.02 och Ctrl/⌘+Z gör den 0.01 igen
+    When användaren börjar skriva 0.5 och trycker Esc
+    Then E1 har sannolikheten 0.01
+
+  @FETA-TABLE-5
+  Scenario: En ogiltig sannolikhet sparas inte
+    When användaren skriver 2 i cellen Probability och trycker Enter
+    Then ett meddelande säger att sannolikheten ska vara mellan 0 och 1
+    And sannolikheten är oförändrad
+
+  @FETA-TABLE-6
+  Scenario: Esc utan redigering går tillbaka till diagrammet
+    Given raden E4 är vald och tabellen har fokus
+    When användaren trycker Esc
+    Then diagrammet har fokus och E4 är indikerad
+
+  @FETA-TABLE-7
+  Scenario: En befintlig händelse läggs till som ingång med högerklick
+    When användaren högerklickar på G1 och väljer Add existing input… och E4
+    Then G1 har E4 som ingång och E4 förekommer två gånger
+```
+
+### FETA-DRAG: dragfälten
+
+```gherkin
+Feature: Dragfält mellan kolumnerna
+  @FETA-DRAG-1
+  Scenario: Dragfältet mellan diagrammet och mittkolumnen
+    When användaren drar fältet mellan diagrammet och mittkolumnen 100 px åt vänster
+    Then mittkolumnen är 100 px bredare
+    And bredden finns kvar när sidan laddas om
+
+  @FETA-DRAG-2
+  Scenario: Dragfälten med tangentbordet
+    Given fältet mellan diagrammet och mittkolumnen har fokus
+    When användaren trycker pil vänster
+    Then mittkolumnen är 40 px bredare
+    And fältet har rollen separator
+
+  @FETA-DRAG-3
+  Scenario: Dragfältet vid AI-panelen syns mellan kolumnerna
+    Then fältet vid AI-panelen ligger mellan mittkolumnen och AI-panelen och är 16 px brett
+    When det har fokus och användaren trycker pil vänster
+    Then AI-panelen är 40 px bredare
 ```
 
 ### Senare

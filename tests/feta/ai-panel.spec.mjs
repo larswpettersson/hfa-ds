@@ -59,9 +59,9 @@ test.describe("FETA: AI panel and views", () => {
     expect(await state(page)).toEqual(before);
   });
 
-  test("FETA-VIEW-1: Event and Results are in a middle column between the diagram and the AI panel, and close with ▾; the choice is remembered", async ({ page }) => {
+  test("FETA-VIEW-1: Events and Results are in a middle column between the diagram and the AI panel, and close with ▾; the choice is remembered", async ({ page }) => {
     const x = async (sel) => (await page.locator(sel).boundingBox()).x;
-    expect(await x(".diagram-panel")).toBeLessThan(await x('.view[data-view="event"]'));
+    expect(await x(".diagram-panel")).toBeLessThan(await x('.view[data-view="events"]'));
     expect(await x('.view[data-view="results"]')).toBeLessThan(await x(".ai-panel"));
     const toggle = page.locator('.view[data-view="results"] .view-toggle');
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -86,12 +86,12 @@ test.describe("FETA: AI panel and views", () => {
       FetaEditor.replaceState({ format: "hfa-feta", version: 1, title: "Many cut sets", top: { id: "TE", label: "Top", gate: "or", inputs }, consequences: [], events });
     });
     const box = async (sel) => page.locator(sel).boundingBox();
-    const side = await box(".side"), ev = await box('.view[data-view="event"]'), rs = await box('.view[data-view="results"]');
+    const side = await box(".side"), ev = await box('.view[data-view="events"]'), rs = await box('.view[data-view="results"]');
     expect(ev.y + ev.height).toBeLessThanOrEqual(rs.y);
     expect(Math.abs(rs.y + rs.height - (side.y + side.height))).toBeLessThan(2);
     const body = await page.locator("#results").evaluate((e) => ({ s: e.scrollHeight, c: e.clientHeight }));
     expect(body.s).toBeGreaterThan(body.c);
-    await page.locator('.view[data-view="event"] .view-toggle').click();
+    await page.locator('.view[data-view="events"] .view-toggle').click();
     const rs2 = await box('.view[data-view="results"]');
     expect(rs2.height).toBeGreaterThan(rs.height);
   });

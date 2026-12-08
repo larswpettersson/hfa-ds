@@ -1,6 +1,6 @@
 # Design: FETA
 
-**Status:** prototype phase (ways of working 1.6): the tool is master until every part is in the Penpot file *FETA*; still missing there are, among other things, the content of the Event and Results views, the dialogs and the horizontal orientation. First version built (2026-12-02), the AI panel and the middle column (2026-12-03), selection and navigation as in HTA (2026-12-07) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The Penpot file *FETA* (the project *HFA Feta*, 2026-12-06) has a library of its own with gates, event symbols and event boxes with status fills bound to tokens (Mode/Light and Mode/Dark), the example in the vertical orientation and the application view with three columns. The link and repeat icons and the status fills are shared parts that are to move to HFA DS. Swedish version: [design-feta.md](design-feta.md).
+**Status:** prototype phase (ways of working 1.6): the tool is master until every part is in the Penpot file *FETA*; still missing there are, among other things, the content of the Results view, the dialogs and the horizontal orientation. First version built (2026-12-02), the AI panel and the middle column (2026-12-03), selection and navigation as in HTA (2026-12-07), the Events table and the drag bars (2026-12-08) in [hfa-feta](https://github.com/larswpettersson/hfa-feta). The requirements are in [kravunderlag-feta.en.md](kravunderlag-feta.en.md). The Penpot file *FETA* (the project *HFA Feta*, 2026-12-06) has a library of its own with gates, event symbols and event boxes with status fills bound to tokens (Mode/Light and Mode/Dark), the example in the vertical orientation and the application view with three columns. The link and repeat icons and the status fills are shared parts that are to move to HFA DS. Swedish version: [design-feta.md](design-feta.md).
 
 The general rules are in the design principles ([4.3 New](design-principles.md), [4.4 Open… and Save](design-principles.md), [4.10 the title bar](design-principles.md), [4.14 undo and redo](design-principles.md), [4.15 a data file describes its own format](design-principles.md) and [5.2](design-principles.md)). This document describes what applies to FETA.
 
@@ -20,11 +20,16 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 8. **Repeated events** are the same event (the same id in `events`). A text change applies to all and gives a warning. The calculation does not count them as independent.
 9. **Quantification** is optional. With a probability on every basic and undeveloped event, exact probabilities are shown (Shannon expansion over the repeated events); otherwise the analysis is qualitative. The minimal cut sets of the top event are always shown.
 10. **File format:** its own JSON (`format: "hfa-feta"`, version 1) with `$comment` first (4.15).
-11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Event** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right. Drag bars between the columns (4.11) are built later, for all tools at once.
+11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Events** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right, with drag bars between the columns (17).
 12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step.
 13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation.
 14. **Selection and navigation as in HTA** (design principles 5.3 and 5.11, 2026-12-07): the indication (mouse or arrows) has `shadow.hovered`, the selection `shadow.selected`, neither in the brand colour. A click or Ctrl/⌘+Enter selects, Enter or F2 edits the text, and the mouse never starts editing (no double-click). Enter confirms and selects, Esc cancels and leaves only the indication. While its text is edited the event has no shadow. The gate and the symbol belong to the event: they get the same indication and selection (the shadow and the halo, as the arrows in STPA), and a click or hover on them applies to the event. In the Penpot file FETA the gates, symbols and event boxes are variants with `State` = Unselected, Hovered and Selected, as Task, Card and Barrier in HFA DS.
-15. **The middle column fills the height:** Event takes the height it needs, Results fills the rest and scrolls inside, so long lists of cut sets never run outside the panel.
+15. **The middle column fills the height:** Events takes the height it needs, Results fills the rest and scrolls inside, so long lists of cut sets never run outside the panel.
+16. **The Events table replaces the Event form** (2026-12-08, drawn in Penpot first), as the TTA table in HTA and the structure tables in STPA. One row per event in `events`, in id order, with the columns Id, Text, Kind, Probability, Barrier and Status. A repeated event is one row. For a house event Probability shows whether the condition holds (*yes (on)* or *no (off)*). All probabilities are thus seen at once, and empty cells show what is missing for a quantitative analysis.
+    - **The gate events** (the top event, the intermediate events and the consequences) and the transfers are not rows. Their text is edited in the diagram (Enter or F2), the gate is switched with O, and an existing event or a transfer is added as an input with a right click, *Add existing input…*.
+    - **The table follows 5.9:** the selection is shared with the diagram, and the table is one Tab stop. The arrows move between the cells, and ↑/↓ to another row selects that event in the diagram (its first occurrence) while focus stays in the table. Enter or F2 edits the cell, and so does starting to type. Enter saves, Esc cancels and Tab saves and moves on. Esc with no edit in progress goes back to the diagram with the indication on the selected event. Every saved cell is one undo step.
+    - **The selected row** has `background.info` in all cells, as TTA Row. The id cannot be edited.
+17. **Drag bars between the columns** (4.11): one between the diagram and the middle column and one between the middle column and the AI panel. The field is 16 px with a 4 px rounded bar in `background.info`. Drag with the mouse, or give the bar focus and press ←/→ (40 px per press). The bars have `role="separator"`, and the widths are remembered in the browser. The bar at the AI panel is the shared panel's own (`ai-resize`), with the 4.11 look in FETA; the shared code is not changed. The default widths: the middle column 452 px, the AI panel 440 px.
 
 ## 3. Requirements in Gherkin
 
@@ -243,8 +248,8 @@ Feature: The AI panel
 ```gherkin
 Feature: The middle column
   @FETA-VIEW-1
-  Scenario: Event and Results lie between the diagram and the AI panel and close with ▾
-    Then Event and Results are to the right of the diagram and to the left of the AI panel
+  Scenario: Events and Results lie between the diagram and the AI panel and close with ▾
+    Then Events and Results are to the right of the diagram and to the left of the AI panel
     When the user clicks ▾ Results
     Then Results shows only its heading
     And the choice remains when the page is reloaded
@@ -252,10 +257,86 @@ Feature: The middle column
   @FETA-VIEW-2
   Scenario: Results fills the middle column and scrolls inside it
     Given the analysis has many minimal cut sets
-    Then Event ends above Results and Results ends at the bottom of the column
+    Then Events ends above Results and Results ends at the bottom of the column
     And the list scrolls inside Results
-    When the user collapses ▾ Event
+    When the user collapses ▾ Events
     Then Results grows taller
+```
+
+### FETA-TABLE: the Events table
+
+```gherkin
+Feature: The Events table
+  @FETA-TABLE-1
+  Scenario: One row per event
+    Given the example is open
+    Then the Events table has the rows E1 to E5 in that order
+    And E2, which occurs twice, is one row
+    And the gate events TE, G1, C1 and C2 are not rows
+
+  @FETA-TABLE-2
+  Scenario: The selection is shared with the diagram
+    When the user selects E2 in the diagram
+    Then the row E2 is selected in the table
+    When the user clicks the row E4
+    Then E4 is selected in the diagram
+
+  @FETA-TABLE-3
+  Scenario: The arrows move between the cells and select the row
+    Given the Text cell of the row E1 is active
+    When the user presses the down arrow
+    Then E2 is selected in the diagram and focus stays in the table
+    When the user presses the right arrow
+    Then the Kind cell of the row E2 is active
+
+  @FETA-TABLE-4
+  Scenario: Enter edits the cell, Enter saves and Esc cancels
+    Given the Probability cell of the row E1 is active
+    When the user presses Enter, types 0.02 and presses Enter
+    Then E1 has the probability 0.02 and Ctrl/⌘+Z makes it 0.01 again
+    When the user starts typing 0.5 and presses Esc
+    Then E1 has the probability 0.01
+
+  @FETA-TABLE-5
+  Scenario: An invalid probability is not saved
+    When the user types 2 in the Probability cell and presses Enter
+    Then a message says that the probability must be between 0 and 1
+    And the probability is unchanged
+
+  @FETA-TABLE-6
+  Scenario: Esc with no edit goes back to the diagram
+    Given the row E4 is selected and the table has focus
+    When the user presses Esc
+    Then the diagram has focus and E4 is indicated
+
+  @FETA-TABLE-7
+  Scenario: An existing event is added as an input with a right click
+    When the user right-clicks G1 and chooses Add existing input… and E4
+    Then G1 has E4 as an input and E4 occurs twice
+```
+
+### FETA-DRAG: the drag bars
+
+```gherkin
+Feature: Drag bars between the columns
+  @FETA-DRAG-1
+  Scenario: The drag bar between the diagram and the middle column
+    When the user drags the bar between the diagram and the middle column 100 px to the left
+    Then the middle column is 100 px wider
+    And the width remains when the page is reloaded
+
+  @FETA-DRAG-2
+  Scenario: The drag bars with the keyboard
+    Given the bar between the diagram and the middle column has focus
+    When the user presses the left arrow
+    Then the middle column is 40 px wider
+    And the bar has the role separator
+
+  @FETA-DRAG-3
+  Scenario: The drag bar at the AI panel is seen between the columns
+    Then the bar at the AI panel lies between the middle column and the AI panel and is 16 px wide
+    When it has focus and the user presses the left arrow
+    Then the AI panel is 40 px wider
 ```
 
 ### Later
