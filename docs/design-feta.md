@@ -23,7 +23,7 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Event** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger. Dragfält mellan kolumnerna (4.11) byggs senare, för alla verktyg samtidigt.
 12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras.
 13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet.
-14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga.
+14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga. Grinden och symbolen hör till händelsen: de får samma indikering och val (skuggan och glorian, som pilarna i STPA), och ett klick eller en hovring på dem gäller händelsen.
 15. **Mittkolumnen fyller höjden:** Event tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
 
 ## 3. Krav i Gherkin
@@ -192,6 +192,13 @@ Feature: Navigering
     Then indikeringen fortsätter från händelsen musen senast var över
     When frågefältet i AI-panelen har fokus och användaren klickar på en händelse och trycker Enter
     Then händelsens text redigeras och ingen fråga skickas
+
+  @FETA-NAV-4
+  Scenario: Grinden och symbolen delar händelsens indikering och val
+    When användaren för musen över grinden till en mellanhändelse
+    Then händelsen och dess grind har skuggan shadow.hovered
+    When användaren klickar på symbolen till en grundhändelse
+    Then händelsen och dess symbol har valets gloria
 ```
 
 ### FETA-UNDO: ångra

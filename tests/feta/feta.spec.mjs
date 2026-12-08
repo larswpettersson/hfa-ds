@@ -201,6 +201,20 @@ test.describe("FETA", () => {
     await expect(page.locator(".node-editor")).toBeFocused();
   });
 
+  test("FETA-NAV-4: the gate and the symbol of an event share its indication and selection", async ({ page }) => {
+    const gate = page.locator('.gate[data-for="t.0"]');
+    await gate.hover();
+    await expect(node(page, "t.0")).toHaveClass(/is-indicated/);
+    await expect(gate).toHaveClass(/is-indicated/);
+    expect(await gate.locator("path").evaluate((e) => getComputedStyle(e).filter)).toContain("drop-shadow");
+    const sym = page.locator('.symbol[data-for="t.1"]');
+    await sym.click();
+    await expect(node(page, "t.1")).toHaveClass(/is-selected/);
+    await expect(sym).toHaveClass(/is-selected/);
+    expect(await sym.locator("> *").first().evaluate((e) => getComputedStyle(e).filter)).toContain("sel-halo");
+    await expect(gate).not.toHaveClass(/is-indicated/);
+  });
+
   test("FETA-UNDO-1: Delete is undone with Ctrl+Z and redone with Ctrl+Shift+Z", async ({ page }) => {
     await node(page, "t.0").click();
     await toDiagram(page);
