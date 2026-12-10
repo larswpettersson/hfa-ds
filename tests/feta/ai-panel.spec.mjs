@@ -21,8 +21,8 @@ test.describe("FETA: AI panel and views", () => {
 
   test("FETA-AI-1: the panel is FETA analysis, and the analysis, its results and the selection go with the question", async ({ page }) => {
     await expect(page.locator(".ai-panel")).toContainText("FETA analysis");
-    await page.locator('.node[data-key="t.0.1"]').click();
-    await expect(page.locator(".ai-scope")).toContainText("E2 Barrier X fails");
+    await page.locator('.node[data-key="t.2"]').click();
+    await expect(page.locator(".ai-scope")).toContainText("G1 Barrier X fails");
     const bodies = await mockClaude(page, "OK");
     await page.locator(".ai-chat textarea").fill("Check the barrier");
     await page.keyboard.press("Enter");
@@ -30,7 +30,7 @@ test.describe("FETA: AI panel and views", () => {
     const sent = JSON.stringify(bodies[0]);
     expect(sent).toContain("minimalCutSets");
     expect(sent).toContain("Barrier X fails");
-    expect(sent).toContain("I selected E2 Barrier X fails");
+    expect(sent).toContain("I selected G1 Barrier X fails");
   });
 
   test("FETA-AI-2: a patch from the answer is applied as one step, and Ctrl+Z undoes it", async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe("FETA: AI panel and views", () => {
     let s = await state(page);
     expect(s.events.E9.label).toBe("Pump stops");
     expect(s.events.E4).toBeUndefined();
-    expect(s.top.inputs[0].inputs.map((n) => n.ref)).toContain("E9");
+    expect(s.top.inputs[2].inputs.map((n) => n.ref)).toContain("E9");
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press("ControlOrMeta+z");
     s = await state(page);
@@ -80,10 +80,10 @@ test.describe("FETA: AI panel and views", () => {
       const events = {}, inputs = [];
       for (let i = 1; i <= 40; i++) {
         events["E" + (2 * i - 1)] = { kind: "basic", label: "Cause " + i, p: 0.01 };
-        events["E" + 2 * i] = { kind: "basic", label: "Barrier " + i + " fails", p: 0.1 };
-        inputs.push({ id: "G" + i, label: "Path " + i, gate: "and", inputs: [{ ref: "E" + (2 * i - 1) }, { ref: "E" + 2 * i }] });
+        events["E" + 2 * i] = { kind: "basic", label: "Detector " + i + " fails", p: 0.1 };
+        inputs.push({ id: "G" + i, label: "Barrier " + i + " fails", gate: "or", inputs: [{ ref: "E" + (2 * i - 1) }, { ref: "E" + 2 * i }] });
       }
-      FetaEditor.replaceState({ format: "hfa-feta", version: 1, title: "Many cut sets", top: { id: "TE", label: "Top", gate: "or", inputs }, consequences: [], events });
+      FetaEditor.replaceState({ format: "hfa-feta", version: 2, title: "Many cut sets", top: { id: "TE", label: "Top", gate: "or", inputs }, consequences: [], events });
     });
     const box = async (sel) => page.locator(sel).boundingBox();
     const side = await box(".side"), ev = await box('.view[data-view="events"]'), rs = await box('.view[data-view="results"]');

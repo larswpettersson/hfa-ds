@@ -11,30 +11,34 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 ## 2. Decisions
 
 1. **Gates:** AND and OR, plus transfer. No K-out-of-N. *Reviewed 2026-12-10: stands.*
-2. **Events (IEC 61025):** a rectangle for the top event (thick border), intermediate events and consequences. A basic event has a circle, an undeveloped event a diamond, a house event a house (struck through when the condition does not hold) and a transfer a triangle, on the input side of the box. The shapes are those of a Bowtie: **causes** (leaves not linked to a barrier: basic, undeveloped and house events) and **consequences** have rounded corners (radius 16). The top event and the **events that are failing barriers** (intermediate events, and events linked to a barrier) have square corners. *Reviewed 2026-12-10: the design stands; the causes got rounded corners as the consequences.*
+2. **Events (IEC 61025):** a rectangle for the top event (thick border), intermediate events and consequences. A basic event has a circle, an undeveloped event a diamond, a house event a house (struck through when the condition does not hold) and a transfer a triangle, on the input side of the box. The shapes are those of a Bowtie: **causes** (the leaves: basic, undeveloped and house events) and **consequences** have rounded corners (radius 16). The top event and the **failing barriers** (the intermediate events, decision 6) have square corners. *Reviewed 2026-12-10: the design stands; the causes got rounded corners as the consequences.*
 3. **The consequence side:** every consequence is a gate whose inputs are the top event and further events (for example "Barrier Y fails"). The consequences are outermost, their inputs between them and the top event, like the barriers in a Bowtie. *Reviewed 2026-12-10: stands.*
 4. **Orientation** is a view setting (saved in the browser, not in the file). *Vertical:* causes below the top event, consequences above. *Horizontal:* causes to the left, consequences to the right, as in Bowtie. The symbols are rotated; the text is always horizontal. *Reviewed 2026-12-10: stands, but the drawing is to be more compact:* see the requirement FETA-LAYOUT-1 below.
-   - **FETA-LAYOUT-1, compact drawing (SMART):** At 100 % zoom the empty distance between two adjacent event boxes on the same level is at most 16 px, and the distance between two levels at most 64 px (what the gate and the wires need). The example (New) then takes at most 80 % of the area it took on 2026-12-08 (840 × 808 px vertical, 1,384 × 480 px horizontal), with no boxes, symbols or wires overlapping. The requirement applies to both orientations, is verified by an automatic test on the example, and is to be met before the design phase starts (ways of working 1.6). Met since 2026-12-10: 784 × 680 and 1,160 × 400 px.
-5. **Corners:** id at the upper left, the link to a barrier at the lower left (a chain and a status letter), a repeated event at the lower right (arrows and the number). In rounded boxes the corners move in from the curve (the id at least 12 px from the edge). *Reviewed 2026-12-10: stands; the id on the consequences was too close to the edge and has been moved.*
-6. **Status:** a linked event is filled with the barrier's status colour (`background.success`, `background.warning`, `background.error`; unknown = `background.sunken` with a dashed border). The letter I/P/N/? in the link means the colour is never the only cue. *Reviewed 2026-12-10:* the events before the top event are to be shown as **preventive barriers** drawn the same way as the reactive barriers on the consequence side, consistent with Bowtie. **Decision:** every event linked to a barrier ("Barrier X fails") is drawn the same way on both sides, with the status fill and the link corner; causes and gate events (for example G1, E4) stay ordinary boxes.
-   - **A barrier cannot be a leaf (2026-12-10).** Leaves (basic, undeveloped and house events) are always **causes**. A failing barrier is always a **gate event** with its own inputs (the ways it fails): on the cause side a preventive barrier (for example G1), on the consequence side a reactive barrier between the top event and the consequence. The link and the status belong to the barrier, that is to the gate event and not to the leaves. The example, the file format, the Events table and the Penpot components are to follow this; how is work in progress (section 4).
-7. **Links** point to the barrier in the library (`barrier.ref`), not to a diagram. A click on the link shows the occurrences; if there is only one other, the tool jumps there. A right click gives *Show links*. *Reviewed 2026-12-10: on hold.* The function is in the prototype but is not developed further until hfa-hub exists, since it is unclear how the links are to work between the tools. It stays in the prototype for evaluation and testing.
+   - **FETA-LAYOUT-1, compact drawing (SMART):** At 100 % zoom the empty distance between two adjacent event boxes on the same level is at most 16 px, and the distance between two levels at most 64 px (what the gate and the wires need). An analysis then takes at most 80 % of the area it took with the spacing of 2026-12-08 (192 px between the boxes and 160 px between the levels vertically, 104 and 280 px horizontally, a 48 px margin), with no boxes, symbols or wires overlapping. The requirement applies to both orientations, is verified by an automatic test on the example, and is to be met before the design phase starts (ways of working 1.6). Met since 2026-12-10 (for the earlier example 784 × 680 instead of 840 × 808 px, and 1,160 × 400 instead of 1,384 × 480 px).
+5. **Corners:** id at the upper left, the link to a barrier at the lower left (a chain and a status letter, on barriers only, decision 6), a repeated event at the lower right (arrows and the number). In rounded boxes the corners move in from the curve (the id at least 12 px from the edge). *Reviewed 2026-12-10: stands; the id on the consequences was too close to the edge and has been moved.*
+6. **Barriers and status, shapes as in a Bowtie** (2026-12-10). A barrier cannot be a leaf:
+   - **Leaves** (basic, undeveloped and house events) are always **causes** and have rounded corners, as the consequences.
+   - **A failing barrier** is always an **intermediate event** ("Barrier X fails") whose inputs are the ways it fails, with square corners. On the cause side it is a **preventive** barrier (in the example G1, under an AND gate together with the cause it is to stop); between the top event and a consequence it is a **reactive** barrier (G2). Preventive and reactive barriers are drawn the same way.
+   - **The link and the status** belong to the barrier, that is the intermediate event (`barrier: {ref, status}`), never to a leaf, the top event or a consequence. A linked barrier is filled with the status colour (`background.success`, `background.warning`, `background.error`; unknown = `background.sunken` with a dashed border), and the letter I/P/N/? in the link corner means the colour is never the only cue. An intermediate event without a link is a barrier not yet connected to the library.
+   - The link and the status are edited in the Barriers table (18).
+7. **Links** point from a barrier (an intermediate event) to the barrier in the library (`barrier.ref`), not to a diagram. A click on the link shows the occurrences; if there is only one other, the tool jumps there. A right click gives *Show links*. *Reviewed 2026-12-10: on hold.* The function is in the prototype but is not developed further until hfa-hub exists, since it is unclear how the links are to work between the tools. It stays in the prototype for evaluation and testing.
 8. **Repeated events** are the same event (the same id in `events`). A text change applies to all and gives a warning. The calculation does not count them as independent. *Reviewed 2026-12-10: the description stands, but further work in the application is on hold. The function stays in the prototype for evaluation and testing.*
    - **How a repeated event is added:** right-click the gate where the event is to go in again and choose *Add existing input…* and the event. The new occurrence points to the same id; no copy is made.
-   - **How it behaves:** all occurrences show the same text, kind, probability and barrier link, and have the arrows and the number at the lower right. A change on one occurrence (in the diagram or in the Events table, where the event is one row) applies to all, and a text change gives a warning with the number. Deleting an occurrence removes only that one, and the last one removes the event. In the calculation the event is one and the same variable: the cut sets are minimised over it, and the probability is calculated exactly by Shannon expansion (up to 16 repeated events; beyond that no probability is shown).
+   - **How it behaves:** all occurrences show the same text, kind and probability, and have the arrows and the number at the lower right. A change on one occurrence (in the diagram or in the Events table, where the event is one row) applies to all, and a text change gives a warning with the number. Deleting an occurrence removes only that one, and the last one removes the event. In the calculation the event is one and the same variable: the cut sets are minimised over it, and the probability is calculated exactly by Shannon expansion (up to 16 repeated events; beyond that no probability is shown).
 9. **Quantification** is optional. With a probability on every basic and undeveloped event, exact probabilities are shown (Shannon expansion over the repeated events); otherwise the analysis is qualitative. The minimal cut sets of the top event are always shown. *Reviewed 2026-12-10: stands but is to be verified and reviewed* (section 4).
-10. **File format:** its own JSON (`format: "hfa-feta"`, version 1) with `$comment` first (4.15). *Reviewed 2026-12-10: stands.*
-11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Events** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right, with drag bars between the columns (17). *Reviewed 2026-12-10: being tried.*
+10. **File format:** its own JSON (`format: "hfa-feta"`, version 2) with `$comment` first (4.15). *Reviewed 2026-12-10: stands.* Version 2 (2026-12-10) moves `barrier` from the events in `events` to the intermediate events (decision 6). A version 1 file opens, but the links on leaves are removed and a message names them; a version 2 file with a link on a leaf does not open.
+11. **Layout as in STPA and HTA:** three columns under the title bar. The diagram on the left, the views **▾ Events**, **▾ Barriers** and **▾ Results** in the middle (they close with ▾ and the choice is remembered, 4.12) and the AI panel on the right, with drag bars between the columns (17). *Reviewed 2026-12-10: being tried.*
    - **Note, hiding columns (proposal, not built yet):** a way to hide columns may be needed to give the diagram the full width, as the panels in VS Code. Proposal with the same shortcuts as there: **Ctrl/⌘+B** shows and hides the middle column (as the *Primary Side Bar*), **Ctrl/⌘+Alt+B** (⌘+⌥+B) the AI panel (as the *Secondary Side Bar*; *A* already works) and **Ctrl/⌘+K Z** the diagram only (as *Zen Mode*), where Esc Esc goes back. The choice is remembered in the browser. Ctrl+B opens the bookmarks in Firefox and must be caught by the page. If built, it applies to all tools (4.12).
-12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step. *Reviewed 2026-12-10: kept as it is.*
+12. **The AI panel** is the shared panel (`ai-assist.js`) with the title *FETA analysis* and its configuration in `scripts/feta-ai.js`. Every question carries the analysis, the minimal cut sets and the probabilities, and the selected event as the scope. The system prompt supports the phrasing "Barrier X fails" and says that the AI never invents probabilities, and proposes them only with a stated source (for example RARA). Proposals are a patch (`remove`, `events`, `set`, `add`, `consequences`) or a complete analysis, and are applied through the same check as an opened file, as one undoable step. A barrier link is set with `set` on an intermediate event (decision 6). *Reviewed 2026-12-10: kept as it is.*
 13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation. *Reviewed 2026-12-10: stands.*
 14. **Selection and navigation as in HTA** (design principles 5.3 and 5.11, 2026-12-07): the indication (mouse or arrows) has `shadow.hovered`, the selection `shadow.selected`, neither in the brand colour. A click or Ctrl/⌘+Enter selects, Enter or F2 edits the text, and the mouse never starts editing (no double-click). Enter confirms and selects, Esc cancels and leaves only the indication. While its text is edited the event has no shadow. The gate and the symbol belong to the event: they get the same indication and selection (the shadow and the halo, as the arrows in STPA), and a click or hover on them applies to the event. In the Penpot file FETA the gates, symbols and event boxes are variants with `State` = Unselected, Hovered and Selected, as Task, Card and Barrier in HFA DS.
 15. **The middle column fills the height:** Events takes the height it needs, Results fills the rest and scrolls inside, so long lists of cut sets never run outside the panel.
-16. **The Events table replaces the Event form** (2026-12-08, drawn in Penpot first), as the TTA table in HTA and the structure tables in STPA. One row per event in `events`, in id order, with the columns Id, Text, Kind, Probability, Barrier and Status. A repeated event is one row. For a house event Probability shows whether the condition holds (*yes (on)* or *no (off)*). All probabilities are thus seen at once, and empty cells show what is missing for a quantitative analysis.
-    - **The gate events** (the top event, the intermediate events and the consequences) and the transfers are not rows. Their text is edited in the diagram (Enter or F2), the gate is switched with O, and an existing event or a transfer is added as an input with a right click, *Add existing input…*.
+16. **The Events table replaces the Event form** (2026-12-08, drawn in Penpot first), as the TTA table in HTA and the structure tables in STPA. One row per cause (leaf) in `events`, in id order, with the columns Id, Text, Kind and Probability (Barrier and Status moved to the Barriers table, 18, 2026-12-10). A repeated event is one row. For a house event Probability shows whether the condition holds (*yes (on)* or *no (off)*). All probabilities are thus seen at once, and empty cells show what is missing for a quantitative analysis.
+    - **The gate events** (the top event, the intermediate events and the consequences) and the transfers are not rows in Events; the intermediate events are rows in Barriers (18). Text is also edited in the diagram (Enter or F2), the gate is switched with O, and an existing event or a transfer is added as an input with a right click, *Add existing input…*.
     - **The table follows 5.9:** the selection is shared with the diagram, and the table is one Tab stop. The arrows move between the cells, and ↑/↓ to another row selects that event in the diagram (its first occurrence) while focus stays in the table. Enter or F2 edits the cell, and so does starting to type. Enter saves, Esc cancels and Tab saves and moves on. Esc with no edit in progress goes back to the diagram with the indication on the selected event. Every saved cell is one undo step.
     - **The selected row** has `background.info` in all cells, as TTA Row. The id cannot be edited.
 17. **Drag bars between the columns** (4.11): one between the diagram and the middle column and one between the middle column and the AI panel. The field is 16 px with a 4 px rounded bar in `background.info`. Drag with the mouse, or give the bar focus and press ←/→ (40 px per press). The bars have `role="separator"`, and the widths are remembered in the browser. The bar at the AI panel is the shared panel's own (`ai-resize`), with the 4.11 look in FETA; the shared code is not changed. The default widths: the middle column 452 px, the AI panel 440 px.
+18. **The Barriers table** (2026-12-10), the view **▾ Barriers** between Events and Results: one row per intermediate event, that is per failing barrier (decision 6), in id order, with the columns Id, Text, Side (*preventive* on the cause side, *reactive* on the consequence side; it follows from where the barrier is and cannot be edited), Barrier (the id in the barrier library) and Status (only when the barrier is linked). It works as the Events table (16): the selection is shared with the diagram, one Tab stop, Enter/F2 or typing edits, and every saved cell can be undone. Events and Barriers take the height they need, at most 40 % of the column each, and Results the rest.
 
 ## 3. Requirements in Gherkin
 
@@ -95,26 +99,27 @@ Feature: Orientation
 Feature: Corners and status
   @FETA-CORNER-1
   Scenario: Id, link and repetition
-    Given an event that is linked to a barrier and occurs twice
-    Then the id is at the upper left, the link at the lower left and "2" at the lower right
+    Given a linked barrier and a cause that occurs twice
+    Then the id is at the upper left and the link at the lower left of the barrier
+    And "2" is at the lower right of the cause
 
   @FETA-CORNER-2
   Scenario: Status colour and letter
-    Given an event linked to a barrier with the status partly
+    Given a barrier linked with the status partly
     Then the box has the fill background.warning and the link shows P
-    And an unlinked event has no status fill
+    And a cause has no status fill
 
   @FETA-CORNER-3
   Scenario: Rounded corners on causes and consequences, square on barriers
-    Then the consequences and the causes (unlinked basic, undeveloped and house events) have rounded corners
-    And the top event, the intermediate events and the linked events (failing barriers) have square corners
+    Then the consequences and the causes (basic, undeveloped and house events) have rounded corners
+    And the top event and the barriers (the intermediate events) have square corners
     And the id of a consequence is at least 12 px from the edge
 
   @FETA-CORNER-4
-  Scenario: Preventive and reactive barriers are drawn the same way
-    Given E2 is linked to a barrier and occurs before and after the top event
-    Then both occurrences have the same status fill, border, corners and link corner
-    And G1 and E4, which are not linked, have no status fill
+  Scenario: Preventive and reactive barriers are drawn the same way, and causes are never barriers
+    Given the example with the preventive barrier G1 and the reactive G2
+    Then G1 and G2 have the same border, corners and link corner
+    And no cause has a status fill or a link
 ```
 
 ### FETA-LAYOUT: drawing
@@ -126,7 +131,7 @@ Feature: Compact drawing
     Given the example is open
     Then the distance between two boxes on the same level is at most 16 px
     And the distance between two levels is at most 64 px
-    And the area of the diagram is at most 80 % of the area on 2026-12-08, vertical and horizontal
+    And the area of the diagram is at most 80 % of the area with the spacing of 2026-12-08, vertical and horizontal
 ```
 
 ### FETA-LINK: links
@@ -135,13 +140,13 @@ Feature: Compact drawing
 Feature: Links to the barrier
   @FETA-LINK-1
   Scenario: One other occurrence gives a direct jump
-    Given the barrier occurs in two places
+    Given the same barrier in the library is linked from two intermediate events
     When the user clicks the link on one of them
     Then the other is selected
 
   @FETA-LINK-2
   Scenario: A right click shows the links
-    When the user right-clicks a linked event
+    When the user right-clicks a linked barrier
     Then the menu has "Show links"
 ```
 
@@ -163,9 +168,9 @@ Feature: Repeated events
 Feature: Qualitative and quantitative analysis
   @FETA-CALC-1
   Scenario: Repeated events are not counted as independent
-    Given the example, where E2 is both on the cause side and under C2
-    Then C2 has the probability 5.495e-5 and not the product of the two sides' probabilities
-    And the minimal cut sets of the top event are {E4} and {E1, E2}
+    Given the example, where E5 (Power loss) is both under G1 and under G2
+    Then C1 has the probability 0.01 × (0.05 + 0.95 × 0.1 × 0.001), not the product of the sides' probabilities
+    And the minimal cut sets of the top event are {E1, E2} and {E1, E5}
 
   @FETA-CALC-2
   Scenario: Without probabilities the analysis is qualitative
@@ -193,6 +198,13 @@ Feature: The analysis file
     When the user opens a file where an input points to an event that does not exist
     Then a message says what is wrong
     And the analysis that was open remains
+
+  @FETA-FILE-3
+  Scenario: A barrier link on a leaf
+    When the user opens a version 2 file where an event in events has barrier
+    Then the file is not opened and the message says that a barrier cannot be a leaf
+    When the file has version 1 instead
+    Then it opens as version 2 without the link, and the message names the event
 ```
 
 ### FETA-NAV: the keyboard
@@ -297,11 +309,11 @@ Feature: The middle column
 ```gherkin
 Feature: The Events table
   @FETA-TABLE-1
-  Scenario: One row per event
+  Scenario: One row per cause
     Given the example is open
-    Then the Events table has the rows E1 to E5 in that order
-    And E2, which occurs twice, is one row
-    And the gate events TE, G1, C1 and C2 are not rows
+    Then the Events table has the rows E1 to E5 in that order and the columns Id, Text, Kind and Probability
+    And E5, which occurs twice, is one row
+    And TE, G1, G2, C1 and C2 are not rows
 
   @FETA-TABLE-2
   Scenario: The selection is shared with the diagram
@@ -342,6 +354,25 @@ Feature: The Events table
   Scenario: An existing event is added as an input with a right click
     When the user right-clicks G1 and chooses Add existing input… and E4
     Then G1 has E4 as an input and E4 occurs twice
+```
+
+### FETA-BARRIER: the Barriers table
+
+```gherkin
+Feature: The Barriers table
+  @FETA-BARRIER-1
+  Scenario: One row per barrier, with its side
+    Given the example is open
+    Then the Barriers table has the rows G1 (preventive) and G2 (reactive)
+    When the user selects G2 in the diagram
+    Then the row G2 is selected, and a click on the row G1 selects G1 in the diagram
+
+  @FETA-BARRIER-2
+  Scenario: The link and the status are edited in the table
+    When the user sets the Status of G1 to implemented
+    Then G1 is filled with background.success
+    When the user empties the Barrier of G2
+    Then G2 has no link and no status fill, and Ctrl/⌘+Z brings the link back
 ```
 
 ### FETA-DRAG: the drag bars

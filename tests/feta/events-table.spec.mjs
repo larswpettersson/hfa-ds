@@ -22,19 +22,19 @@ test.describe("FETA Events table", () => {
   });
   test.afterEach(() => expect(errors).toEqual([]));
 
-  test("FETA-TABLE-1: one row per event; a repeated event is one row; gate events are not rows", async ({ page }) => {
+  test("FETA-TABLE-1: one row per cause; a repeated event is one row; gate events are not rows", async ({ page }) => {
     const ids = await page.locator("#events-table tbody tr").evaluateAll((rs) => rs.map((r) => r.dataset.ref));
     expect(ids).toEqual(["E1", "E2", "E3", "E4", "E5"]);
-    await expect(page.locator('#events-table td[data-col="id"]', { hasText: /^(TE|G1|C1|C2)$/ })).toHaveCount(0);
+    await expect(page.locator('#events-table td[data-col="id"]', { hasText: /^(TE|G1|G2|C1|C2)$/ })).toHaveCount(0);
     await expect(cell(page, "E3", "p")).toHaveText("yes (on)");
-    await expect(cell(page, "E2", "status")).toHaveText(/partly/i);
+    await expect(page.locator("#events-table th")).toHaveText(["Id", "Text", "Kind", "Probability"]);
   });
 
   test("FETA-TABLE-2: the selection is shared with the diagram", async ({ page }) => {
-    await node(page, "t.0.1").click();
+    await node(page, "t.2.0").click();
     await expect(row(page, "E2")).toHaveClass(/is-selected/);
     await cell(page, "E4", "label").click();
-    await expect(node(page, "t.1")).toHaveClass(/is-selected/);
+    await expect(node(page, "c0.0.1")).toHaveClass(/is-selected/);
     await expect(row(page, "E2")).not.toHaveClass(/is-selected/);
     await expect(page.locator("#events-table")).toBeFocused();
   });
@@ -42,11 +42,11 @@ test.describe("FETA Events table", () => {
   test("FETA-TABLE-3: the arrows move between the cells, and ↑/↓ selects the event of the row", async ({ page }) => {
     await cell(page, "E1", "label").click();
     await page.keyboard.press("ArrowDown");
-    await expect(node(page, "t.0.1")).toHaveClass(/is-selected/);
+    await expect(node(page, "t.2.0")).toHaveClass(/is-selected/);
     await expect(page.locator("#events-table")).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(cell(page, "E2", "kind")).toHaveClass(/is-active/);
-    expect((await state(page)).events.E2.label).toBe("Barrier X fails"); // arrows change nothing
+    expect((await state(page)).events.E2.label).toBe("Detector fails"); // arrows change nothing
   });
 
   test("FETA-TABLE-4: Enter edits the cell, Enter saves, Esc cancels, and Ctrl+Z undoes", async ({ page }) => {
@@ -68,9 +68,9 @@ test.describe("FETA Events table", () => {
     await cell(page, "E4", "label").click();
     await page.keyboard.press("F2");
     await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.type("Power loss");
+    await page.keyboard.type("Valve jams");
     await page.keyboard.press("Tab");
-    expect((await state(page)).events.E4.label).toBe("Power loss");
+    expect((await state(page)).events.E4.label).toBe("Valve jams");
     await expect(cell(page, "E4", "kind")).toHaveClass(/is-active/);
     await page.keyboard.press("Enter");
     await cell(page, "E4", "kind").locator("select").selectOption("house");
@@ -90,17 +90,49 @@ test.describe("FETA Events table", () => {
     await cell(page, "E4", "id").click();
     await page.keyboard.press("Escape");
     await expect(page.locator("#canvas")).toBeFocused();
-    await expect(node(page, "t.1")).toHaveClass(/is-indicated/);
-    await expect(node(page, "t.1")).toHaveClass(/is-selected/);
+    await expect(node(page, "c0.0.1")).toHaveClass(/is-indicated/);
+    await expect(node(page, "c0.0.1")).toHaveClass(/is-selected/);
   });
 
   test("FETA-TABLE-7: Add existing input… on a gate event adds a repeated event", async ({ page }) => {
-    await node(page, "t.0").click({ button: "right" });
+    await node(page, "t.2").click({ button: "right" });
     await page.locator(".context-menu button", { hasText: "Add existing input…" }).click();
     await page.locator(".popover button", { hasText: /^E4 / }).click();
     const s = await state(page);
-    expect(s.top.inputs[0].inputs.map((i) => i.ref)).toEqual(["E1", "E2", "E3", "E4"]);
-    await expect(page.locator(".node .repeat")).toHaveCount(6); // E2, E4 and E5 twice each
+    expect(s.top.inputs[2].inputs.map((i) => i.ref)).toEqual(["E2", "E5", "E4"]);
+    await expect(page.locator(".node .repeat")).toHaveCount(4); // E4 and E5 twice each
+  });
+
+  test("FETA-BARRIER-1: one row per failing barrier (intermediate event), with its side", async ({ page }) => {
+    const brow = (id) => page.locator(`#barriers-table tr[data-ref="${id}"]`);
+    const ids = await page.locator("#barriers-table tbody tr").evaluateAll((rs) => rs.map((r) => r.dataset.ref));
+    expect(ids).toEqual(["G1", "G2"]);
+    await expect(brow("G1").locator('td[data-col="side"]')).toHaveText("preventive");
+    await expect(brow("G2").locator('td[data-col="side"]')).toHaveText("reactive");
+    await expect(brow("G1").locator('td[data-col="status"]')).toHaveText(/partly/);
+    await node(page, "c0.0").click();
+    await expect(brow("G2")).toHaveClass(/is-selected/);
+    await brow("G1").locator('td[data-col="label"]').click();
+    await expect(node(page, "t.2")).toHaveClass(/is-selected/);
+  });
+
+  test("FETA-BARRIER-2: the link and the status are edited in the Barriers table", async ({ page }) => {
+    const bcell = (id, col) => page.locator(`#barriers-table tr[data-ref="${id}"] td[data-col="${col}"]`);
+    await bcell("G1", "status").click();
+    await page.keyboard.press("Enter");
+    await bcell("G1", "status").locator("select").selectOption("implemented");
+    await page.keyboard.press("Enter");
+    expect((await state(page)).top.inputs[2].barrier).toEqual({ ref: "B1", status: "implemented" });
+    await expect(node(page, "t.2").locator(".node-box")).toHaveClass(/status-implemented/);
+    await bcell("G2", "barrier").click();
+    await page.keyboard.press("F2");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Enter");
+    expect((await state(page)).consequences[0].inputs[0].barrier).toBeUndefined();
+    await expect(node(page, "c0.0").locator(".node-box")).not.toHaveClass(/status-/);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect((await state(page)).consequences[0].inputs[0].barrier.ref).toBe("B2");
   });
 });
 
