@@ -87,6 +87,16 @@ test.describe("FETA", () => {
     expect(id.x - b.x).toBeGreaterThanOrEqual(12);
   });
 
+  test("FETA-CORNER-4: preventive and reactive barriers are drawn the same way", async ({ page }) => {
+    const look = (key) => node(page, key).locator(".node-box").evaluate((e) => {
+      const c = getComputedStyle(e);
+      return [e.className, c.backgroundColor, c.borderTopStyle, c.borderTopColor, c.borderTopLeftRadius, e.querySelector(".link")?.textContent].join("|");
+    });
+    expect(await look("t.0.1")).toBe(await look("c1.1")); // E2 before and after the top event
+    expect(await look("t.0.1")).toContain("status-partly");
+    for (const key of ["t.0", "t.1"]) expect(await look(key)).not.toContain("status-"); // G1, E4
+  });
+
   test("FETA-LAYOUT-1: the drawing is compact", async ({ page }) => {
     const gaps = (o) => page.evaluate((o) => {
       FetaEditor.setOrientation(o);
