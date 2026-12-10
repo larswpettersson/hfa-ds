@@ -10,19 +10,23 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 
 ## 2. Beslut
 
-1. **Grindar:** OCH och ELLER, plus överföring (transfer). Inget K-av-N.
-2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser (rundade hörn). Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan.
-3. **Konsekvenssidan:** varje konsekvens är en grind vars inputs är topphändelsen och övriga händelser (t.ex. "Barriär Y fallerar"). Konsekvenserna ligger ytterst, deras inputs mellan dem och topphändelsen, som barriärerna i en Bowtie.
-4. **Orientering** är en visningsinställning (sparas i webbläsaren, inte i filen). *Vertical:* orsaker under topphändelsen, konsekvenser över. *Horizontal:* orsaker till vänster, konsekvenser till höger, som i Bowtie. Symbolerna roteras, texten är alltid vågrät.
-5. **Hörn:** id uppe till vänster, länk till barriär nere till vänster (kedja och statusbokstav), upprepad händelse nere till höger (pilar och antal).
-6. **Status:** en länkad händelse fylls med barriärens statusfärg (`background.success`, `background.warning`, `background.error`; okänd = `background.sunken` med streckad kant). Bokstaven I/P/N/? i länken gör att färgen aldrig är enda ledtråden.
-7. **Länkar** pekar på barriären i biblioteket (`barrier.ref`), inte på ett diagram. Klick på länken visar förekomsterna; finns bara en annan hoppar verktyget dit. Högerklick ger *Show links*.
-8. **Upprepade händelser** är samma händelse (samma id i `events`). En textändring gäller alla och ger en varning. Beräkningen räknar dem inte som oberoende.
-9. **Kvantifiering** är valfri. Med sannolikhet på alla grund- och outvecklade händelser visas exakta sannolikheter (Shannon-expansion över de upprepade händelserna); annars är analysen kvalitativ. Minimala snittmängder för topphändelsen visas alltid.
-10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 1) med `$comment` först (4.15).
-11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Events** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger, med dragfält mellan kolumnerna (17).
-12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras.
-13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet.
+1. **Grindar:** OCH och ELLER, plus överföring (transfer). Inget K-av-N. *Granskat 2026-12-10: gäller.*
+2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser. Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan. Konsekvenser och löv (grund-, outvecklade och hus-händelser) har rundade hörn (radie 16), topphändelsen och mellanhändelserna raka. *Granskat 2026-12-10: designen gäller; löven fick rundade hörn som konsekvenserna.*
+3. **Konsekvenssidan:** varje konsekvens är en grind vars inputs är topphändelsen och övriga händelser (t.ex. "Barriär Y fallerar"). Konsekvenserna ligger ytterst, deras inputs mellan dem och topphändelsen, som barriärerna i en Bowtie. *Granskat 2026-12-10: gäller.*
+4. **Orientering** är en visningsinställning (sparas i webbläsaren, inte i filen). *Vertical:* orsaker under topphändelsen, konsekvenser över. *Horizontal:* orsaker till vänster, konsekvenser till höger, som i Bowtie. Symbolerna roteras, texten är alltid vågrät. *Granskat 2026-12-10: gäller, men utritningen ska vara mer kompakt:* se kravet FETA-LAYOUT-1 nedan.
+   - **FETA-LAYOUT-1, kompakt utritning (SMART):** Vid 100 % zoom ska det tomma avståndet mellan två intilliggande händelserutor på samma nivå vara högst 16 px, och avståndet mellan två nivåer högst 64 px (det grinden och kopplingarna behöver). Exemplet (New) ska då ta högst 80 % av ytan det tog 2026-12-08 (840 × 808 px vertikalt, 1 384 × 480 px horisontellt), utan att rutor, symboler eller kopplingar överlappar. Kravet gäller båda orienteringarna, verifieras med ett automatiskt test på exemplet och ska vara uppfyllt innan designfasen börjar (arbetssätt 1.6). Uppfylls sedan 2026-12-10: 784 × 680 och 1 160 × 400 px.
+5. **Hörn:** id uppe till vänster, länk till barriär nere till vänster (kedja och statusbokstav), upprepad händelse nere till höger (pilar och antal). I rundade rutor flyttas hörnen in från kurvan (id minst 12 px från kanten). *Granskat 2026-12-10: gäller; id:t på konsekvenserna låg för nära kanten och är flyttat.*
+6. **Status:** en länkad händelse fylls med barriärens statusfärg (`background.success`, `background.warning`, `background.error`; okänd = `background.sunken` med streckad kant). Bokstaven I/P/N/? i länken gör att färgen aldrig är enda ledtråden. *Granskat 2026-12-10:* händelserna före topphändelsen ska visas som **preventiva barriärer** med samma utritning som de reaktiva barriärerna på konsekvenssidan, enhetligt med Bowtie. Hur det ska se ut är en öppen fråga (avsnitt 4).
+7. **Länkar** pekar på barriären i biblioteket (`barrier.ref`), inte på ett diagram. Klick på länken visar förekomsterna; finns bara en annan hoppar verktyget dit. Högerklick ger *Show links*. *Granskat 2026-12-10: avvaktar.* Funktionen finns i prototypen men utvecklas inte vidare förrän hfa-hub finns, eftersom det är oklart hur länkarna ska fungera mellan verktygen.
+8. **Upprepade händelser** är samma händelse (samma id i `events`). En textändring gäller alla och ger en varning. Beräkningen räknar dem inte som oberoende. *Granskat 2026-12-10: beskrivningen gäller, men vidare utveckling i applikationen avvaktar.*
+   - **Så läggs en upprepad händelse in:** högerklicka på grinden där händelsen ska in igen och välj *Add existing input…* och händelsen. Den nya förekomsten pekar på samma id; ingen kopia skapas.
+   - **Så beter den sig:** alla förekomster visar samma text, typ, sannolikhet och barriärlänk, och har pilar och antal nere till höger. Ändras något på en förekomst (i diagrammet eller i Events-tabellen, där händelsen är en rad) gäller det alla, och en textändring ger en varning med antalet. Att ta bort en förekomst tar bara bort den, och den sista tar bort händelsen. I beräkningen är händelsen en och samma variabel: snittmängderna minimeras över den, och sannolikheten räknas exakt med Shannon-expansion (upp till 16 upprepade händelser, annars visas ingen sannolikhet).
+9. **Kvantifiering** är valfri. Med sannolikhet på alla grund- och outvecklade händelser visas exakta sannolikheter (Shannon-expansion över de upprepade händelserna); annars är analysen kvalitativ. Minimala snittmängder för topphändelsen visas alltid. *Granskat 2026-12-10: gäller men ska verifieras och granskas* (avsnitt 4).
+10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 1) med `$comment` först (4.15). *Granskat 2026-12-10: gäller.*
+11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Events** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger, med dragfält mellan kolumnerna (17). *Granskat 2026-12-10: testas.*
+   - **Anmärkning, att dölja kolumner (förslag, byggs inte än):** det kan behövas ett sätt att dölja kolumner för att ge diagrammet hela bredden, som panelerna i VS Code. Förslag med samma kortkommandon som där: **Ctrl/⌘+B** visar och döljer mittkolumnen (som *Primary Side Bar*), **Ctrl/⌘+Alt+B** (⌘+⌥+B) AI-panelen (som *Secondary Side Bar*; *A* fungerar redan) och **Ctrl/⌘+K Z** bara diagrammet (som *Zen Mode*), där Esc Esc går tillbaka. Valet sparas i webbläsaren. Ctrl+B öppnar bokmärken i Firefox och måste fångas av sidan. Gäller i så fall alla verktyg (4.12).
+12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras. *Granskat 2026-12-10: behålls som den är.*
+13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet. *Granskat 2026-12-10: gäller.*
 14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga. Grinden och symbolen hör till händelsen: de får samma indikering och val (skuggan och glorian, som pilarna i STPA), och ett klick eller en hovring på dem gäller händelsen. I Penpot-filen FETA är grindarna, symbolerna och händelserutorna varianter med `State` = Unselected, Hovered och Selected, som Task, Card och Barrier i HFA DS.
 15. **Mittkolumnen fyller höjden:** Events tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
 16. **Events-tabellen ersätter Event-formuläret** (2026-12-08, ritad i Penpot först), som TTA-tabellen i HTA och strukturtabellerna i STPA. En rad per händelse i `events`, i id-ordning, med kolumnerna Id, Text, Kind, Probability, Barrier och Status. En upprepad händelse är en rad. För en husfelhändelse visar Probability om villkoret gäller (*yes (on)* eller *no (off)*). Så syns alla sannolikheter samtidigt, och tomma celler visar vad som saknas för en kvantitativ analys.
@@ -98,6 +102,24 @@ Feature: Hörn och status
     Given en händelse länkad till en barriär med status partly
     Then rutan har fyllnaden background.warning och länken visar P
     And en olänkad händelse har ingen statusfyllnad
+
+  @FETA-CORNER-3
+  Scenario: Rundade hörn på konsekvenser och löv
+    Then konsekvenserna och grund-, outvecklade och hus-händelserna har rundade hörn
+    And topphändelsen och mellanhändelserna har raka hörn
+    And id:t på en konsekvens står minst 12 px från kanten
+```
+
+### FETA-LAYOUT: utritning
+
+```gherkin
+Feature: Kompakt utritning
+  @FETA-LAYOUT-1
+  Scenario: Exemplet ritas kompakt i båda orienteringarna
+    Given exemplet är öppet
+    Then avståndet mellan två rutor på samma nivå är högst 16 px
+    And avståndet mellan två nivåer är högst 64 px
+    And diagrammets yta är högst 80 % av ytan 2026-12-08, vertikalt och horisontellt
 ```
 
 ### FETA-LINK: länkar
@@ -354,3 +376,5 @@ Feature: Senare
 
 - Lodrät orientering: orsaker under topphändelsen (klassiskt felträd) och konsekvenser över. Ska konsekvenserna i stället ligga under och orsakerna över (tiden nedåt)?
 - Sannolikheternas enhet (per behov eller per år) är inte angiven i filen än.
+- **Preventiva barriärer (beslut 6):** vilka händelser före topphändelsen är preventiva barriärer, och hur ritas de som de reaktiva? Förslag: varje händelse som är länkad till en barriär ("Barriär X fallerar") ritas likadant på båda sidor, med statusfyllnad och länkhörn, medan orsaker och grindhändelser (t.ex. G1, E4) förblir vanliga rutor. Om även de ska visas som barriärer behövs en ny regel för vad som är en barriär när händelsen inte är länkad.
+- **Verifiering av beräkningen (beslut 9):** jämför snittmängder och sannolikheter med ett oberoende verktyg (t.ex. SCRAM eller XFTA via Open-PSA MEF) på en uppsättning testfall med upprepade händelser, hus-händelser och överföringar, och låt en person med kunskap i felträdsanalys granska metoden.

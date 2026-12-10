@@ -72,10 +72,40 @@ test.describe("FETA", () => {
     const at = async (sel) => box.locator(sel).boundingBox();
     const id = await at(".id"), link = await at(".link"), rep = await at(".repeat");
     expect(await box.locator(".id").textContent()).toBe("E2");
-    expect(id.x - b.x).toBeLessThan(12); expect(id.y - b.y).toBeLessThan(12);
-    expect(link.x - b.x).toBeLessThan(12); expect(b.y + b.height - (link.y + link.height)).toBeLessThan(12);
-    expect(b.x + b.width - (rep.x + rep.width)).toBeLessThan(12);
+    expect(id.x - b.x).toBeLessThan(20); expect(id.y - b.y).toBeLessThan(12);
+    expect(link.x - b.x).toBeLessThan(20); expect(b.y + b.height - (link.y + link.height)).toBeLessThan(12);
+    expect(b.x + b.width - (rep.x + rep.width)).toBeLessThan(20);
     await expect(box.locator(".repeat")).toHaveText("2");
+  });
+
+  test("FETA-CORNER-3: consequences and leaves have rounded corners, and the id stays clear of the curve", async ({ page }) => {
+    const radius = (key) => node(page, key).locator(".node-box").evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius));
+    for (const key of ["c0", "t.0.0", "t.0.2", "t.1"]) expect(await radius(key)).toBe(16); // consequence, basic, house, undeveloped
+    for (const key of ["t", "t.0"]) expect(await radius(key)).toBeLessThan(4); // top event and gate event
+    const box = node(page, "c0").locator(".node-box");
+    const b = await box.boundingBox(), id = await box.locator(".id").boundingBox();
+    expect(id.x - b.x).toBeGreaterThanOrEqual(12);
+  });
+
+  test("FETA-LAYOUT-1: the drawing is compact", async ({ page }) => {
+    const gaps = (o) => page.evaluate((o) => {
+      FetaEditor.setOrientation(o);
+      const r = [...document.querySelectorAll(".node-box")].map((e) => e.getBoundingClientRect());
+      const vertical = o === "vertical";
+      const same = [], across = [];
+      for (const a of r) for (const c of r) {
+        if (a === c) continue;
+        const sameLevel = vertical ? Math.abs(a.top - c.top) < 1 : Math.abs(a.left - c.left) < 1;
+        const g = vertical ? (sameLevel ? c.left - a.right : c.top - a.bottom) : (sameLevel ? c.top - a.bottom : c.left - a.right);
+        if (g >= 0) (sameLevel ? same : across).push(g);
+      }
+      const s = document.querySelector("svg.diagram");
+      return { same: Math.min(...same), across: Math.min(...across), area: s.width.baseVal.value * s.height.baseVal.value };
+    }, o);
+    const v = await gaps("vertical"), h = await gaps("horizontal");
+    for (const g of [v, h]) { expect(g.same).toBeLessThanOrEqual(16); expect(g.across).toBeLessThanOrEqual(64); }
+    expect(v.area).toBeLessThanOrEqual(0.8 * 840 * 808); // the example, against 2026-12-08
+    expect(h.area).toBeLessThanOrEqual(0.8 * 1384 * 480);
   });
 
   test("FETA-CORNER-2: a linked event has the status fill and letter; an unlinked one is neutral", async ({ page }) => {
