@@ -31,7 +31,7 @@ test.describe("FETA: AI panel and views", () => {
     expect(sent).toContain("minimalCutSets");
     expect(sent).toContain("Barrier X fails");
     expect(sent).toContain("I selected G1 Barrier X fails");
-    expect(sent).toContain("Only causes and consequences are end points"); // the structure for analyses built from scratch (decision 12)
+    expect(sent).toContain("Recommended structure (guidance, not rules"); // the structure for analyses built from scratch (decision 12)
   });
 
   test("FETA-AI-2: a patch from the answer is applied as one step, and Ctrl+Z undoes it", async ({ page }) => {

@@ -621,7 +621,7 @@ Varje tangent har en motsvarighet med musen:
 | Shift+klick eller Ctrl/⌘+klick: lägg till i eller ta bort ur markeringen | Shift+Ctrl/⌘+Enter |
 | (ingen: musen startar aldrig textredigering, ett klick på texten markerar objektet, 5.11) | Enter eller F2 |
 | Dra: flytta | Alt/Option+pil (5.6) |
-| Verktygsfältets knappar *Add Above*, *Add Below* och *Add Beside* (5.10) | STPA: **B**, **S** och **A** (*Add Above*, byggs senare). HTA: **C** (barn), **S** (syskon), **D** (duplicera) |
+| Verktygsfältets knappar *Add Above*, *Add Below* och *Add Beside* (5.10) | STPA: **B**, **S** och **A** (*Add Above*, byggs senare). HTA: **C** (barn), **S** (syskon), **D** (duplicera). FETA: **C** (orsak utåt), **S** (syskon), **G** (lager inåt), **B** och **R** (preventiv och reaktiv barriär), **Q** (konsekvens), **O** (grind) |
 | Ta bort markerade objekt | Delete (5.10) |
 | Knappen som visar och döljer AI-panelen (4.7) | **I** (tills *Add Above* är byggt: **A**) |
 | Hjälpknappen | **?** |
@@ -703,7 +703,7 @@ Användaren ska kunna bygga och ändra analysens struktur direkt i diagrammet, m
 - **Kopplingar mellan befintliga objekt** ändras i tabellerna, inte med egna länklägen (5.1).
 - **Diagram och tabeller är två vägar till samma modell.** Markeringen delas och texten redigeras i tabellen (5.9).
 
-**Nuläge (2026-11-08):** inte byggt, och *Add Above* skjuts upp. STPA är första verktyget (se [design-stpa.md](design-stpa.md)). HTA har i dag *C*, *S* och *D* med verktygets egna ord *Child*, *Sibling* och *Duplicate*; att samordna orden i alla verktyg är ett eget beslut.
+**Nuläge (2026-11-08):** inte byggt, och *Add Above* skjuts upp. STPA är första verktyget (se [design-stpa.md](design-stpa.md)). HTA har i dag *C*, *S* och *D* med verktygets egna ord *Child*, *Sibling* och *Duplicate*; att samordna orden i alla verktyg är ett eget beslut. FETA (2026-12-10, `design-feta.md` beslut 19) har *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* och *Add Consequence* med understrukna tangenter, och bygger **utåt** och **inåt** från topphändelsen i stället för ovanför och nedanför, eftersom orsaks- och konsekvenssidan är speglade och orienteringen kan vändas; Shift+klick väljer flera syskon för G och B.
 
 ### 5.11 Ett klick markerar objektet, Enter redigerar texten
 

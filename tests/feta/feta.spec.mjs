@@ -30,10 +30,10 @@ test.describe("FETA", () => {
     expect((await state(page)).top.gate).toBe("and");
   });
 
-  test("FETA-GATE-2: I adds a basic event under the selected gate event and edits its text", async ({ page }) => {
+  test("FETA-GATE-2: C adds a cause under the selected event and edits its text", async ({ page }) => {
     await node(page, "t.2").click();
     await toDiagram(page);
-    await page.keyboard.press("i");
+    await page.keyboard.press("c");
     await expect(page.locator(".node-editor")).toBeFocused();
     await page.keyboard.type("Pump stops");
     await page.keyboard.press("Enter");
@@ -189,19 +189,35 @@ test.describe("FETA", () => {
     expect(await state(page)).toEqual(before);
   });
 
-  test("FETA-FILE-3: a barrier link on a leaf is refused in version 2 and dropped with a warning from version 1", async ({ page }) => {
-    const before = await state(page);
-    const leaf = JSON.parse(JSON.stringify(before));
-    leaf.events.E2.barrier = { ref: "B9", status: "unknown" };
+  test("FETA-FILE-3: a barrier on a leaf opens, in version 2 and from version 1", async ({ page }) => {
+    const leaf = await state(page);
+    leaf.events.E2.barrier = { status: "unknown" };
     await page.setInputFiles("#import-state-file", { name: "v2.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(leaf)) });
-    await expect(status(page)).toContainText("cannot be a leaf");
-    expect(await state(page)).toEqual(before);
+    await expect(status(page)).toContainText("Opened v2.json");
+    expect((await state(page)).events.E2.barrier).toEqual({ status: "unknown" });
+    await expect(node(page, "t.2.0").locator(".node-box")).toHaveClass(/barrier/);
     leaf.version = 1;
+    leaf.events.E2.barrier = { ref: "B9", status: "partly" };
     await page.setInputFiles("#import-state-file", { name: "v1.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(leaf)) });
-    await expect(status(page)).toContainText("E2");
+    await expect(status(page)).toContainText("Opened v1.json");
     const s = await state(page);
     expect(s.version).toBe(2);
-    expect(s.events.E2.barrier).toBeUndefined();
+    expect(s.events.E2.barrier).toEqual({ ref: "B9", status: "partly" });
+  });
+
+  test("FETA-FILE-4: a barrier on the top event, a broken after or an after loop is refused", async ({ page }) => {
+    const before = await state(page);
+    const tryOpen = async (obj, text) => {
+      await page.setInputFiles("#import-state-file", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(obj)) });
+      await expect(status(page)).toContainText(text);
+      expect(await state(page)).toEqual(before);
+    };
+    const a = JSON.parse(JSON.stringify(before)); a.top.barrier = { status: "unknown" };
+    await tryOpen(a, "cannot be barriers");
+    const b = JSON.parse(JSON.stringify(before)); b.consequences[1].after = "C9";
+    await tryOpen(b, "after must be");
+    const c = JSON.parse(JSON.stringify(before)); c.consequences[0].after = "C2"; c.consequences[1].after = "C1";
+    await tryOpen(c, "loop");
   });
 
   test("FETA-NAV-1: arrows indicate, Ctrl/⌘+Enter selects, Enter edits", async ({ page }) => {

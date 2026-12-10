@@ -11,25 +11,27 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 ## 2. Beslut
 
 1. **Grindar:** OCH och ELLER, plus överföring (transfer). Inget K-av-N. *Granskat 2026-12-10: gäller.*
-2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser. Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan. Formspråket är Bowtiens: **orsaker** (löven: grund-, outvecklade och hus-händelser) och **konsekvenser** har rundade hörn (radie 16). Topphändelsen och **barriärerna som fallerar** (mellanhändelserna, beslut 6) har raka hörn. *Granskat 2026-12-10: designen gäller; orsakerna fick rundade hörn som konsekvenserna.*
+2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser. Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan. Formspråket är Bowtiens: **orsaker** (löv som inte är barriärer) och **konsekvenser** som är ändpunkter har rundade hörn (radie 16). Topphändelsen, mellanhändelserna, **barriärerna** (också som löv, beslut 6) och en konsekvens som en annan följer har raka hörn (2026-12-10, beslut 19). *Granskat 2026-12-10: designen gäller; orsakerna fick rundade hörn som konsekvenserna.*
 3. **Konsekvenssidan:** varje konsekvens är en grind vars inputs är topphändelsen och övriga händelser (t.ex. "Barriär Y fallerar"). Konsekvenserna ligger ytterst, deras inputs mellan dem och topphändelsen, som barriärerna i en Bowtie. *Granskat 2026-12-10: gäller.*
 4. **Orientering** är en visningsinställning (sparas i webbläsaren, inte i filen). *Vertical:* orsaker under topphändelsen, konsekvenser över. *Horizontal:* orsaker till vänster, konsekvenser till höger, som i Bowtie. Symbolerna roteras, texten är alltid vågrät. *Granskat 2026-12-10: gäller, men utritningen ska vara mer kompakt:* se kravet FETA-LAYOUT-1 nedan.
    - **FETA-LAYOUT-1, kompakt utritning (SMART):** Vid 100 % zoom ska det tomma avståndet mellan två intilliggande händelserutor på samma nivå vara högst 16 px, och avståndet mellan två nivåer högst 64 px (det grinden och kopplingarna behöver). En analys ska då ta högst 80 % av ytan den tog med avstånden från 2026-12-08 (192 px mellan rutorna och 160 px mellan nivåerna vertikalt, 104 och 280 px horisontellt, 48 px marginal), utan att rutor, symboler eller kopplingar överlappar. Kravet gäller båda orienteringarna, verifieras med ett automatiskt test på exemplet och ska vara uppfyllt innan designfasen börjar (arbetssätt 1.6). Uppfylls sedan 2026-12-10 (för det tidigare exemplet 784 × 680 i stället för 840 × 808 px och 1 160 × 400 i stället för 1 384 × 480 px).
 5. **Hörn:** id uppe till vänster, länk till barriär nere till vänster (kedja och statusbokstav, bara på barriärer, beslut 6), upprepad händelse nere till höger (pilar och antal). I rundade rutor flyttas hörnen in från kurvan (id minst 12 px från kanten). *Granskat 2026-12-10: gäller; id:t på konsekvenserna låg för nära kanten och är flyttat.*
-6. **Barriärer och status, formspråk som Bowtie** (2026-12-10). En barriär kan inte vara ett löv:
-   - **Löv** (grund-, outvecklade och hus-händelser) är alltid **orsaker** och har rundade hörn, som konsekvenserna.
-   - **En barriär som fallerar** är alltid en **mellanhändelse** ("Barrier X fails") vars inputs är sätten den fallerar på, med raka hörn. På orsakssidan är den en **preventiv** barriär (i exemplet G1, under en OCH-grind tillsammans med orsaken den ska stoppa), mellan topphändelsen och en konsekvens en **reaktiv** barriär (G2). Preventiva och reaktiva barriärer ritas likadant.
-   - **Länk och status** hör till barriären, alltså mellanhändelsen (`barrier: {ref, status}`), aldrig till ett löv, topphändelsen eller en konsekvens. En länkad barriär fylls med statusfärgen (`background.success`, `background.warning`, `background.error`; okänd = `background.sunken` med streckad kant), och bokstaven I/P/N/? i länkhörnet gör att färgen aldrig är enda ledtråden. En mellanhändelse utan länk är en barriär som ännu inte är kopplad till biblioteket.
-   - Länk och status redigeras i Barriers-tabellen (18).
+6. **Barriärer och status: en rekommenderad form, inte krav** (2026-12-10, efter granskningen samma dag). Reglerna för strukturen guidar men låser inte in användaren:
+   - **En barriär är en markering**, `barrier: {ref?, status}`, på ett löv eller en mellanhändelse, aldrig på topphändelsen eller en konsekvens. Ett löv som är barriär är en barriär som **inte är utvecklad än**; den utvecklas med C till en mellanhändelse vars inputs är sätten den fallerar på (beslut 19). Båda är tillåtna.
+   - **Formen följer rollen, som i Bowtie:** orsaker och konsekvenser (ändpunkterna) har rundade hörn; barriärer har raka hörn och statusfyllnad, både som löv och utvecklade. En barriär som löv behåller sin IEC-symbol under rutan, så att det syns att den inte är utvecklad.
+   - **Rekommenderad form:** en preventiv barriär sitter på vägen från orsaken till topphändelsen (*"X not stopped"* = X OCH barriären fallerar; under en OCH-grind är den bara ett input till), en reaktiv barriär i konsekvensens OCH, och varje barriär utvecklas till sätten den fallerar på. Preventiva och reaktiva barriärer ritas likadant.
+   - **Tips i stället för fel:** där analysen avviker från den rekommenderade formen visar Results-vyn ett tips (*Hints*, beslut 19). Fel ges bara för det som inte går att räkna på eller som är motsägelsefullt (barriär på topphändelsen eller en konsekvens, okänd status, `after` som saknas eller går i cirkel).
+   - **Länk och status:** `ref` är id:t i barriärbiblioteket och får saknas tills barriären är länkad. Statusfärgen (`background.success`, `background.warning`, `background.error`; okänd = `background.sunken` med streckad kant) och bokstaven I/P/N/? i hörnet visas på alla barriärer, så att färgen aldrig är enda ledtråden; utan länk visas bokstaven utan kedjan.
+   - Länk och status redigeras i Barriers-tabellen (18) eller med högerklick på händelsen (beslut 19).
 7. **Länkar** pekar från en barriär (mellanhändelse) till barriären i biblioteket (`barrier.ref`), inte på ett diagram. Klick på länken visar förekomsterna; finns bara en annan hoppar verktyget dit. Högerklick ger *Show links*. *Granskat 2026-12-10: avvaktar.* Funktionen finns i prototypen men utvecklas inte vidare förrän hfa-hub finns, eftersom det är oklart hur länkarna ska fungera mellan verktygen. Den finns kvar i prototypen för utvärdering och test.
 8. **Upprepade händelser** är samma händelse (samma id i `events`). En textändring gäller alla och ger en varning. Beräkningen räknar dem inte som oberoende. *Granskat 2026-12-10: beskrivningen gäller, men vidare utveckling i applikationen avvaktar. Funktionen finns kvar i prototypen för utvärdering och test.*
    - **Så läggs en upprepad händelse in:** högerklicka på grinden där händelsen ska in igen och välj *Add existing input…* och händelsen. Den nya förekomsten pekar på samma id; ingen kopia skapas.
    - **Så beter den sig:** alla förekomster visar samma text, typ och sannolikhet, och har pilar och antal nere till höger. Ändras något på en förekomst (i diagrammet eller i Events-tabellen, där händelsen är en rad) gäller det alla, och en textändring ger en varning med antalet. Att ta bort en förekomst tar bara bort den, och den sista tar bort händelsen. I beräkningen är händelsen en och samma variabel: snittmängderna minimeras över den, och sannolikheten räknas exakt med Shannon-expansion (upp till 16 upprepade händelser, annars visas ingen sannolikhet).
 9. **Kvantifiering** är valfri. Med sannolikhet på alla grund- och outvecklade händelser visas exakta sannolikheter (Shannon-expansion över de upprepade händelserna); annars är analysen kvalitativ. Minimala snittmängder för topphändelsen visas alltid. *Granskat 2026-12-10: gäller men ska verifieras och granskas* (avsnitt 4).
-10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 2) med `$comment` först (4.15). *Granskat 2026-12-10: gäller.* Version 2 (2026-12-10) flyttar `barrier` från händelserna i `events` till mellanhändelserna (beslut 6). En fil i version 1 öppnas, men länkarna på löv tas bort och ett meddelande säger vilka; en fil i version 2 med en länk på ett löv öppnas inte.
+10. **Filformat:** egen JSON (`format: "hfa-feta"`, version 2) med `$comment` först (4.15). *Granskat 2026-12-10: gäller.* Version 2 (2026-12-10) har `barrier: {ref?, status}` på mellanhändelserna och på händelserna i `events` (en barriär som inte är utvecklad än), och `after` på en konsekvens som följer en annan (beslut 19). Ändringarna samma dag är tillägg och lättnader, så versionen förblir 2 (den var inte släppt). En fil i version 1 öppnas oförändrad, med sina barriärer på händelserna.
 11. **Layout som i STPA och HTA:** tre kolumner under titelraden. Diagrammet till vänster, vyerna **▾ Events**, **▾ Barriers** och **▾ Results** i mitten (de fälls ihop med ▾ och valet sparas, 4.12) och AI-panelen till höger, med dragfält mellan kolumnerna (17). *Granskat 2026-12-10: testas.*
    - **Anmärkning, att dölja kolumner (förslag, byggs inte än):** det kan behövas ett sätt att dölja kolumner för att ge diagrammet hela bredden, som panelerna i VS Code. Förslag med samma kortkommandon som där: **Ctrl/⌘+B** visar och döljer mittkolumnen (som *Primary Side Bar*), **Ctrl/⌘+Alt+B** (⌘+⌥+B) AI-panelen (som *Secondary Side Bar*; *A* fungerar redan) och **Ctrl/⌘+K Z** bara diagrammet (som *Zen Mode*), där Esc Esc går tillbaka. Valet sparas i webbläsaren. Ctrl+B öppnar bokmärken i Firefox och måste fångas av sidan. Gäller i så fall alla verktyg (4.12).
-12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras. En barriärlänk sätts med `set` på en mellanhändelse (beslut 6). Systemprompten beskriver strukturen (2026-12-10), så att en analys som AI:n bygger från grunden följer den: bara orsaker och konsekvenser är ändpunkter, löven är alltid orsaker, en barriär som fallerar är en mellanhändelse med sätten den fallerar på som inputs, preventiva barriärer kombineras med OCH med orsaken de ska stoppa, och varje konsekvens är OCH av topphändelsen och de reaktiva barriärer som måste fallera. *Granskat 2026-12-10: behålls som den är.*
+12. **AI-panelen** är den gemensamma panelen (`ai-assist.js`) med titeln *FETA analysis* och konfigurationen i `scripts/feta-ai.js`. Med varje fråga går analysen, de minimala snittmängderna och sannolikheterna, och den valda händelsen som scope. Systemprompten stöttar formuleringen "Barriär X fallerar" och säger att AI:n aldrig hittar på sannolikheter, bara föreslår dem med angiven källa (t.ex. RARA). Förslag är en patch (`remove`, `events`, `set`, `add`, `consequences`) eller en hel analys, och tillämpas genom samma kontroll som en öppnad fil, som ett steg som kan ångras. En barriär sätts med `set` på en mellanhändelse eller i `events` på ett löv (beslut 6), och en följdkonsekvens med `after`. Systemprompten beskriver den **rekommenderade strukturen, som vägledning och inte regler** (2026-12-10): AI:n följer den när den bygger en analys från grunden (preventiva barriärer som *"X not stopped"* = orsaken OCH barriären fallerar, varje konsekvens OCH av topphändelsen och de reaktiva barriärerna, varje barriär utvecklad), föreslår den för användarens egen analys utan att tvinga fram den, och frågar innan den utvecklar en barriär. Verktygets tips (beslut 19) följer med i kontexten. *Granskat 2026-12-10: behålls som den är.*
 13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet. *Granskat 2026-12-10: gäller.*
 14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga. Grinden och symbolen hör till händelsen: de får samma indikering och val (skuggan och glorian, som pilarna i STPA), och ett klick eller en hovring på dem gäller händelsen. I Penpot-filen FETA är grindarna, symbolerna och händelserutorna varianter med `State` = Unselected, Hovered och Selected, som Task, Card och Barrier i HFA DS.
 15. **Mittkolumnen fyller höjden:** Events tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
@@ -38,7 +40,22 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
     - **Tabellen följer 5.9:** valet delas med diagrammet, och tabellen är ett Tab-steg. Pilarna flyttar mellan cellerna, och ↑/↓ till en annan rad väljer den händelsen i diagrammet (dess första förekomst) medan fokus stannar i tabellen. Enter eller F2 redigerar cellen, liksom att börja skriva. Enter sparar, Esc ångrar och Tab sparar och går vidare. Esc utan pågående redigering går tillbaka till diagrammet med indikeringen på den valda händelsen. Varje sparad cell är ett steg som kan ångras.
     - **Valda raden** har `background.info` i alla celler, som TTA Row. Id kan inte redigeras.
 17. **Dragfält mellan kolumnerna** (4.11): ett mellan diagrammet och mittkolumnen och ett mellan mittkolumnen och AI-panelen. Fältet är 16 px med en 4 px rundad stapel i `background.info`. Dra med musen, eller ge fältet fokus och tryck ←/→ (40 px per tryck). Fälten har `role="separator"`, och bredderna sparas i webbläsaren. Fältet vid AI-panelen är den gemensamma panelens eget (`ai-resize`), med 4.11-utseendet i FETA; den gemensamma koden ändras inte. Standardbredderna: mittkolumnen 452 px, AI-panelen 440 px.
-18. **Barriers-tabellen** (2026-12-10), vyn **▾ Barriers** mellan Events och Results: en rad per mellanhändelse, alltså per barriär som fallerar (beslut 6), i id-ordning, med kolumnerna Id, Text, Side (*preventive* på orsakssidan, *reactive* på konsekvenssidan; följer av var barriären står och kan inte redigeras), Barrier (id i barriärbiblioteket) och Status (bara när barriären är länkad). Den fungerar som Events-tabellen (16): valet delas med diagrammet, ett Tab-steg, Enter/F2 eller att skriva redigerar och varje sparad cell kan ångras. Events och Barriers tar den höjd de behöver, högst 40 % av kolumnen var, och Results resten.
+18. **Barriers-tabellen** (2026-12-10), vyn **▾ Barriers** mellan Events och Results: en rad per händelse som är markerad som barriär (beslut 6), löv eller mellanhändelse, i id-ordning, med kolumnerna Id, Text, Side (*preventive* på orsakssidan, *reactive* på konsekvenssidan; följer av var barriären står och kan inte redigeras), Form (*basic event* för en barriär som inte är utvecklad, *developed* för en mellanhändelse), Barrier (id i barriärbiblioteket; tomt tills den är länkad) och Status. Den fungerar som Events-tabellen (16): valet delas med diagrammet, ett Tab-steg, Enter/F2 eller att skriva redigerar och varje sparad cell kan ångras. Att tömma Barrier tar bort länken men inte markeringen. Events och Barriers tar den höjd de behöver, högst 40 % av kolumnen var, och Results resten.
+19. **Bygga utifrån** (2026-12-10), för att kunna bygga trädet för hand, till exempel i en workshop. Samma grundinteraktion som i HTA, Bowtie och STPA (designprinciperna 5.10 och 5.11): kommandona är Compact Buttons i Diagram-vyns rubrikrad med tangenten som understruken bokstav, de verkar på den valda händelsen, den nya händelsen väljs och dess text redigeras direkt (tom, så att id:t syns), Enter bekräftar och allt är ett ångra-steg. Bokstäverna är avstängda medan man skriver.
+   - **Utåt, bredvid och inåt i stället för *Above/Below*.** Orsakerna ligger under topphändelsen och konsekvenserna över (Vertical), eller till vänster och höger (Horizontal), så *ovanför* och *nedanför* skulle betyda olika saker på de två sidorna. Allt byggs **utåt** från topphändelsen; bara G går inåt.
+   - **Add <u>C</u>ause (C):** en orsak som input till den valda händelsen, utåt. Ett löv **utvecklas** då till en mellanhändelse med samma text och barriärmarkering och en ELLER-grind ("any one cause is enough"). Ett upprepat löv utvecklas inte (statusraden säger varför).
+   - **Add <u>S</u>ibling (S):** en händelse av samma sort bredvid den valda, som i HTA: en barriär ger en barriär, en orsak en orsak av samma kind, en konsekvens en konsekvens med samma `after`.
+   - **Add <u>G</u>ate Event (G):** ett lager inåt, mellan de valda händelserna och deras förälder, med ELLER-grind. Med flera valda syskon (Shift+klick eller Shift+Ctrl/⌘+Enter, 5.4) samlas de under det nya lagret.
+   - **Add Preventive <u>B</u>arrier (B):** en barriär (ett löv märkt som barriär, status *unknown*) på vägen från den valda orsaken mot topphändelsen, som en barriär på orsakens väg i Bowtie. Under en OCH-grind blir den ett input till bredvid orsaken; under en ELLER-grind ersätts orsaken X av *"X not stopped"* = X OCH barriären fallerar. B igen lägger barriären i samma OCH. På topphändelsen är barriären gemensam för alla orsaker: en ELLER-topphändelse får sina inputs flyttade till *"Causes"*, och topphändelsen blir OCH av *"Causes"* och barriären. Med flera valda syskon gäller barriären dem alla.
+   - **Add <u>R</u>eactive Barrier (R):** en barriär som input till den valda konsekvensens OCH (eller som B, inne i konsekvensens träd).
+   - **Add Conse<u>q</u>uence (Q):** en konsekvens efter topphändelsen, eller efter den valda konsekvensen (en **följdkonsekvens**, eskalering, `after` i filen). En konsekvens som en annan följer ritas rak, och den följande ritas utanför den med en ledning till dess yttre sida.
+   - **AND/<u>O</u>R (O)** byter grind på den valda händelsen, eller på förälderns grind när den valda är ett löv. **Delete** tar bort de valda händelserna.
+   - **Grinden och typen följer av kommandot:** orsaker kombineras med ELLER, barriärer med OCH, och statusraden säger vilken grind som valdes och att O byter.
+   - **En knapp är inaktiv** när kommandot inte går att använda, och verktygstipset säger varför: B på konsekvenssidan, R på orsakssidan, G på topphändelsen eller en konsekvens, och G och B för valda händelser som inte har samma förälder.
+   - **Ändra typ och egenskaper på händelsen:** texten med Enter eller F2; grind, kind (Basic, Undeveloped, Condition), *Mark as barrier* / *Not a barrier* och status med högerklick, som också öppnas med Shift+F10 eller Meny-tangenten. Samma egenskaper finns i Events- och Barriers-tabellerna.
+   - **Tips (Hints)** i Results-vyn, i neutral färg och bara när det finns något att säga; ett klick väljer händelsen: en barriär som inte är utvecklad, en utvecklad barriär utan länk till biblioteket, en barriär direkt under en ELLER-grind med flera inputs, och en konsekvens utan reaktiv barriär.
+   - **Workshop-exempel med bara tangenter:** skriv topphändelsen, Enter; C "Pump fails", Enter; S "Valve fails", Enter; välj "Pump fails", B "Standby pump fails", Enter (ger *Pump fails not stopped*); Q "Flooding", Enter; R "Drainage fails", Enter; välj "Flooding", Q "Equipment damage", Enter.
+   - **Penpot:** kommandoraden ritas i boarden *FETA Application* i filen FETA, med instanser av *Compact Button* med *Key* från HFA DS, som Bowtie, HTA och STPA har sina rader i respektive verktygsfil.
 
 ## 3. Krav i Gherkin
 
@@ -56,9 +73,9 @@ Feature: Grindar
     And Ctrl/⌘+Z gör den till ELLER igen
 
   @FETA-GATE-2
-  Scenario: Ett input läggs till under vald grind
+  Scenario: En orsak läggs till under den valda händelsen
     Given en mellanhändelse är vald
-    When användaren trycker I
+    When användaren trycker C
     Then en ny grundhändelse finns som input till mellanhändelsen
     And dess text redigeras direkt
 ```
@@ -111,8 +128,8 @@ Feature: Hörn och status
 
   @FETA-CORNER-3
   Scenario: Rundade hörn på orsaker och konsekvenser, raka på barriärer
-    Then konsekvenserna och orsakerna (grund-, outvecklade och hus-händelser) har rundade hörn
-    And topphändelsen och barriärerna (mellanhändelserna) har raka hörn
+    Then konsekvenserna och orsakerna (grund-, outvecklade och hus-händelser som inte är barriärer) har rundade hörn
+    And topphändelsen och barriärerna har raka hörn
     And id:t på en konsekvens står minst 12 px från kanten
 
   @FETA-CORNER-4
@@ -200,11 +217,16 @@ Feature: Analysfilen
     And analysen som var öppen är kvar
 
   @FETA-FILE-3
-  Scenario: En barriärlänk på ett löv
-    When användaren öppnar en fil i version 2 där en händelse i events har barrier
-    Then filen öppnas inte och meddelandet säger att en barriär inte kan vara ett löv
-    When filen i stället har version 1
-    Then den öppnas som version 2 utan länken, och meddelandet nämner händelsen
+  Scenario: En barriär på ett löv öppnas
+    When användaren öppnar en fil i version 2 där en händelse i events har barrier med bara status
+    Then filen öppnas och händelsen ritas som en barriär
+    When filen i stället har version 1 och en barriär med ref på händelsen
+    Then den öppnas som version 2 med barriären kvar
+
+  @FETA-FILE-4
+  Scenario: Det som inte går ihop öppnas inte
+    When användaren öppnar en fil med barrier på topphändelsen, med after som pekar på en konsekvens som inte finns, eller med after som går i cirkel
+    Then filen öppnas inte, meddelandet säger varför och analysen som var öppen är kvar
 ```
 
 ### FETA-NAV: tangentbordet
@@ -361,18 +383,20 @@ Feature: Events-tabellen
 ```gherkin
 Feature: Barriers-tabellen
   @FETA-BARRIER-1
-  Scenario: En rad per barriär, med sida
+  Scenario: En rad per barriär, med sida och form
     Given exemplet är öppet
-    Then Barriers-tabellen har raderna G1 (preventive) och G2 (reactive)
+    Then Barriers-tabellen har raderna G1 (preventive, developed) och G2 (reactive)
     When användaren väljer G2 i diagrammet
     Then raden G2 är vald, och ett klick på raden G1 väljer G1 i diagrammet
+    When användaren markerar orsaken E1 som barriär med högerklick
+    Then raden E1 finns med formen basic event och status unknown
 
   @FETA-BARRIER-2
   Scenario: Länk och status redigeras i tabellen
     When användaren sätter Status för G1 till implemented
     Then G1 fylls med background.success
     When användaren tömmer Barrier för G2
-    Then G2 har ingen länk och ingen statusfyllnad, och Ctrl/⌘+Z ger tillbaka länken
+    Then G2 har ingen länk men är fortfarande en barriär med sin status, och Ctrl/⌘+Z ger tillbaka länken
 ```
 
 ### FETA-DRAG: dragfälten
@@ -397,6 +421,144 @@ Feature: Dragfält mellan kolumnerna
     Then fältet vid AI-panelen ligger mellan mittkolumnen och AI-panelen och är 16 px brett
     When det har fokus och användaren trycker pil vänster
     Then AI-panelen är 40 px bredare
+```
+
+### FETA-ADD: bygga utifrån
+
+**Kommandona i Diagram-vyns rubrikrad verkar på den valda händelsen och bygger utåt från topphändelsen (beslut 19). Den nya händelsen väljs och dess text redigeras direkt; allt är ett ångra-steg.**
+
+```gherkin
+Feature: Bygga utifrån
+  Background:
+    Given exemplet är öppet: TE = OCH(E1, E3, G1), G1 = ELLER(E2, E5), C1 = OCH(TE, G2), G2 = ELLER(E5, E4), och C2
+
+  @FETA-ADD-1
+  Scenario: Rubrikraden har kommandona med understruken tangent
+    Then rubrikraden visar Add Cause, Add Sibling, Add Gate Event, Add Preventive Barrier, Add Reactive Barrier, Add Consequence och AND/OR
+    And tangenterna C, S, G, B, R, Q och O är understrukna och står i aria-keyshortcuts
+
+  @FETA-ADD-2
+  Scenario: C lägger till en orsak utåt
+    Given topphändelsen är vald
+    When användaren trycker C
+    Then en ny orsak är input till topphändelsen, är vald och har ett tomt textfält med fokus
+    When användaren skriver "Pump fails" och trycker Enter
+    Then orsaken heter "Pump fails" och är vald
+
+  @FETA-ADD-3
+  Scenario: Knapparna och tangenterna gör samma sak
+    Given G1 är vald
+    When användaren klickar Add Cause och sedan trycker C
+    Then G1 har två nya inputs
+
+  @FETA-ADD-4
+  Scenario: En lista skrivs med tangentbordet
+    Given topphändelsen är vald
+    When användaren trycker C, skriver "Pump fails", Enter, S, "Valve fails", Enter, S, "Pipe breaks", Enter
+    Then topphändelsen har de tre nya orsakerna i den ordningen
+
+  @FETA-ADD-5
+  Scenario: C på ett löv utvecklar det
+    Given E1 är vald
+    When användaren trycker C
+    Then E1 är ersatt av mellanhändelsen G3 med samma text och en ELLER-grind, med den nya orsaken som input
+    And Ctrl/⌘+Z tar bort både texten och tillägget, ett steg vardera
+    When E5, som förekommer två gånger, är vald
+    Then Add Cause är inaktiv och C säger varför
+
+  @FETA-ADD-6
+  Scenario: G lägger in ett lager inåt
+    Given E2 under G1 är vald
+    When användaren trycker G
+    Then G1 har den nya mellanhändelsen G3 med E2 som input
+    When E2 och E5 är valda med Shift+klick och användaren trycker G
+    Then G1 har bara G3, med E2 och E5 som inputs
+    And G är inaktiv för valda händelser med olika föräldrar
+
+  @FETA-ADD-7
+  Scenario: B sätter en preventiv barriär på vägen
+    Given E1 under topphändelsens OCH är vald
+    When användaren trycker B
+    Then barriären är ett input till topphändelsen direkt efter E1, märkt som barriär med status unknown
+    When E2 under G1:s ELLER är vald och användaren trycker B
+    Then E2 är ersatt av "Detector fails not stopped" = OCH(E2, barriären)
+    When E2 är vald igen och användaren trycker B
+    Then den nya barriären läggs i samma OCH
+
+  @FETA-ADD-8
+  Scenario: B på topphändelsen ger en barriär för alla orsaker
+    Given topphändelsen har en ELLER-grind och är vald
+    When användaren trycker B
+    Then topphändelsen är OCH av "Causes" (ELLER över de tidigare inputs) och barriären
+
+  @FETA-ADD-9
+  Scenario: R lägger till en reaktiv barriär, och B och R gäller var sin sida
+    Given C2 är vald
+    Then Add Preventive Barrier är inaktiv
+    When användaren trycker R och skriver "Alarm fails"
+    Then C2 har barriären som input
+    When topphändelsen är vald
+    Then Add Reactive Barrier är inaktiv och R säger varför
+
+  @FETA-ADD-10
+  Scenario: Q på en konsekvens ger en följdkonsekvens
+    Given C1 är vald
+    When användaren trycker Q och skriver "Equipment damage"
+    Then C3 har after C1, ligger utanför C1 och har rundade hörn, medan C1 ritas rak
+    And sannolikheten för C3 är sannolikheten för C1
+    When topphändelsen är vald och användaren trycker Q
+    Then den nya konsekvensen följer topphändelsen
+
+  @FETA-ADD-11
+  Scenario: Bokstavstangenterna är avstängda medan man skriver
+    Given texten i G1 redigeras
+    When användaren skriver "cbrqsgo" och trycker Enter
+    Then G1 heter "cbrqsgo" och inget har lagts till
+```
+
+### FETA-HINT: tips
+
+**Results-vyn visar tips där analysen avviker från den rekommenderade formen (beslut 6 och 19). De är råd, inte fel, och ett klick väljer händelsen.**
+
+```gherkin
+Feature: Tips
+  @FETA-HINT-1
+  Scenario: En konsekvens utan reaktiv barriär
+    Given exemplet är öppet
+    Then Results visar "C2 follows the top event with no reactive barrier"
+    When användaren klickar på tipset
+    Then C2 är vald
+
+  @FETA-HINT-2
+  Scenario: En barriär som inte är utvecklad
+    When användaren lägger till en reaktiv barriär på C2
+    Then Results visar att barriären inte är utvecklad, och tipset om C2 är borta
+
+  @FETA-HINT-3
+  Scenario: En barriär ensam under en ELLER-grind
+    When användaren markerar E2 under G1:s ELLER som barriär
+    Then Results visar att E2 är input till ELLER-grinden i G1 och att O byter
+
+  @FETA-HINT-4
+  Scenario: En utvecklad barriär utan länk
+    When länken på G1 tas bort
+    Then Results visar att G1 inte är länkad till barriärbiblioteket
+```
+
+### FETA-PROP: ändra på händelsen
+
+```gherkin
+Feature: Typ och egenskaper på händelsen
+  @FETA-PROP-1
+  Scenario: Högerklick ändrar kind, grind, barriärmarkering och status
+    When användaren högerklickar E4 och väljer Condition (house)
+    Then E4 är en hus-händelse som gäller
+    When användaren högerklickar E4 och väljer AND under Gate of G2
+    Then G2 har en OCH-grind
+    When användaren markerar E1 som barriär och väljer Status: partly implemented
+    Then E1 har status partly, statusfyllnad och raka hörn
+    When E1 är vald och användaren trycker Shift+F10
+    Then samma meny öppnas med fokus, och Not a barrier tar bort markeringen
 ```
 
 ### Senare

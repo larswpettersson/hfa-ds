@@ -621,7 +621,7 @@ Every key has a mouse counterpart:
 | Shift+click or Ctrl/⌘+click: add to or take out of the selection | Shift+Ctrl/⌘+Enter |
 | (none: the mouse never starts text editing, a click on the text selects the object, 5.11) | Enter or F2 |
 | Drag: move | Alt/Option+arrow (5.6) |
-| The toolbar buttons *Add Above*, *Add Below* and *Add Beside* (5.10) | STPA: **B**, **S** and **A** (*Add Above*, built later). HTA: **C** (child), **S** (sibling), **D** (duplicate) |
+| The toolbar buttons *Add Above*, *Add Below* and *Add Beside* (5.10) | STPA: **B**, **S** and **A** (*Add Above*, built later). HTA: **C** (child), **S** (sibling), **D** (duplicate). FETA: **C** (cause, outward), **S** (sibling), **G** (layer inward), **B** and **R** (preventive and reactive barrier), **Q** (consequence), **O** (gate) |
 | Delete the selected objects | Delete (5.10) |
 | The button that shows and hides the AI panel (4.7) | **I** (until *Add Above* is built: **A**) |
 | The help button | **?** |
@@ -703,7 +703,7 @@ The user must be able to build and change the structure of the analysis directly
 - **Links between existing objects** are changed in the tables, not with link modes of their own (5.1).
 - **Diagram and tables are two ways into the same model.** The selection is shared and the text is edited in the table (5.9).
 
-**Current state (2026-11-08):** not built, and *Add Above* is postponed. STPA is the first tool (see [design-stpa.en.md](design-stpa.en.md)). HTA has *C*, *S* and *D* today, with the tool's own words *Child*, *Sibling* and *Duplicate*; aligning the words in all tools is a separate decision.
+**Current state (2026-11-08):** not built, and *Add Above* is postponed. STPA is the first tool (see [design-stpa.en.md](design-stpa.en.md)). HTA has *C*, *S* and *D* today, with the tool's own words *Child*, *Sibling* and *Duplicate*; aligning the words in all tools is a separate decision. FETA (2026-12-10, `design-feta.en.md` decision 19) has *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* and *Add Consequence* with underlined keys, and builds **outward** and **inward** from the top event instead of above and below, since the cause and consequence sides are mirrored and the orientation can be turned; Shift+click selects several siblings for G and B.
 
 ### 5.11 A click selects the object, Enter edits its text
 

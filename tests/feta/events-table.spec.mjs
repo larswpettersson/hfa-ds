@@ -103,17 +103,24 @@ test.describe("FETA Events table", () => {
     await expect(page.locator(".node .repeat")).toHaveCount(4); // E4 and E5 twice each
   });
 
-  test("FETA-BARRIER-1: one row per failing barrier (intermediate event), with its side", async ({ page }) => {
+  test("FETA-BARRIER-1: one row per barrier, developed or a leaf, with its side and form", async ({ page }) => {
     const brow = (id) => page.locator(`#barriers-table tr[data-ref="${id}"]`);
     const ids = await page.locator("#barriers-table tbody tr").evaluateAll((rs) => rs.map((r) => r.dataset.ref));
     expect(ids).toEqual(["G1", "G2"]);
     await expect(brow("G1").locator('td[data-col="side"]')).toHaveText("preventive");
     await expect(brow("G2").locator('td[data-col="side"]')).toHaveText("reactive");
     await expect(brow("G1").locator('td[data-col="status"]')).toHaveText(/partly/);
+    await expect(brow("G1").locator('td[data-col="form"]')).toHaveText("developed");
+    await expect(page.locator("#barriers-table th")).toHaveText(["Id", "Text", "Side", "Form", "Barrier", "Status"]);
     await node(page, "c0.0").click();
     await expect(brow("G2")).toHaveClass(/is-selected/);
     await brow("G1").locator('td[data-col="label"]').click();
     await expect(node(page, "t.2")).toHaveClass(/is-selected/);
+    // A leaf marked as a barrier (not developed yet) is a row too, with the form "basic event".
+    await node(page, "t.0").click({ button: "right" });
+    await page.locator(".context-menu button", { hasText: "Mark as barrier" }).click();
+    await expect(brow("E1").locator('td[data-col="form"]')).toHaveText("basic event");
+    await expect(brow("E1").locator('td[data-col="status"]')).toHaveText("unknown");
   });
 
   test("FETA-BARRIER-2: the link and the status are edited in the Barriers table", async ({ page }) => {
@@ -129,8 +136,10 @@ test.describe("FETA Events table", () => {
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Enter");
-    expect((await state(page)).consequences[0].inputs[0].barrier).toBeUndefined();
-    await expect(node(page, "c0.0").locator(".node-box")).not.toHaveClass(/status-/);
+    // Without the link it is still a barrier, with its status (decision 6).
+    expect((await state(page)).consequences[0].inputs[0].barrier).toEqual({ status: "implemented" });
+    await expect(node(page, "c0.0").locator(".node-box")).toHaveClass(/status-implemented/);
+    await expect(node(page, "c0.0").locator(".link")).toHaveClass(/unlinked/);
     await page.keyboard.press("ControlOrMeta+z");
     expect((await state(page)).consequences[0].inputs[0].barrier.ref).toBe("B2");
   });
