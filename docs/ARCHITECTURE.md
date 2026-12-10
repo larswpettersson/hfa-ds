@@ -319,25 +319,26 @@ Planned support for tracing the changes the AI panel makes in a model back to th
 |---|---|
 | Model file (HTA, Bowtie, STPA, FETA) | Optional field `sources` per element. Plain data the tool does not have to interpret. |
 | The AI panel (`ai-assist.js`) | The contract: the AI must return source references per change, and the panel verifies the quotes against the source text. |
-| Storage adapter | Fetches and stores sources. The standalone adapter embeds the sources in the model file; the hub's adapter uses the project's source library. |
-| HFA Hub (planned extension, [design-hub.en.md](design-hub.en.md)) | Source library, segmentation, display with highlights, and reverse lookup across all models in the project. |
+| Storage adapter | Fetches and stores sources. In single-file mode the sources are embedded in the model file; in project mode they are in the project folder's source library, `kallor.json`. |
+| HFA Hub (planned extension, [design-hub.en.md](design-hub.en.md)) | Opens the same project folder and shows several analyses at once: the sources with highlights, and reverse lookup across all the project's models. |
 
 **Source.**
 
 ```json
 {
-  "id": "src-7f3a",
+  "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
   "title": "Accident investigation X, final report",
   "hash": "sha256:...",
   "origin": "chat-paste | file",
   "granularity": "line | paragraph",
-  "replaces": "src-41c0",
+  "replaces": "1e8b7a64-0f2d-4b39-a1c5-7e9d3c2f6b18",
   "segments": [
     { "id": "s-0042", "label": "Ch. 3.2, p. 14", "text": "..." }
   ]
 }
 ```
 
+- `uid` is the source's stable id, a UUID as for other elements in a project. The segments' ids apply within the source.
 - `hash` shows that the source has not been changed afterwards.
 - `segments` are lines or paragraphs depending on `granularity`, and give stable ids to point at. `granularity` is locked when the source is first used (1.8, decision 1).
 - `replaces` (optional) points to the source that a new version replaces (1.8, decision 2). The old source stays.
@@ -347,7 +348,7 @@ Planned support for tracing the changes the AI panel makes in a model back to th
 ```json
 "sources": [
   {
-    "sourceId": "src-7f3a",
+    "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
     "segmentId": "s-0042",
     "quote": "exact quote",
     "prefix": "some text before",
@@ -368,13 +369,24 @@ The quote with `prefix` and `suffix` follows the idea of the *text quote selecto
 | `getSource(id)` | Fetches a source with its segments. |
 | `addSource(text, title, granularity)` | Stores a new source, splits it into segments and returns its id. |
 | `findQuote(sourceId, quote)` | Checks that the quote exists and returns the segment. |
-| `elementsUsing(sourceId, segmentId)` | Reverse lookup. Full support only in the hub; the standalone adapter searches only the open model. |
+| `elementsUsing(sourceId, segmentId)` | Reverse lookup. In project mode across all analyses in the folder, in single-file mode only in the open model. |
 
-The standalone adapter embeds the sources in the model file or receives them together with it. The hub's adapter uses the project's shared source library. Both follow the basic requirements of the architecture (section 1): no server, and the sources leave the computer only if the user exports them or sends them to a cloud provider.
+**Two modes, one interface.** In *single-file mode* the sources are embedded in the model file, so an analysis that is passed on carries its sources. In *project mode* the project is a folder of analysis files, and the sources are in a file of their own in the folder, `kallor.json`, the same way as Bowtie's barrier library `bibliotek.json`. Every tool that opens the folder reads the source library itself; the hub is not needed for traceability. The project folder, the stable ids and the link format follow the rules for projects and links between analyses, which come as chapter 6 of the design principles together with Bowtie's project mode. Both modes follow the basic requirements of the architecture (section 1): no server, and the sources leave the computer only if the user exports them or sends them to a cloud provider.
+
+`kallor.json`:
+
+```json
+{
+  "defaultGranularity": "paragraph",
+  "sources": [ { "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "title": "Accident investigation X, final report", "...": "..." } ]
+}
+```
+
+`defaultGranularity` is the project's default level for new sources. The file is rewritten only when a source is added or changed, and new sources are added last.
 
 **Flow when a source is added:**
 
-1. The panel asks whether the source is referenced per line or per paragraph, preset to the project's default (without the hub: *paragraph*).
+1. The panel asks whether the source is referenced per line or per paragraph, preset to the project's default (`defaultGranularity`; in single-file mode *paragraph*).
 2. The user confirms, and the answer is stored as `granularity` on the source.
 3. Only then is the source sent to the AI.
 
@@ -385,7 +397,7 @@ The standalone adapter embeds the sources in the model file or receives them tog
   "op": "add | update | delete",
   "elementId": "barrier-12",
   "change": { },
-  "sources": [ { "sourceId": "src-7f3a", "segmentId": "s-0042", "quote": "..." } ],
+  "sources": [ { "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "segmentId": "s-0042", "quote": "..." } ],
   "chatTurn": "turn-18"
 }
 ```

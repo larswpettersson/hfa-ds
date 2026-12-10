@@ -1,6 +1,6 @@
 # Design: HFA Hub
 
-**Status:** startsidan är byggd (2026-11-17) i [hfa-hub](https://github.com/larswpettersson/hfa-hub). Projekt och källbibliotek är en planerad utbyggnad (beslutat 2026-11-18), inte byggd eller ritad. Engelsk version: [design-hub.en.md](design-hub.en.md).
+**Status:** startsidan är byggd (2026-11-17) i [hfa-hub](https://github.com/larswpettersson/hfa-hub). Projekt och källbibliotek är en planerad utbyggnad (beslutat 2026-11-18, samordnat med Bowties projektläge 2026-12-10), inte byggd eller ritad. Engelsk version: [design-hub.en.md](design-hub.en.md).
 
 De generella reglerna står i designprinciperna ([4.9 Pill](designprinciper.md), [4.10 titelraden](designprinciper.md), [3.3 ytlager](designprinciper.md), [5.3 indikering](designprinciper.md) och [1.8 spårbarhet](designprinciper.md)). Det här dokumentet beskriver det som gäller för hubben. Samma mönster som [design-stpa.md](design-stpa.md), [design-hta.md](design-hta.md) och [design-bowtie.md](design-bowtie.md).
 
@@ -22,18 +22,22 @@ Färgerna är handskrivna kopior av `tokens.json`, som i de andra verktygen. Tes
 
 ## 3. Projekt och källbibliotek (planerat)
 
-Hubben byggs ut till en arbetsyta för projekt. Den förblir en sida utan server: projektet sparas som en fil på användarens dator, på samma sätt som verktygen sparar sina analyser (arkitekturen, avsnitt 1).
+Hubben byggs ut så att den kan öppna ett projekt. Den förblir en sida utan server (arkitekturen, avsnitt 1).
 
-- **Ett projekt** samlar modellerna (HTA, Bowtie, STPA, FETA) som hör till samma analys, källbiblioteket och projektets inställningar.
-- **Modellerna är separata filer** (beslutat 2026-11-18). Projektfilen pekar på dem med lösa referenser och bäddar inte in dem, så att varje modell kan öppnas och användas i sitt eget verktyg utan hubben.
-- **Källbiblioteket** innehåller källorna med deras segment (rader eller stycken). Varje källa läggs in en gång och kan användas av alla modeller i projektet.
-- **Projektinställningar:** standardnivån för nya källor, *rad* eller *stycke*. Panelen föreslår den när en källa läggs in, och användaren kan välja den andra (1.8).
-- **Visning av en källa** med markeringar för de ställen som modellerna bygger på.
-- **Omvänd uppslagning:** markera text i en källa och se vilka element i projektets alla modeller som bygger på den.
-- **Hubbens lagringsadapter** ger AI-panelen projektets källbibliotek. Panelen är densamma som i de fristående verktygen; bara adaptern skiljer (arkitekturen, avsnitt 11).
+**Beslut (2026-12-10).** Projekten följer samma regler som Bowties projektläge, som kommer som designprinciperna kapitel 6 (*Projekt och länkar mellan analyser*):
 
-**Öppen fråga:**
+1. **Ett projekt är en mapp** med analysfiler (JSON). Varje verktyg kan öppna mappen själv; hubben öppnar samma mapp. Det finns ingen separat projektfil.
+2. **Modellerna är separata filer** (beslutat 2026-11-18), så att varje modell kan öppnas och användas i sitt eget verktyg utan hubben, även som enskild fil. Länkar mellan dem är lösa referenser: målfilens namn i mappen och målelementets stabila id (`uid`).
+3. **Källbiblioteket är en fil i mappen**, `kallor.json`, på samma sätt som Bowties barriärbibliotek `bibliotek.json`. Varje källa läggs in en gång och kan användas av alla modeller i projektet.
+4. **Projektets standardnivå** för nya källor, *rad* eller *stycke*, står i `kallor.json`. Panelen föreslår den när en källa läggs in, och användaren kan välja den andra (1.8).
+5. **Verktygen läser källbiblioteket själva** när de har projektet öppet. Spårbarheten kräver alltså inte hubben.
+6. **Hubben är undantaget från regeln att en analys visas i taget.** Verktygen visar en analys i taget med länkar emellan. Hubben är platsen där projektet ses som helhet:
+    - projektets analyser och källor i en översikt,
+    - en källa med markeringar för de ställen som modellerna bygger på,
+    - omvänd uppslagning: markera text i en källa och se vilka element i projektets alla analyser som bygger på den, med länk till elementet i sitt verktyg.
 
-- Hur får ett verktyg som öppnas från hubben tillgång till projektets källbibliotek? Verktygen är egna sidor i egna repon, och från `file://` kan två sidor inte dela data genom webbläsarens lagring. Alternativen är att hubben visar verktyget inuti sig själv, eller att projektet öppnas som en fil i verktyget.
+Hubben ändrar inte analyserna. Den läser mappen och öppnar verktyget för den analys som ska ändras.
 
-Hur hubben ser ut med ett projekt öppet, jämfört med startsidan utan projekt, ritas i Penpot innan något byggs.
+**Att göra när kapitel 6 mergas:** punkten om det som inte ingår (6.7, *ingen översiktsvy med flera analyser samtidigt*) får en mening om att översikten finns i hubben, inte i verktygen. Källbiblioteket `kallor.json` läggs till bredvid `bibliotek.json` i 6.1.
+
+**Öppet:** hur hubben ser ut med ett projekt öppet. Det ritas i Penpot innan något byggs.

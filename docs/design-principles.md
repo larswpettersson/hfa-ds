@@ -160,8 +160,8 @@ What the AI panel brings into a model must be traceable back to its source, for 
 - **The user chooses the reference level per source:** *line* for requirements documents with one requirement per line (for example ERA's CSM Monitoring and CSM RA) or *paragraph* for running text (for example accident investigations). The panel asks when the source is added, preset to the project's default, and only then is the source sent to the AI. The question is an ordinary function of the panel, not a tool call to the model, so it works the same with every provider, local models included.
 - **An element can have many source references**, from several parts of one or more documents.
 - **AI-suggested and verified look different.** The user verifies each source reference on its own. An element counts as verified when all its references are, and the difference shows in the diagram by shape or symbol, not only colour (as in 1.3).
-- **A click on an element** shows the quote and the source, with a button that jumps to the place in the source. **Selected text in the source** shows which elements build on it; that needs the hub's source library ([design-hub.en.md](design-hub.en.md)).
-- **The same panel everywhere.** Traceability is built in the shared AI panel (`ai-assist.js`, 4.7) and works the same in the standalone tools and in the hub. The only difference is where the sources are stored.
+- **A click on an element** shows the quote and the source, with a button that jumps to the place in the source. **Selected text in the source** shows which elements build on it. In a project that covers all the project's analyses, and the hub shows them at once ([design-hub.en.md](design-hub.en.md)).
+- **The same panel everywhere.** Traceability is built in the shared AI panel (`ai-assist.js`, 4.7) and works the same in every tool and in the hub. The only difference is where the sources are stored: in the model file when a single file is open, and in the project folder's source library when a project is open.
 
 **Decisions (2026-11-18):**
 

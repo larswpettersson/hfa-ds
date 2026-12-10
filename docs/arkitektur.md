@@ -319,25 +319,26 @@ Planerat stöd för att spåra ändringar som AI-panelen gör i en modell tillba
 |---|---|
 | Modellfil (HTA, Bowtie, STPA, FETA) | Valfritt fält `sources` per element. Ren data som verktyget inte behöver tolka. |
 | AI-panelen (`ai-assist.js`) | Kontraktet: AI:n måste returnera källreferenser per ändring, och panelen verifierar citaten mot källtexten. |
-| Lagringsadapter | Hämtar och sparar källor. Den fristående adaptern bäddar in källorna i modellfilen; hubbens adapter använder projektets källbibliotek. |
-| HFA Hub (planerad utbyggnad, [design-hub.md](design-hub.md)) | Källbibliotek, segmentering, visning med markeringar och omvänd uppslagning över alla modeller i projektet. |
+| Lagringsadapter | Hämtar och sparar källor. I enkelfilsläge bäddas källorna in i modellfilen; i projektläge ligger de i projektmappens källbibliotek, `kallor.json`. |
+| HFA Hub (planerad utbyggnad, [design-hub.md](design-hub.md)) | Öppnar samma projektmapp och visar flera analyser samtidigt: källorna med markeringar och omvänd uppslagning över projektets alla modeller. |
 
 **Källa.**
 
 ```json
 {
-  "id": "src-7f3a",
+  "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
   "title": "Olycksutredning X, slutrapport",
   "hash": "sha256:...",
   "origin": "chat-paste | file",
   "granularity": "line | paragraph",
-  "replaces": "src-41c0",
+  "replaces": "1e8b7a64-0f2d-4b39-a1c5-7e9d3c2f6b18",
   "segments": [
     { "id": "s-0042", "label": "Kap 3.2, s. 14", "text": "..." }
   ]
 }
 ```
 
+- `uid` är källans stabila id, ett UUID som för andra element i ett projekt. Segmentens id gäller inom källan.
 - `hash` visar att källan inte har ändrats i efterhand.
 - `segments` är rader eller stycken beroende på `granularity`, och ger stabila id:n att peka på. `granularity` låses när källan används första gången (1.8, beslut 1).
 - `replaces` (valfritt) pekar på den källa som en ny version ersätter (1.8, beslut 2). Den gamla källan ligger kvar.
@@ -347,7 +348,7 @@ Planerat stöd för att spåra ändringar som AI-panelen gör i en modell tillba
 ```json
 "sources": [
   {
-    "sourceId": "src-7f3a",
+    "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
     "segmentId": "s-0042",
     "quote": "exakt citat",
     "prefix": "lite text före",
@@ -368,13 +369,24 @@ Citatet med `prefix` och `suffix` följer idén med *text quote selector* i W3C 
 | `getSource(id)` | Hämtar en källa med dess segment. |
 | `addSource(text, title, granularity)` | Sparar en ny källa, delar upp den i segment och returnerar id. |
 | `findQuote(sourceId, quote)` | Kontrollerar att citatet finns och returnerar segmentet. |
-| `elementsUsing(sourceId, segmentId)` | Omvänd uppslagning. Fullt stöd bara i hubben; den fristående adaptern söker bara i den öppna modellen. |
+| `elementsUsing(sourceId, segmentId)` | Omvänd uppslagning. I projektläge över alla analyser i mappen, i enkelfilsläge bara i den öppna modellen. |
 
-Den fristående adaptern bäddar in källorna i modellfilen eller tar emot dem tillsammans med den. Hubbens adapter använder projektets gemensamma källbibliotek. Båda följer arkitekturens grundkrav (avsnitt 1): ingen server, och källorna lämnar datorn bara om användaren exporterar dem eller skickar dem till en molnleverantör.
+**Två lägen, samma gränssnitt.** I *enkelfilsläge* bäddas källorna in i modellfilen, så att en analys som skickas vidare har sina källor med sig. I *projektläge* är projektet en mapp med analysfiler, och källorna ligger i en egen fil i mappen, `kallor.json`, på samma sätt som Bowties barriärbibliotek `bibliotek.json`. Varje verktyg som öppnar mappen läser källbiblioteket själv; hubben behövs inte för spårbarheten. Projektmappen, de stabila id:na och länkformatet följer reglerna för projekt och länkar mellan analyser, som kommer som designprinciperna kapitel 6 tillsammans med Bowties projektläge. Båda lägena följer arkitekturens grundkrav (avsnitt 1): ingen server, och källorna lämnar datorn bara om användaren exporterar dem eller skickar dem till en molnleverantör.
+
+`kallor.json`:
+
+```json
+{
+  "defaultGranularity": "paragraph",
+  "sources": [ { "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "title": "Olycksutredning X, slutrapport", "...": "..." } ]
+}
+```
+
+`defaultGranularity` är projektets standardnivå för nya källor. Filen skrivs bara om när en källa läggs till eller ändras, och nya källor läggs sist.
 
 **Flöde när en källa läggs in:**
 
-1. Panelen frågar om källan ska refereras per rad eller per stycke, förvalt enligt projektets standard (utan hubb: *stycke*).
+1. Panelen frågar om källan ska refereras per rad eller per stycke, förvalt enligt projektets standard (`defaultGranularity`; i enkelfilsläge *stycke*).
 2. Användaren bekräftar, och svaret sparas som `granularity` på källan.
 3. Först därefter skickas källan till AI:n.
 
@@ -385,7 +397,7 @@ Den fristående adaptern bäddar in källorna i modellfilen eller tar emot dem t
   "op": "add | update | delete",
   "elementId": "barrier-12",
   "change": { },
-  "sources": [ { "sourceId": "src-7f3a", "segmentId": "s-0042", "quote": "..." } ],
+  "sources": [ { "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "segmentId": "s-0042", "quote": "..." } ],
   "chatTurn": "turn-18"
 }
 ```
