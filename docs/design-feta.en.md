@@ -11,7 +11,7 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 ## 2. Decisions
 
 1. **Gates:** AND and OR, plus transfer. No K-out-of-N. *Reviewed 2026-12-10: stands.*
-2. **Events (IEC 61025):** a rectangle for the top event (thick border), intermediate events and consequences. A basic event has a circle, an undeveloped event a diamond, a house event a house (struck through when the condition does not hold) and a transfer a triangle, on the input side of the box. Consequences and leaves (basic, undeveloped and house events) have rounded corners (radius 16), the top event and the intermediate events square ones. *Reviewed 2026-12-10: the design stands; the leaves got rounded corners as the consequences.*
+2. **Events (IEC 61025):** a rectangle for the top event (thick border), intermediate events and consequences. A basic event has a circle, an undeveloped event a diamond, a house event a house (struck through when the condition does not hold) and a transfer a triangle, on the input side of the box. The shapes are those of a Bowtie: **causes** (leaves not linked to a barrier: basic, undeveloped and house events) and **consequences** have rounded corners (radius 16). The top event and the **events that are failing barriers** (intermediate events, and events linked to a barrier) have square corners. *Reviewed 2026-12-10: the design stands; the causes got rounded corners as the consequences.*
 3. **The consequence side:** every consequence is a gate whose inputs are the top event and further events (for example "Barrier Y fails"). The consequences are outermost, their inputs between them and the top event, like the barriers in a Bowtie. *Reviewed 2026-12-10: stands.*
 4. **Orientation** is a view setting (saved in the browser, not in the file). *Vertical:* causes below the top event, consequences above. *Horizontal:* causes to the left, consequences to the right, as in Bowtie. The symbols are rotated; the text is always horizontal. *Reviewed 2026-12-10: stands, but the drawing is to be more compact:* see the requirement FETA-LAYOUT-1 below.
    - **FETA-LAYOUT-1, compact drawing (SMART):** At 100 % zoom the empty distance between two adjacent event boxes on the same level is at most 16 px, and the distance between two levels at most 64 px (what the gate and the wires need). The example (New) then takes at most 80 % of the area it took on 2026-12-08 (840 × 808 px vertical, 1,384 × 480 px horizontal), with no boxes, symbols or wires overlapping. The requirement applies to both orientations, is verified by an automatic test on the example, and is to be met before the design phase starts (ways of working 1.6). Met since 2026-12-10: 784 × 680 and 1,160 × 400 px.
@@ -104,9 +104,9 @@ Feature: Corners and status
     And an unlinked event has no status fill
 
   @FETA-CORNER-3
-  Scenario: Rounded corners on consequences and leaves
-    Then the consequences and the basic, undeveloped and house events have rounded corners
-    And the top event and the intermediate events have square corners
+  Scenario: Rounded corners on causes and consequences, square on barriers
+    Then the consequences and the causes (unlinked basic, undeveloped and house events) have rounded corners
+    And the top event, the intermediate events and the linked events (failing barriers) have square corners
     And the id of a consequence is at least 12 px from the edge
 
   @FETA-CORNER-4

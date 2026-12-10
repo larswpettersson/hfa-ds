@@ -11,7 +11,7 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 ## 2. Beslut
 
 1. **Grindar:** OCH och ELLER, plus överföring (transfer). Inget K-av-N. *Granskat 2026-12-10: gäller.*
-2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser. Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan. Konsekvenser och löv (grund-, outvecklade och hus-händelser) har rundade hörn (radie 16), topphändelsen och mellanhändelserna raka. *Granskat 2026-12-10: designen gäller; löven fick rundade hörn som konsekvenserna.*
+2. **Händelser (IEC 61025):** rektangel för topphändelse (tjock kant), mellanhändelser och konsekvenser. Grundhändelse har en cirkel, outvecklad händelse en romb, hus-händelse ett hus (överstruket när villkoret inte gäller) och överföring en triangel, på inputsidan av rutan. Formspråket är Bowtiens: **orsaker** (löv som inte är länkade till en barriär: grund-, outvecklade och hus-händelser) och **konsekvenser** har rundade hörn (radie 16). Topphändelsen och **felhändelserna som är barriärer som fallerar** (mellanhändelser, och händelser som är länkade till en barriär) har raka hörn. *Granskat 2026-12-10: designen gäller; orsakerna fick rundade hörn som konsekvenserna.*
 3. **Konsekvenssidan:** varje konsekvens är en grind vars inputs är topphändelsen och övriga händelser (t.ex. "Barriär Y fallerar"). Konsekvenserna ligger ytterst, deras inputs mellan dem och topphändelsen, som barriärerna i en Bowtie. *Granskat 2026-12-10: gäller.*
 4. **Orientering** är en visningsinställning (sparas i webbläsaren, inte i filen). *Vertical:* orsaker under topphändelsen, konsekvenser över. *Horizontal:* orsaker till vänster, konsekvenser till höger, som i Bowtie. Symbolerna roteras, texten är alltid vågrät. *Granskat 2026-12-10: gäller, men utritningen ska vara mer kompakt:* se kravet FETA-LAYOUT-1 nedan.
    - **FETA-LAYOUT-1, kompakt utritning (SMART):** Vid 100 % zoom ska det tomma avståndet mellan två intilliggande händelserutor på samma nivå vara högst 16 px, och avståndet mellan två nivåer högst 64 px (det grinden och kopplingarna behöver). Exemplet (New) ska då ta högst 80 % av ytan det tog 2026-12-08 (840 × 808 px vertikalt, 1 384 × 480 px horisontellt), utan att rutor, symboler eller kopplingar överlappar. Kravet gäller båda orienteringarna, verifieras med ett automatiskt test på exemplet och ska vara uppfyllt innan designfasen börjar (arbetssätt 1.6). Uppfylls sedan 2026-12-10: 784 × 680 och 1 160 × 400 px.
@@ -104,9 +104,9 @@ Feature: Hörn och status
     And en olänkad händelse har ingen statusfyllnad
 
   @FETA-CORNER-3
-  Scenario: Rundade hörn på konsekvenser och löv
-    Then konsekvenserna och grund-, outvecklade och hus-händelserna har rundade hörn
-    And topphändelsen och mellanhändelserna har raka hörn
+  Scenario: Rundade hörn på orsaker och konsekvenser, raka på barriärer
+    Then konsekvenserna och orsakerna (olänkade grund-, outvecklade och hus-händelser) har rundade hörn
+    And topphändelsen, mellanhändelserna och de länkade händelserna (barriärer som fallerar) har raka hörn
     And id:t på en konsekvens står minst 12 px från kanten
 
   @FETA-CORNER-4

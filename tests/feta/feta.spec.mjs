@@ -78,10 +78,10 @@ test.describe("FETA", () => {
     await expect(box.locator(".repeat")).toHaveText("2");
   });
 
-  test("FETA-CORNER-3: consequences and leaves have rounded corners, and the id stays clear of the curve", async ({ page }) => {
+  test("FETA-CORNER-3: causes and consequences have rounded corners, failing barriers square ones, and the id stays clear of the curve", async ({ page }) => {
     const radius = (key) => node(page, key).locator(".node-box").evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius));
-    for (const key of ["c0", "t.0.0", "t.0.2", "t.1"]) expect(await radius(key)).toBe(16); // consequence, basic, house, undeveloped
-    for (const key of ["t", "t.0"]) expect(await radius(key)).toBeLessThan(4); // top event and gate event
+    for (const key of ["c0", "t.0.0", "t.0.2", "t.1"]) expect(await radius(key)).toBe(16); // consequence and the causes E1 (basic), E3 (house), E4 (undeveloped)
+    for (const key of ["t", "t.0", "t.0.1", "c0.0"]) expect(await radius(key)).toBeLessThan(4); // top event, gate event and failing barriers (E2, E5)
     const box = node(page, "c0").locator(".node-box");
     const b = await box.boundingBox(), id = await box.locator(".id").boundingBox();
     expect(id.x - b.x).toBeGreaterThanOrEqual(12);
