@@ -12,6 +12,7 @@ const LINKS = {
   hta: ["hfa-hta/HTA.html", "hfa-hta/hta_offline.html"],
   bowtie: ["hfa-bowtie/Bowtie.html", "hfa-bowtie/Bowtie_offline.html"],
   stpa: ["hfa-stpa/workbench/index.html", "hfa-stpa/workbench/stpa_offline.html"],
+  feta: ["hfa-feta/FETA.html", "hfa-feta/FETA_offline.html"],
 };
 
 test.describe("hub", () => {

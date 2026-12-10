@@ -13,6 +13,7 @@ export const TOOLS = [
   { id: "bowtie", file: "hfa-bowtie/Bowtie.html" },
   { id: "rbd", file: "hfa-rbd/RBD.html" },
   { id: "hub", file: "hfa-hub/index.html" },
+  { id: "feta", file: "hfa-feta/FETA.html" },
 ].map((t) => ({ ...t, path: path.join(WORKSPACE, t.file) }));
 
 export const tool = (id) => TOOLS.find((t) => t.id === id);

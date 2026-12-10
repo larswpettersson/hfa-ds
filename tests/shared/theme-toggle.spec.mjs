@@ -9,6 +9,7 @@ const TOOLS = [
   { id: "bowtie", ready: ".card", titlebar: ".titlebar", themed: "body" },
   { id: "stpa-workbench", ready: "#diagram g.node", titlebar: "header", themed: "html" },
   { id: "hub", ready: ".tool", titlebar: ".titlebar", themed: "html" },
+  { id: "feta", ready: ".node", titlebar: ".titlebar", themed: "html" },
 ];
 
 for (const c of TOOLS) {
