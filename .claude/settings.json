@@ -17,5 +17,11 @@
     "schedule",
     "loop",
     "run"
-  ]
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__Penpot_MCP",
+      "mcp__penpot"
+    ]
+  }
 }
