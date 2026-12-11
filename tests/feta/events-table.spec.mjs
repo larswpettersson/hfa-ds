@@ -27,7 +27,8 @@ test.describe("FETA Events table", () => {
     expect(ids).toEqual(["E1", "E2", "E3", "E4", "E5"]);
     await expect(page.locator('#events-table td[data-col="id"]', { hasText: /^(TE|G1|G2|C1|C2)$/ })).toHaveCount(0);
     await expect(cell(page, "E3", "p")).toHaveText("yes (on)");
-    await expect(page.locator("#events-table th")).toHaveText(["Id", "Text", "Kind", "Probability"]);
+    await expect(page.locator("#events-table th")).toHaveText(["Id", "Text", "Kind", "Probability", "Barrier"]);
+    await expect(cell(page, "E1", "barrier")).toHaveText("no");
   });
 
   test("FETA-TABLE-2: the selection is shared with the diagram", async ({ page }) => {
@@ -101,6 +102,27 @@ test.describe("FETA Events table", () => {
     const s = await state(page);
     expect(s.top.inputs[2].inputs.map((i) => i.ref)).toEqual(["E2", "E5", "E4"]);
     await expect(page.locator(".node .repeat")).toHaveCount(4); // E4 and E5 twice each
+  });
+
+  test("FETA-TABLE-8: a cause is made a barrier in the Barrier column, with the keyboard only, and made a cause again", async ({ page }) => {
+    await cell(page, "E1", "kind").click();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(cell(page, "E1", "barrier")).toHaveClass(/is-active/);
+    await page.keyboard.press("Enter");
+    await cell(page, "E1", "barrier").locator("select").selectOption("partly");
+    await page.keyboard.press("Enter");
+    expect((await state(page)).events.E1.barrier).toEqual({ status: "partly" });
+    await expect(cell(page, "E1", "barrier")).toHaveText("partly implemented");
+    await expect(node(page, "t.0").locator(".node-box")).toHaveClass(/barrier status-partly/);
+    await expect(page.locator('#barriers-table tr[data-ref="E1"]')).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await cell(page, "E1", "barrier").locator("select").selectOption("no");
+    await page.keyboard.press("Enter");
+    expect((await state(page)).events.E1.barrier).toBeUndefined();
+    await expect(node(page, "t.0").locator(".node-box")).not.toHaveClass(/barrier/);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect((await state(page)).events.E1.barrier).toEqual({ status: "partly" });
   });
 
   test("FETA-BARRIER-1: one row per barrier, developed or a leaf, with its side and form", async ({ page }) => {

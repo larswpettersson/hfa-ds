@@ -35,7 +35,7 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
 13. **New och Open…** frågar som i de andra verktygen (*Cancel*, *Don't save*, *Save*), och New rensar AI-samtalet. *Granskat 2026-12-10: gäller.*
 14. **Markering och navigering som i HTA** (designprinciperna 5.3 och 5.11, 2026-12-07): indikeringen (musen eller pilarna) har `shadow.hovered`, valet `shadow.selected`, båda utan märkesfärg. Ett klick eller Ctrl/⌘+Enter väljer, Enter eller F2 redigerar texten, och musen startar aldrig redigering (inget dubbelklick). Enter bekräftar och väljer, Esc ångrar och lämnar bara indikeringen. Under redigering har händelsen ingen skugga. Grinden och symbolen hör till händelsen: de får samma indikering och val (skuggan och glorian, som pilarna i STPA), och ett klick eller en hovring på dem gäller händelsen. I Penpot-filen FETA är grindarna, symbolerna och händelserutorna varianter med `State` = Unselected, Hovered och Selected, som Task, Card och Barrier i HFA DS.
 15. **Mittkolumnen fyller höjden:** Events tar den höjd den behöver, Results fyller resten och rullar inuti, så att långa listor med snittmängder aldrig går utanför panelen.
-16. **Events-tabellen ersätter Event-formuläret** (2026-12-08, ritad i Penpot först), som TTA-tabellen i HTA och strukturtabellerna i STPA. En rad per orsak (löv) i `events`, i id-ordning, med kolumnerna Id, Text, Kind och Probability (Barrier och Status flyttade till Barriers-tabellen, 18, 2026-12-10). En upprepad händelse är en rad. För en husfelhändelse visar Probability om villkoret gäller (*yes (on)* eller *no (off)*). Så syns alla sannolikheter samtidigt, och tomma celler visar vad som saknas för en kvantitativ analys.
+16. **Events-tabellen ersätter Event-formuläret** (2026-12-08, ritad i Penpot först), som TTA-tabellen i HTA och strukturtabellerna i STPA. En rad per orsak (löv) i `events`, i id-ordning, med kolumnerna Id, Text, Kind, Probability och Barrier. Barrier (2026-12-11) gör en orsak till en barriär som inte är utvecklad än: Enter, välj status med pilarna, Enter; *no* gör den till en orsak igen. Så går det med tangentbordet på samma sätt som i STPA:s tabeller (5.9), utan högerklicksmenyn. Länken till barriärbiblioteket sätts i Barriers-tabellen (18). En upprepad händelse är en rad. För en husfelhändelse visar Probability om villkoret gäller (*yes (on)* eller *no (off)*). Så syns alla sannolikheter samtidigt, och tomma celler visar vad som saknas för en kvantitativ analys.
     - **Grindhändelserna** (topphändelsen, mellanhändelserna och konsekvenserna) och överföringarna är inga rader i Events; mellanhändelserna är rader i Barriers (18). Text redigeras också i diagrammet (Enter eller F2), grinden byts med O, och en befintlig händelse eller en överföring läggs till som ingång med högerklick, *Add existing input…*.
     - **Tabellen följer 5.9:** valet delas med diagrammet, och tabellen är ett Tab-steg. Pilarna flyttar mellan cellerna, och ↑/↓ till en annan rad väljer den händelsen i diagrammet (dess första förekomst) medan fokus stannar i tabellen. Enter eller F2 redigerar cellen, liksom att börja skriva. Enter sparar, Esc ångrar och Tab sparar och går vidare. Esc utan pågående redigering går tillbaka till diagrammet med indikeringen på den valda händelsen. Varje sparad cell är ett steg som kan ångras.
     - **Valda raden** har `background.info` i alla celler, som TTA Row. Id kan inte redigeras.
@@ -52,7 +52,7 @@ FETA (Fault and Event Tree Analysis) ritar **orsak-konsekvensdiagram** enligt IE
    - **AND/<u>O</u>R (O)** byter grind på den valda händelsen, eller på förälderns grind när den valda är ett löv. **Delete** tar bort de valda händelserna.
    - **Grinden och typen följer av kommandot:** orsaker kombineras med ELLER, barriärer med OCH, och statusraden säger vilken grind som valdes och att O byter.
    - **En knapp är inaktiv** när kommandot inte går att använda, och verktygstipset säger varför: B på konsekvenssidan, R på orsakssidan, G på topphändelsen eller en konsekvens, och G och B för valda händelser som inte har samma förälder.
-   - **Ändra typ och egenskaper på händelsen:** texten med Enter eller F2; grind, kind (Basic, Undeveloped, Condition), *Mark as barrier* / *Not a barrier* och status med högerklick, som också öppnas med Shift+F10 eller Meny-tangenten. Samma egenskaper finns i Events- och Barriers-tabellerna.
+   - **Ändra typ och egenskaper på händelsen:** texten med Enter eller F2; kind och barriär (med status) i Events-tabellen (16) och länk och status i Barriers-tabellen (18), med samma tangenter som i STPA. **Högerklicksmenyn är ett försök** (2026-12-11): grind, kind, *Mark as barrier* / *Not a barrier* och status med högerklick, som också öppnas med Shift+F10 eller Meny-tangenten på Windows och Linux. Inget annat verktyg har en högerklicksmeny, och på Mac finns ingen tangent som öppnar den, så menyn utvärderas och kan tas bort; tabellerna är vägen som gäller i alla verktyg. Samma fråga finns i STPA (byta mellan styråtgärd och aktuator, återkoppling och sensor), och ett gemensamt kortkommando för alla verktyg är ett eget beslut.
    - **Tips (Hints)** i Results-vyn, i neutral färg och bara när det finns något att säga; ett klick väljer händelsen: en barriär som inte är utvecklad, en utvecklad barriär utan länk till biblioteket, en barriär direkt under en ELLER-grind med flera inputs, och en konsekvens utan reaktiv barriär.
    - **Workshop-exempel med bara tangenter:** skriv topphändelsen, Enter; C "Pump fails", Enter; S "Valve fails", Enter; välj "Pump fails", B "Standby pump fails", Enter (ger *Pump fails not stopped*); Q "Flooding", Enter; R "Drainage fails", Enter; välj "Flooding", Q "Equipment damage", Enter.
    - **Penpot:** kommandoraden ritas i boarden *FETA Application* i filen FETA, med instanser av *Compact Button* med *Key* från HFA DS, som Bowtie, HTA och STPA har sina rader i respektive verktygsfil.
@@ -376,6 +376,19 @@ Feature: Events-tabellen
   Scenario: En befintlig händelse läggs till som ingång med högerklick
     When användaren högerklickar på G1 och väljer Add existing input… och E4
     Then G1 har E4 som ingång och E4 förekommer två gånger
+```
+
+### FETA-TABLE-8: barriär i Events-tabellen
+
+```gherkin
+Feature: Barriär i Events-tabellen
+  @FETA-TABLE-8
+  Scenario: En orsak blir en barriär med bara tangentbordet
+    Given den aktiva cellen är Kind på raden E1
+    When användaren trycker → två gånger, Enter, väljer partly implemented och trycker Enter
+    Then E1 är en barriär med status partly, ritas som en barriär och har en rad i Barriers-tabellen
+    When användaren väljer no i samma cell
+    Then E1 är en orsak igen, och Ctrl/⌘+Z gör den till barriär igen
 ```
 
 ### FETA-BARRIER: Barriers-tabellen

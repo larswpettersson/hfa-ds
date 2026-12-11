@@ -35,7 +35,7 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
 13. **New and Open…** ask as in the other tools (*Cancel*, *Don't save*, *Save*), and New clears the AI conversation. *Reviewed 2026-12-10: stands.*
 14. **Selection and navigation as in HTA** (design principles 5.3 and 5.11, 2026-12-07): the indication (mouse or arrows) has `shadow.hovered`, the selection `shadow.selected`, neither in the brand colour. A click or Ctrl/⌘+Enter selects, Enter or F2 edits the text, and the mouse never starts editing (no double-click). Enter confirms and selects, Esc cancels and leaves only the indication. While its text is edited the event has no shadow. The gate and the symbol belong to the event: they get the same indication and selection (the shadow and the halo, as the arrows in STPA), and a click or hover on them applies to the event. In the Penpot file FETA the gates, symbols and event boxes are variants with `State` = Unselected, Hovered and Selected, as Task, Card and Barrier in HFA DS.
 15. **The middle column fills the height:** Events takes the height it needs, Results fills the rest and scrolls inside, so long lists of cut sets never run outside the panel.
-16. **The Events table replaces the Event form** (2026-12-08, drawn in Penpot first), as the TTA table in HTA and the structure tables in STPA. One row per cause (leaf) in `events`, in id order, with the columns Id, Text, Kind and Probability (Barrier and Status moved to the Barriers table, 18, 2026-12-10). A repeated event is one row. For a house event Probability shows whether the condition holds (*yes (on)* or *no (off)*). All probabilities are thus seen at once, and empty cells show what is missing for a quantitative analysis.
+16. **The Events table replaces the Event form** (2026-12-08, drawn in Penpot first), as the TTA table in HTA and the structure tables in STPA. One row per cause (leaf) in `events`, in id order, with the columns Id, Text, Kind, Probability and Barrier. Barrier (2026-12-11) makes a cause a barrier not developed yet: Enter, choose the status with the arrows, Enter; *no* makes it a cause again. This works with the keyboard as the tables in STPA (5.9), without the right-click menu. The link to the barrier library is set in the Barriers table (18). A repeated event is one row. For a house event Probability shows whether the condition holds (*yes (on)* or *no (off)*). All probabilities are thus seen at once, and empty cells show what is missing for a quantitative analysis.
     - **The gate events** (the top event, the intermediate events and the consequences) and the transfers are not rows in Events; the intermediate events are rows in Barriers (18). Text is also edited in the diagram (Enter or F2), the gate is switched with O, and an existing event or a transfer is added as an input with a right click, *Add existing input…*.
     - **The table follows 5.9:** the selection is shared with the diagram, and the table is one Tab stop. The arrows move between the cells, and ↑/↓ to another row selects that event in the diagram (its first occurrence) while focus stays in the table. Enter or F2 edits the cell, and so does starting to type. Enter saves, Esc cancels and Tab saves and moves on. Esc with no edit in progress goes back to the diagram with the indication on the selected event. Every saved cell is one undo step.
     - **The selected row** has `background.info` in all cells, as TTA Row. The id cannot be edited.
@@ -52,7 +52,7 @@ FETA (Fault and Event Tree Analysis) draws **cause-consequence diagrams** accord
    - **AND/<u>O</u>R (O)** switches the gate of the selected event, or of its parent when the selected one is a leaf. **Delete** deletes the selected events.
    - **The gate and the type follow from the command:** causes are combined by OR, barriers by AND, and the status line says which gate was chosen and that O switches it.
    - **A button is inactive** when the command cannot be used, and its tooltip says why: B on the consequence side, R on the cause side, G on the top event or a consequence, and G and B for selected events that do not have the same parent.
-   - **Changing the type and properties on the event:** the text with Enter or F2; the gate, the kind (Basic, Undeveloped, Condition), *Mark as barrier* / *Not a barrier* and the status with a right click, which Shift+F10 or the Menu key also opens. The same properties are in the Events and Barriers tables.
+   - **Changing the type and properties on the event:** the text with Enter or F2; the kind and the barrier (with its status) in the Events table (16), and the link and status in the Barriers table (18), with the same keys as in STPA. **The right-click menu is a trial** (2026-12-11): the gate, the kind, *Mark as barrier* / *Not a barrier* and the status with a right click, which Shift+F10 or the Menu key also opens on Windows and Linux. No other tool has a right-click menu, and on a Mac no key opens it, so the menu is being evaluated and may be removed; the tables are the way that holds in every tool. STPA has the same question (switching between control action and actuator, feedback and sensor), and a shared shortcut for all the tools is a separate decision.
    - **Hints** in the Results view, in a neutral colour and only when there is something to say; a click selects the event: a barrier not developed, a developed barrier not linked to the library, a barrier directly under an OR gate with several inputs, and a consequence with no reactive barrier.
    - **Workshop example with keys only:** type the top event, Enter; C "Pump fails", Enter; S "Valve fails", Enter; select "Pump fails", B "Standby pump fails", Enter (gives *Pump fails not stopped*); Q "Flooding", Enter; R "Drainage fails", Enter; select "Flooding", Q "Equipment damage", Enter.
    - **Penpot:** the command row is drawn in the board *FETA Application* in the FETA file, with instances of *Compact Button* with *Key* from HFA DS, as Bowtie, HTA and STPA have their rows in their own tool files.
@@ -376,6 +376,19 @@ Feature: The Events table
   Scenario: An existing event is added as an input with a right click
     When the user right-clicks G1 and chooses Add existing input… and E4
     Then G1 has E4 as an input and E4 occurs twice
+```
+
+### FETA-TABLE-8: a barrier in the Events table
+
+```gherkin
+Feature: A barrier in the Events table
+  @FETA-TABLE-8
+  Scenario: A cause becomes a barrier with the keyboard only
+    Given the active cell is Kind on the row E1
+    When the user presses → twice, Enter, chooses partly implemented and presses Enter
+    Then E1 is a barrier with the status partly, is drawn as a barrier and has a row in the Barriers table
+    When the user chooses no in the same cell
+    Then E1 is a cause again, and Ctrl/⌘+Z makes it a barrier again
 ```
 
 ### FETA-BARRIER: the Barriers table
