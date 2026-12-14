@@ -16,6 +16,7 @@ export const TARGETS = [
   { repo: "hfa-hta", file: "scripts/ai-assist.js" },
   { repo: "hfa-bowtie", file: "scripts/ai-assist.js" },
   { repo: "hfa-stpa", file: "workbench/ai-assist.js" },
+  { repo: "hfa-feta", file: "scripts/ai-assist.js" },
 ].map((t) => ({ ...t, path: path.join(workspace, t.repo, t.file) }));
 
 const check = process.argv.includes("--check");

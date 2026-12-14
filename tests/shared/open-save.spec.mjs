@@ -3,7 +3,7 @@ import { tool, toolExists } from "../lib/tools.mjs";
 import { openTool } from "../lib/page.mjs";
 
 // The analysis file is handled with Open… and Save in every tool: design principles 4.4.
-for (const id of ["hta", "bowtie"]) {
+for (const id of ["hta", "bowtie", "feta"]) {
   const T = tool(id);
   test(`${id}: Open… and Save handle the analysis file, with no Import or Export buttons`, async ({ page }) => {
     test.skip(!toolExists(T), `${T.file} not found in the workspace`);

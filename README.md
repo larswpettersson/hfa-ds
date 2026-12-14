@@ -6,7 +6,7 @@ Canonical git home for **HFA DS design tokens** and Penpot sync tooling.
 |---|---|
 | Penpot master file | **HFA DS** (Penpot cloud) — tokens + shared component library |
 | Portable contract | **`tokens.json`** in this repo |
-| App Penpot files | Bowtie, HTA, STPA, RBD — import copies of token sets |
+| App Penpot files | Bowtie, HTA, STPA, RBD, FETA — import copies of token sets |
 | App code | Clone [hfa-ds](https://github.com/larswpettersson/hfa-ds) separately; no `tokens.json` in app repos |
 
 This repo does not live-link Penpot files; scripts shall push Penpot design-tokens via MCP to `tokens.json` into each tool.
@@ -21,6 +21,7 @@ Human Factors Analysis (HFA) tools for safety and human factors work. Each tool 
 | **Bowtie** | Bowtie diagrams: causes, preventive and reactive barriers, top event and consequences, with printing to one A4 page. | [Open](https://larswpettersson.github.io/hfa-bowtie/Bowtie.html) · [offline file](https://larswpettersson.github.io/hfa-bowtie/Bowtie_offline.html) · [repository](https://github.com/larswpettersson/hfa-bowtie) |
 | **STPA Workbench** | System-Theoretic Process Analysis: a control-structure diagram built directly in the diagram, tables for losses, hazards, unsafe control actions and safety constraints, and optional AI support. | [Open](https://larswpettersson.github.io/hfa-stpa/workbench/) · [offline file](https://larswpettersson.github.io/hfa-stpa/workbench/stpa_offline.html) · [repository](https://github.com/larswpettersson/hfa-stpa) |
 | **RBD (Reliability Block Diagram)** | Reliability block diagrams. Early design stage, not runnable yet. | [repository](https://github.com/larswpettersson/hfa-rbd) |
+| **FETA** | Fault and Event Tree Analysis: cause-consequence diagrams with AND/OR gates, a mirrored consequence side, repeated events, barrier links, optional quantification (exact probabilities and minimal cut sets) and optional AI support. A deepening of a Bowtie according to IEC 61508-7. | [Open](https://larswpettersson.github.io/hfa-feta/FETA.html) · [offline file](https://larswpettersson.github.io/hfa-feta/FETA_offline.html) · [repository](https://github.com/larswpettersson/hfa-feta) · [design](https://github.com/larswpettersson/hfa-ds/blob/main/docs/design-feta.en.md) · [requirements](https://github.com/larswpettersson/hfa-ds/blob/main/docs/kravunderlag-feta.en.md) |
 | **HFA DS *(this repository)*** | The design system: design tokens, the Penpot library, the design principles and the shared automated tests. Contains no runnable application. | [repository](https://github.com/larswpettersson/hfa-ds) · [architecture](https://github.com/larswpettersson/hfa-ds/blob/main/docs/ARCHITECTURE.md) · [design principles](https://github.com/larswpettersson/hfa-ds/blob/main/docs/design-principles.md) |
 
 The AI support in the tools is optional. With a local model (Ollama, LM Studio, LocalAI) no data leaves the computer; a cloud provider (Claude, Gemini, Hugging Face) receives the analysis and any attached image. The full picture is in the [architecture](https://github.com/larswpettersson/hfa-ds/blob/main/docs/ARCHITECTURE.md).
@@ -43,7 +44,7 @@ npm run build:penpot
 ### Sync git → Penpot (after editing tokens.json)
 
 1. `npm run build:penpot` (or use committed `scripts/penpot/import-bundle.js`)
-2. Connect target Penpot file (**HFA DS first**, then Bowtie → HTA → STPA → RBD)
+2. Connect target Penpot file (**HFA DS first**, then Bowtie → HTA → STPA → RBD → FETA)
 3. Paste into execute_code **one of**:
    - `scripts/penpot/import-from-github.js` (fetches `tokens.json` from GitHub; needs network)
    - `scripts/penpot/import-bundle.js` (offline; full payload embedded)
@@ -76,7 +77,7 @@ gh repo create larswpettersson/hfa-ds --public --source=. --remote=origin --push
 
 ## Consumer repos
 
-Bowtie, HTA, RBD, and STPA do **not** contain `tokens.json`. Clone this repo alongside them, or import into Penpot via MCP scripts.
+Bowtie, HTA, RBD, STPA and FETA do **not** contain `tokens.json`. Clone this repo alongside them, or import into Penpot via MCP scripts.
 
 ```bash
 git clone https://github.com/larswpettersson/hfa-ds.git

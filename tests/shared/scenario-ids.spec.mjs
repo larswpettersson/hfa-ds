@@ -10,6 +10,7 @@ const TOOLS = [
   { doc: "design-stpa.md", dir: "stpa", prefixes: ["STPA"] },
   { doc: "design-hta.md", dir: "hta", prefixes: ["HTA"] },
   { doc: "design-bowtie.md", dir: "bowtie", prefixes: ["BOWTIE"] },
+  { doc: "design-feta.md", dir: "feta", prefixes: ["FETA"] },
 ];
 
 /** The ids of the scenarios in a design document, with whether they are postponed. */

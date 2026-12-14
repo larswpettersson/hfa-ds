@@ -10,6 +10,7 @@ const TOOLS = [
   { id: "hta", ready: ".task", titlebar: ".header", content: ".main-content" },
   { id: "bowtie", ready: ".card", titlebar: ".titlebar", content: ".bowtie-application" },
   { id: "stpa-workbench", ready: "#diagram g.node", titlebar: "header", content: "#midPanel" },
+  { id: "feta", ready: ".node", titlebar: ".titlebar", content: ".work" },
 ];
 const PROVIDERS = { provider: "claude", claude_key: "test-key" };
 

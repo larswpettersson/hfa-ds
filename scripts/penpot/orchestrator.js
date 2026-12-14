@@ -1,6 +1,6 @@
 /**
  * Penpot MCP execute_code — file-aware sync orchestrator.
- * Connect each file in order: HFA DS → Bowtie → HTA → STPA → RBD
+ * Connect each file in order: HFA DS → Bowtie → HTA → STPA → RBD → FETA
  * Requires import-payload.js pasted before this file.
  */
 (function orchestrate() {
@@ -20,10 +20,10 @@
 
   if (file === "HFA DS") {
     report.next = "Publish HFA DS as shared library (File → Publish). Then connect Bowtie and re-run.";
-  } else if (file === "Bowtie" || file === "HTA" || file === "STPA" || file === "RBD") {
+  } else if (file === "Bowtie" || file === "HTA" || file === "STPA" || file === "RBD" || file === "FETA") {
     report.next = "Run validate.js. Deactivate/delete legacy sets (Global, duplicate mode/*). Connect next file.";
   } else {
-    report.next = "Connect HFA DS, Bowtie, HTA, STPA, or RBD.";
+    report.next = "Connect HFA DS, Bowtie, HTA, STPA, RBD, or FETA.";
   }
 
   report.pages = penpotUtils.getPages().map(function (p) { return p.name; });

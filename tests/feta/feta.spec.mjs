@@ -1,0 +1,173 @@
+import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+import { tool, toolExists } from "../lib/tools.mjs";
+import { openTool } from "../lib/page.mjs";
+
+// hfa-feta: the scenarios in docs/design-feta.md.
+const T = tool("feta");
+const state = (page) => page.evaluate(() => FetaEditor.getState());
+const node = (page, key) => page.locator(`.node[data-key="${key}"]`);
+const status = (page) => page.locator("#status-message");
+const toDiagram = (page) => page.evaluate(() => document.activeElement?.blur());
+
+test.describe("FETA", () => {
+  let errors;
+  test.beforeEach(async ({ page }) => {
+    test.skip(!toolExists(T), `${T.file} not found in the workspace`);
+    ({ errors } = await openTool(page, T));
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForSelector(".node");
+  });
+  test.afterEach(() => expect(errors).toEqual([]));
+
+  test("FETA-GATE-1: O switches the gate and Ctrl+Z switches it back", async ({ page }) => {
+    await node(page, "t").click();
+    await toDiagram(page);
+    await page.keyboard.press("o");
+    expect((await state(page)).top.gate).toBe("and");
+    await page.keyboard.press("ControlOrMeta+z");
+    expect((await state(page)).top.gate).toBe("or");
+  });
+
+  test("FETA-GATE-2: I adds a basic event under the selected gate event and edits its text", async ({ page }) => {
+    await node(page, "t.0").click();
+    await toDiagram(page);
+    await page.keyboard.press("i");
+    await expect(page.locator(".node-editor")).toBeFocused();
+    await page.keyboard.type("Pump stops");
+    await page.keyboard.press("Enter");
+    const s = await state(page);
+    const added = s.top.inputs[0].inputs.at(-1);
+    expect(s.events[added.ref]).toMatchObject({ kind: "basic", label: "Pump stops" });
+  });
+
+  test("FETA-SYM-1: each kind of event has its symbol, and gates are named", async ({ page }) => {
+    const titles = await page.locator(".symbol title").allTextContents();
+    expect(titles).toEqual(expect.arrayContaining(["Basic event", "Undeveloped event", "House event: occurs"]));
+    expect(await page.locator(".gate title").allTextContents()).toEqual(expect.arrayContaining(["AND gate", "OR gate"]));
+  });
+
+  test("FETA-ORIENT-1: Horizontal puts the causes left and the consequences right, with rotated symbols", async ({ page }) => {
+    await page.click('[data-action="orientHorizontal"]');
+    const x = async (k) => (await node(page, k).boundingBox()).x;
+    expect(await x("t.0")).toBeLessThan(await x("t"));
+    expect(await x("c0")).toBeGreaterThan(await x("t"));
+    expect(await page.locator(".gate").first().getAttribute("transform")).toContain("rotate(90)");
+    expect(await page.locator(".node-box").first().evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+  });
+
+  test("FETA-ORIENT-2: the orientation is a view setting, not part of the analysis", async ({ page }) => {
+    await page.click('[data-action="orientHorizontal"]');
+    expect(await page.evaluate(() => FetaEditor.hasUnsavedChanges())).toBe(false);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click('[data-action="exportState"]')]);
+    expect(fs.readFileSync(await download.path(), "utf8")).not.toMatch(/orient|horizontal|vertical/i);
+    await page.reload();
+    await expect(page.locator('[data-action="orientHorizontal"]')).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("FETA-CORNER-1: id upper left, link lower left, repeat count lower right", async ({ page }) => {
+    const box = node(page, "t.0.1").locator(".node-box");
+    const b = await box.boundingBox();
+    const at = async (sel) => box.locator(sel).boundingBox();
+    const id = await at(".id"), link = await at(".link"), rep = await at(".repeat");
+    expect(await box.locator(".id").textContent()).toBe("E2");
+    expect(id.x - b.x).toBeLessThan(12); expect(id.y - b.y).toBeLessThan(12);
+    expect(link.x - b.x).toBeLessThan(12); expect(b.y + b.height - (link.y + link.height)).toBeLessThan(12);
+    expect(b.x + b.width - (rep.x + rep.width)).toBeLessThan(12);
+    await expect(box.locator(".repeat")).toHaveText("2");
+  });
+
+  test("FETA-CORNER-2: a linked event has the status fill and letter; an unlinked one is neutral", async ({ page }) => {
+    const linked = node(page, "t.0.1").locator(".node-box");
+    await expect(linked).toHaveClass(/status-partly/);
+    await expect(linked.locator(".link")).toHaveText("P");
+    const fill = await linked.evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(fill).toBe("rgb(250, 209, 83)"); // background.warning
+    await expect(node(page, "t.0.0").locator(".node-box")).not.toHaveClass(/status-/);
+  });
+
+  test("FETA-LINK-1: with one other occurrence, a click on the link jumps there", async ({ page }) => {
+    await node(page, "t.0.1").locator(".link").click();
+    await expect(node(page, "c1.1")).toHaveClass(/is-selected/);
+  });
+
+  test("FETA-LINK-2: right-click offers Show links", async ({ page }) => {
+    await node(page, "c0.0").click({ button: "right" });
+    await expect(page.locator(".context-menu")).toContainText("Show links");
+  });
+
+  test("FETA-REPEAT-1: a new text on a repeated event applies everywhere, with a warning", async ({ page }) => {
+    await node(page, "t.0.1").click();
+    await toDiagram(page);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Barrier X is bypassed");
+    await page.keyboard.press("Enter");
+    await expect(node(page, "c1.1")).toContainText("Barrier X is bypassed");
+    await expect(status(page)).toContainText("2 times");
+  });
+
+  test("FETA-CALC-1: repeated events are not counted as independent", async ({ page }) => {
+    const r = await page.evaluate(() => FetaEditor.evaluate());
+    expect(r.consequences[1].value).toBeCloseTo(5.495e-5, 9);
+    expect(r.top.value).toBeCloseTo(1 - 0.999 * 0.999, 9);
+    expect(r.top.cutSets).toEqual([["E4"], ["E1", "E2"]]);
+  });
+
+  test("FETA-CALC-2: without every probability the analysis is qualitative", async ({ page }) => {
+    await page.evaluate(() => { const s = FetaEditor.getState(); delete s.events.E1.p; FetaEditor.replaceState(s); });
+    await expect(page.locator("#results")).toContainText("Qualitative");
+    await expect(page.locator("#results")).toContainText("E1");
+  });
+
+  test("FETA-CALC-3: a house event switched off removes its branch", async ({ page }) => {
+    await page.evaluate(() => { const s = FetaEditor.getState(); s.events.E3.state = false; FetaEditor.replaceState(s); });
+    expect((await page.evaluate(() => FetaEditor.evaluate())).top.cutSets).toEqual([["E4"]]);
+  });
+
+  test("FETA-FILE-1: Save writes the format note first, and the file opens unchanged", async ({ page }) => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click('[data-action="exportState"]')]);
+    const text = fs.readFileSync(await download.path(), "utf8");
+    const obj = JSON.parse(text);
+    expect(Object.keys(obj)[0]).toBe("$comment");
+    expect(obj.$comment).toEqual(await page.evaluate(() => FetaEditor.formatNote));
+    await page.setInputFiles("#import-state-file", { name: "a.json", mimeType: "application/json", buffer: Buffer.from(text) });
+    await expect(status(page)).toContainText("Opened a.json");
+    expect(await page.evaluate(() => FetaEditor.hasUnsavedChanges())).toBe(false);
+  });
+
+  test("FETA-FILE-2: a broken file is not opened", async ({ page }) => {
+    const before = await state(page);
+    const bad = { ...before, top: { ...before.top, inputs: [{ ref: "E99" }] } };
+    await page.setInputFiles("#import-state-file", { name: "bad.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(bad)) });
+    await expect(status(page)).toContainText("E99");
+    expect(await state(page)).toEqual(before);
+  });
+
+  test("FETA-NAV-1: arrows indicate, Space selects, Enter edits", async ({ page }) => {
+    await node(page, "t").hover();
+    await page.mouse.move(0, 0);
+    await toDiagram(page);
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".node.is-indicated")).toHaveCount(1);
+    const key = await page.locator(".node.is-indicated").getAttribute("data-key");
+    expect(key).toMatch(/^t\.\d$/);
+    await expect(page.locator(".node.is-selected")).toHaveCount(0);
+    await page.keyboard.press(" ");
+    await expect(node(page, key)).toHaveClass(/is-selected/);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".node-editor")).toBeFocused();
+  });
+
+  test("FETA-UNDO-1: Delete is undone with Ctrl+Z and redone with Ctrl+Shift+Z", async ({ page }) => {
+    await node(page, "t.0").click();
+    await toDiagram(page);
+    await page.keyboard.press("Delete");
+    expect((await state(page)).top.inputs.map((n) => n.id || n.ref)).toEqual(["E4"]);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect((await state(page)).top.inputs[0].inputs).toHaveLength(3);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    expect((await state(page)).top.inputs).toHaveLength(1);
+  });
+});

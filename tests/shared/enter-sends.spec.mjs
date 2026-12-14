@@ -18,6 +18,11 @@ const TOOLS = [
     open: (page) => openPanel(page),
   },
   {
+    id: "feta", ready: ".node", prompt: ".ai-chat textarea", answers: ".ai-msg.assistant",
+    storage: ["hfa-ai:providers", { provider: "claude", claude_key: "test-key" }],
+    open: (page) => openPanel(page),
+  },
+  {
     id: "stpa-workbench", ready: "#diagram g.node", prompt: ".ai-chat textarea", answers: ".ai-msg.assistant",
     storage: ["hfa-ai:providers", { provider: "claude", claude_key: "test-key" }],
     open: (page) => openPanel(page),

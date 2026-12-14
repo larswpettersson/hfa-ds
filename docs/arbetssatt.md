@@ -2,7 +2,7 @@
 
 *English version: [ways-of-working.md](ways-of-working.md)*
 
-Det här dokumentet beskriver hur vi arbetar med HFA-verktygen (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd) och Penpot-filen **HFA DS**. [designprinciper.md](designprinciper.md) beskriver vad verktygen ska vara och hur de ska se ut. Det här dokumentet beskriver hur vi tar oss dit.
+Det här dokumentet beskriver hur vi arbetar med HFA-verktygen (hfa-hta, hfa-bowtie, hfa-stpa, hfa-rbd, hfa-feta) och Penpot-filen **HFA DS**. [designprinciper.md](designprinciper.md) beskriver vad verktygen ska vara och hur de ska se ut. Det här dokumentet beskriver hur vi tar oss dit.
 
 Varje kapitel beskriver ett arbetssätt. Fler kapitel läggs till efter hand.
 
@@ -69,6 +69,15 @@ Toolbar button. Default: elevated + 1 px muted border. Hovered: sunken + base bo
 2. **Beskriv flödet i repot**: en kort text med tillståndstabell och exempeldata före och efter, som hänvisar till boardnamnen och delningslänken.
 3. **Vid en ändring:** markera det ändrade i Penpot och skriv en mening om vad som ändrades. AI:n läser markeringen via MCP och ändrar koden.
 4. **Kontrollera** resultatet i verktyget och med testerna (`npm test` i hfa-ds).
+
+### 1.6 Ett nytt verktyg: första versionen utan Penpot
+
+Ett nytt verktyg behöver inte vänta på en design i Penpot. Designrymden är redan så fast (designprinciperna, tokens, titelraden, panelerna, AI-panelen och navigeringen) att den första versionen kan byggas direkt utifrån den och utifrån hur de befintliga verktygen löser samma sak. FETA byggdes så (2026-12-02).
+
+1. **Kravunderlaget** finns först, som `kravunderlag-<verktyg>.md` i `docs/`.
+2. **Den första versionen** byggs med de gemensamma delarna och mönstren från de andra verktygen. Det som saknar förebild beskrivs som beslut i `design-<verktyg>.md`, och där står också att grafiken inte är ritad i Penpot än.
+3. **Gherkin och tester** skrivs i samma omgång, och verktyget läggs till i de gemensamma testerna (`tests/lib/tools.mjs` och `tests/shared/`).
+4. **Penpot kommer ikapp:** verktygets egna delar (för FETA grindar och händelsesymboler) ritas i Penpot efteråt. Därefter gäller 1.5 för ändringar.
 
 ## 2. Dokumentation, Gherkin och tester
 
@@ -146,3 +155,4 @@ Mallen är på engelska eftersom den är ett prompt. Dokumentationen och beskriv
 - **Nytt eller ändrat beteende:** hela kedjan. Dokumentera, skriv scenariot, implementera och testa.
 - **Rena utseendeändringar från Penpot:** kapitel 1 räcker, och `npm test` kontrollerar att färgerna fortfarande stämmer med `tokens.json`.
 - **Små rättelser** (stavning, en etikett): ingen plan behövs, men testerna körs.
+- **Ett nytt verktyg:** kravunderlaget först, sedan den första versionen, designdokumentet, scenarierna och testerna i samma omgång (1.6).
