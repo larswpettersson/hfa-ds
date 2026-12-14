@@ -3,9 +3,8 @@ import { test, expect } from "@playwright/test";
 import { tool, toolExists } from "../lib/tools.mjs";
 import { openTool } from "../lib/page.mjs";
 
-// URL and key in the link, as in fragebatteri-rag: Tool.html#url=https://…/v1&nyckel=… sets up the local provider (LiteLLM),
-// Tool.html#provider=claude&nyckel=… the key of another provider. The values are saved like Settings…, removed from the address
-// bar at once, and a new URL must be approved in a dialog.
+// URL and key in the link: Tool.html?url=https://…/v1&nyckel=… (or +nyckel=…, or #…) sets up the local provider (LiteLLM).
+// The values are saved like Settings…, removed from the address bar at once, and a new URL must be approved in a dialog.
 const TOOLS = [
   { id: "hta", ready: ".task" },
   { id: "bowtie", ready: ".card" },
@@ -49,19 +48,17 @@ for (const c of TOOLS) {
 
     test("a URL that is not approved saves nothing", async ({ page }) => {
       page.on("dialog", (d) => d.dismiss());
-      await openWith(page, `?url=${encodeURIComponent(ENDPOINT)}&key=sk-test-2`);
+      await openWith(page, `?url=${encodeURIComponent(ENDPOINT)}&nyckel=sk-test-2`);
       expect((await providers(page))?.local_key).toBeFalsy();
       expect(await page.evaluate(() => location.search)).toBe("");
       await expect(page.locator(".ai-panel .ai-status")).toContainText("were not saved");
     });
 
-    test("#provider=claude&nyckel=… saves the Claude key without a dialog", async ({ page }) => {
-      let dialogs = 0;
-      page.on("dialog", (d) => { dialogs++; d.dismiss(); });
-      await openWith(page, "#provider=claude&nyckel=sk-ant-test");
-      expect(dialogs).toBe(0);
-      expect(await providers(page)).toMatchObject({ provider: "claude", claude_key: "sk-ant-test" });
-      await expect(page.locator(".ai-head .ai-pill")).toHaveText("Claude");
+    test("?url=…+nyckel=… works too", async ({ page }) => {
+      page.on("dialog", (d) => d.accept());
+      await openWith(page, `?url=${ENDPOINT}+nyckel=sk-test-3`);
+      expect(await providers(page)).toMatchObject({ provider: "local", local_endpoint: ENDPOINT, local_key: "sk-test-3" });
+      expect(await page.evaluate(() => location.search)).toBe("");
     });
   });
 }
