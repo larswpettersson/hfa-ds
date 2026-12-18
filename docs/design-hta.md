@@ -106,6 +106,58 @@ Feature: Analyspanelen och titelraden
     And panelväxlingen sitter sist i panelens rubrik
 ```
 
+### HTA-AI-JSON: TTA-förslag från små modeller
+
+**Små lokala modeller, till exempel Gemma, får ofta JSON:en för TTA fel. Prompten ger därför kompletta, giltiga JSON-exempel som byggs från analysens egna kolumner och id:n, utan platshållare, och skriver ut reglerna: dubbla citattecken, inga kommentarer eller avslutande kommatecken, fältnamn och inte etiketter, listor som arrayer och valvärden exakt som de står. Det som modellen ändå ofta gör fel läses som det tydligt menar: kommentarer, avslutande kommatecken och typografiska citattecken lagas (arkitektur, avsnitt 10), en kolumns etikett läses som dess fältnamn, ett valvärde med annan stor eller liten bokstav som alternativet, och ett okänt rad-id med en uppgift som har en enda rad som den raden. Annat som inte är en kolumn eller ett alternativ avvisas som förut, med ett meddelande som säger vad som gäller.**
+
+```gherkin
+Feature: TTA-förslag från små modeller
+  Background:
+    Given HTA är öppet med en analys med kolumnerna "controller" (text), "hazards" (lista) och "severity" (val: Low, High)
+    And raden "r1" för uppgiften "1.1" är tom
+
+  @HTA-AI-JSON-1
+  Scenario: Varje JSON-exempel i prompten är komplett, giltigt och går att tillämpa
+    When en fråga skickas till AI-stödet
+    Then innehåller prompten minst tre JSON-exempel
+    And varje exempel är giltig JSON utan "…" eller "..."
+    And varje exempel går att tillämpa på analysen som det står
+    And prompten säger att nycklarna är fältnamnen, inte etiketterna, och att JSON inte får ha kommentarer eller avslutande kommatecken
+    And detsamma gäller för en analys med standardkolumnerna
+
+  @HTA-AI-JSON-2
+  Scenario: Ett block med kommentarer, avslutande kommatecken, typografiska citattecken och "```JSON" tillämpas ändå
+    Given svaret har ett block "```JSON" med indrag, en kommentar, avslutande kommatecken och “PM” med typografiska citattecken
+    When användaren trycker Apply to editor
+    Then har "r1" controller "PM" och hazards ["H1", "H2"]
+
+  @HTA-AI-JSON-3
+  Scenario: En kolumns etikett som nyckel och ett valvärde med annan bokstavsstorlek läses som de menas
+    Given svaret har raden {"id": "r1", "Controller": "PM", "Related Hazards": "H3", "severity": "low"}
+    When användaren trycker Apply to editor
+    Then har "r1" controller "PM", hazards ["H3"] och severity "Low"
+
+  @HTA-AI-JSON-4
+  Scenario: Ett okänt rad-id med en uppgift som har en rad ändrar den raden
+    Given svaret har raden {"id": "row-1", "taskId": "1.1", "controller": "PM"}
+    When användaren trycker Apply to editor
+    Then har "r1" controller "PM" och ingen rad har lagts till
+
+  @HTA-AI-JSON-5
+  Scenario: Ett okänt rad-id utan uppgift avvisas med ett meddelande om vad som gäller
+    Given svaret har raden {"id": "row-9", "controller": "PM"}
+    When användaren trycker Apply to editor
+    Then säger statusraden att raden inte finns och att ett rad-id från sammanhanget eller ett "taskId" behövs
+    And analysen är oförändrad
+
+  @HTA-AI-JSON-6
+  Scenario: Lagningen lämnar strängar orörda, och ett fält som inte är en kolumn avvisas fortfarande
+    Then ger lagningen av {"a": "http://x, y] // inte en kommentar", "b": [1, 2,],} texten oförändrad och listan [1, 2]
+    When svaret har raden {"id": "r1", "recovery": "x"} och användaren trycker Apply to editor
+    Then säger statusraden att "recovery" inte är en kolumn och vilka fälten är
+    And analysen är oförändrad
+```
+
 ### HTA-NAV: indikering, markering och pilnavigering
 
 **Piltangenterna flyttar indikeringen (en hovrad skugga) till närmaste uppgift åt pilens håll på skärmen (5.2). Musen och piltangenterna delar indikeringen (5.3). Pilar markerar inte och Ctrl/⌘+pil används inte. När en uppgift är markerad flyttar en pil den i de riktningar den kan flyttas, och Alt/Option+pil gör samma sak (5.6). Ett klick var som helst på en uppgift markerar den, texten inräknad, och Enter redigerar texten (5.11). Ctrl/⌘+Enter markerar den indikerade uppgiften och Enter ensam redigerar den.**

@@ -293,6 +293,8 @@ The AI panel is a single file, `ai-assist.js`, used by HTA, Bowtie, STPA Workben
 
 A future tool therefore gets the same panel by loading `ai-assist.js` and calling `mount` with its own configuration. The provider settings (keys, models, address) are shared by the tools under `hfa-ai:providers` when they run from the same origin.
 
+**JSON from small models.** Smaller local models, for example Gemma, often write JSON with comments, a trailing comma, typographic quotes, or a fence that is indented or in capitals (```` ```JSON ````). The panel therefore reads a block marked `json` (`jsonc`, `json5`) or an unmarked block that holds an object, and parses it with `HFAAssist.parseLooseJson`: plain `JSON.parse` first, and only if that fails are comments and trailing commas removed outside strings, `“ ”` turned into `"`, and finally the outermost `{…}` tried. The contents of strings are never changed. What is then applied is checked by the tool's `apply` as before. For the same reason a tool's `schemaPrompt` should give **complete, valid JSON examples built from the current analysis**, with no placeholders such as `…`, and spell out the JSON rules (see HTA, `HTA-AI-JSON-1`).
+
 **Offline files.** The tools must still work as one file. `npm run build:offline -- <tool.html> <output.html>` (the script `scripts/build/inline-offline.mjs`) inlines every `<script src="…"></script>` that stands on a line of its own. HTA, Bowtie and FETA have their offline files (`hta_offline.html`, `Bowtie_offline.html`, `FETA_offline.html`) built this way, and STPA has `workbench/stpa_offline.html`. Rebuild when `ai-assist.js` or the tool's HTML changes.
 
 STPA Workbench no longer has a provider or MCP layer of its own; it was removed when the tool moved to the shared panel.

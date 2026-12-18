@@ -106,6 +106,58 @@ Feature: The analysis panel and the title bar
     And the panel toggle is last in the panel's header
 ```
 
+### HTA-AI-JSON: TTA proposals from small models
+
+**Small local models, for example Gemma, often get the TTA JSON wrong. The prompt therefore gives complete, valid JSON examples built from the analysis' own columns and ids, with no placeholders, and spells out the rules: double quotes, no comments or trailing commas, field names and not labels, lists as arrays and select values exactly as listed. What a model still often gets wrong is read as it clearly means: comments, trailing commas and typographic quotes are repaired (architecture, section 10), a column's label is read as its field name, a select value in other letter case as the option, and an unknown row id with a task that has one row as that row. Anything else that is not a column or an option is refused as before, with a message that says what is allowed.**
+
+```gherkin
+Feature: TTA proposals from small models
+  Background:
+    Given HTA is open with an analysis with the columns "controller" (text), "hazards" (list) and "severity" (select: Low, High)
+    And the row "r1" of the task "1.1" is empty
+
+  @HTA-AI-JSON-1
+  Scenario: Every JSON example in the prompt is complete, valid and applies
+    When a question is sent to the AI support
+    Then the prompt holds at least three JSON examples
+    And each example is valid JSON with no "…" or "..."
+    And each example applies to the analysis as it is
+    And the prompt says that the keys are the field names, not the labels, and that the JSON has no comments or trailing commas
+    And the same holds for an analysis with the default columns
+
+  @HTA-AI-JSON-2
+  Scenario: A block with comments, trailing commas, typographic quotes and "```JSON" still applies
+    Given the answer has an indented "```JSON" block with a comment, trailing commas and “PM” in typographic quotes
+    When the user presses Apply to editor
+    Then "r1" has controller "PM" and hazards ["H1", "H2"]
+
+  @HTA-AI-JSON-3
+  Scenario: A column's label as key and a select value in other letter case are read as meant
+    Given the answer has the row {"id": "r1", "Controller": "PM", "Related Hazards": "H3", "severity": "low"}
+    When the user presses Apply to editor
+    Then "r1" has controller "PM", hazards ["H3"] and severity "Low"
+
+  @HTA-AI-JSON-4
+  Scenario: An unknown row id with a task that has one row changes that row
+    Given the answer has the row {"id": "row-1", "taskId": "1.1", "controller": "PM"}
+    When the user presses Apply to editor
+    Then "r1" has controller "PM" and no row has been added
+
+  @HTA-AI-JSON-5
+  Scenario: An unknown row id without a task is refused with a message that says what to do
+    Given the answer has the row {"id": "row-9", "controller": "PM"}
+    When the user presses Apply to editor
+    Then the status says that the row does not exist and that a row id from the context or a "taskId" is needed
+    And the analysis is unchanged
+
+  @HTA-AI-JSON-6
+  Scenario: The repair leaves strings alone, and a field that is not a column is still refused
+    Then repairing {"a": "http://x, y] // not a comment", "b": [1, 2,],} keeps the text as it is and gives the list [1, 2]
+    When the answer has the row {"id": "r1", "recovery": "x"} and the user presses Apply to editor
+    Then the status says that "recovery" is not a column and which the fields are
+    And the analysis is unchanged
+```
+
 ### HTA-NAV: indication, selection and arrow navigation
 
 **The arrow keys move the indication (a hovered shadow) to the nearest task in the arrow's direction on the screen (5.2). The mouse and the arrow keys share the indication (5.3). Arrows do not select and Ctrl/⌘+arrow is not used. When a task is selected an arrow moves it in the directions it can move, and Alt/Option+arrow does the same (5.6). A click anywhere on a task selects it, text included, and Enter edits the text (5.11). Ctrl/⌘+Enter selects the indicated task and Enter alone edits it.**
