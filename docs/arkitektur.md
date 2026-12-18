@@ -268,7 +268,7 @@ Syftet beskrivs i [designprinciperna, avsnitt 1.7](designprinciper.md). Inget av
 3. AI-adaptern läser kolumnerna, och `replaceState` rättas.
 4. Mallar.
 
-Ett förslag från AI:n om nya kolumner (en patch med `columns`) väntar tills förslag kan visas som Före/Efter/Skillnad (designprinciperna, 1.3).
+**AI:n ändrar kolumnerna (byggt 2026-12-18).** En patch kan ha `"columns"`, som tillämpas före raderna så att samma patch kan fylla en ny kolumn. Varje post anger en kolumn med sitt fältnamn `id`: en befintlig kolumn får nya `label`, `description`, `type` (`text`, `list`, `select`), `options`, `visible` och `position` (0-baserad plats bland kolumnerna, *Task Step* står alltid först); en ny kolumn behöver `label` och får ett fältnamn i camelCase; `{"id": …, "remove": true}`, eller fältnamnet i `remove`, tar bort kolumnen och dess värden. Ett typbyte konverterar värdena (lista ↔ text med kommatecken) och tömmer värden som inte är ett av alternativen. `replaceState` tar emot `meta.columns` när de anges. Prompten beskriver detta med ett exempel byggt från analysen, och snabbvalet *Suggest columns* ber om förslag. En vy med Före/Efter/Skillnad för kolumnändringar (designprinciperna, 1.3) kommer senare.
 
 ## 9. Test och kvalitetssäkring
 

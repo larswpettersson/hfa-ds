@@ -158,6 +158,65 @@ Feature: TTA proposals from small models
     And the analysis is unchanged
 ```
 
+### HTA-AI-COL: the AI changes the TTA columns
+
+**The AI can change the TTA columns (design principles, 1.7): name, description, type and options, order, hidden or shown, new and removed. The prompt says it can and shows how, and the user is told in the welcome text, by the quick action *Suggest columns*, in the help dialog and in the *Columns* panel. Nothing changes until the proposal is applied.**
+
+```gherkin
+Feature: The AI changes the TTA columns
+  Background:
+    Given HTA is open with the columns Controller (text), Related Hazards (list) and Severity (select: Low, High)
+    And the row "r1" has controller "PM", hazards ["H1", "H2"] and severity "Low"
+
+  @HTA-AI-COL-1
+  Scenario: The prompt says the columns can be changed and shows how
+    When a question is sent to the AI support
+    Then the prompt says that the AI can also change the columns and describes "columns" in a patch
+    And a JSON example with "columns" applies to the analysis as it is
+
+  @HTA-AI-COL-2
+  Scenario: The user is told that the AI can change the columns
+    Then the AI panel's welcome text says that the AI can change the TTA columns
+    And the quick action "Suggest columns" is there
+    And the help dialog and the Columns panel say the same
+
+  @HTA-AI-COL-3
+  Scenario: Rename, describe and move a column; Revert brings the columns back
+    When the user applies a patch that names Severity "Worst outcome", gives it a description and position 0
+    Then the headers are Task Step, Worst outcome, Controller, Related Hazards
+    And the values follow the column
+    When the user presses Revert
+    Then the headers are as before
+
+  @HTA-AI-COL-4
+  Scenario: Add a column and fill it in with the same patch
+    When the user applies a patch that adds the column "Feedback" at position 1 and fills it in on "r1"
+    Then Feedback comes after Controller, "r1" has the value and the other rows are empty in the column
+
+  @HTA-AI-COL-5
+  Scenario: Remove a column and its values, also when it is named in "remove"
+    When the user applies a patch that removes Related Hazards with "remove": true and has "severity" in "remove"
+    Then the headers are Task Step and Controller
+    And no row keeps values of the removed columns
+
+  @HTA-AI-COL-6
+  Scenario: A type change converts the values
+    When the user applies a patch that makes Related Hazards text and Controller a select between PF and PNF
+    Then "r1" has hazards "H1, H2" and an empty controller, since "PM" is not an option
+
+  @HTA-AI-COL-7
+  Scenario: Hide a column
+    When the user applies a patch that hides Related Hazards
+    Then the column is not shown in the table
+    And the prompt marks the column as hidden
+
+  @HTA-AI-COL-8
+  Scenario: Task Step cannot be changed, and a select column needs options
+    When a patch tries to change Task Step
+    Then the status says that Task Step cannot be changed or removed, and the columns are unchanged
+    And a patch that makes a column a select without options is refused
+```
+
 ### HTA-NAV: indication, selection and arrow navigation
 
 **The arrow keys move the indication (a hovered shadow) to the nearest task in the arrow's direction on the screen (5.2). The mouse and the arrow keys share the indication (5.3). Arrows do not select and Ctrl/⌘+arrow is not used. When a task is selected an arrow moves it in the directions it can move, and Alt/Option+arrow does the same (5.6). A click anywhere on a task selects it, text included, and Enter edits the text (5.11). Ctrl/⌘+Enter selects the indicated task and Enter alone edits it.**

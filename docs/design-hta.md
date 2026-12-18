@@ -158,6 +158,65 @@ Feature: TTA-förslag från små modeller
     And analysen är oförändrad
 ```
 
+### HTA-AI-COL: AI:n ändrar TTA-kolumnerna
+
+**AI:n kan ändra TTA-kolumnerna (designprinciperna, 1.7): namn, beskrivning, typ och alternativ, ordning, dold eller visad, nya och borttagna. Prompten säger att det går och visar hur, och användaren får veta det i välkomsttexten, genom snabbvalet *Suggest columns*, i hjälpdialogen och i panelen *Columns*. Inget ändras förrän förslaget tillämpas.**
+
+```gherkin
+Feature: AI:n ändrar TTA-kolumnerna
+  Background:
+    Given HTA är öppet med kolumnerna Controller (text), Related Hazards (lista) och Severity (val: Low, High)
+    And raden "r1" har controller "PM", hazards ["H1", "H2"] och severity "Low"
+
+  @HTA-AI-COL-1
+  Scenario: Prompten säger att kolumnerna går att ändra och visar hur
+    When en fråga skickas till AI-stödet
+    Then säger prompten att AI:n också kan ändra kolumnerna och beskriver "columns" i en patch
+    And ett JSON-exempel med "columns" går att tillämpa på analysen som det står
+
+  @HTA-AI-COL-2
+  Scenario: Användaren får veta att AI:n kan ändra kolumnerna
+    Then säger AI-panelens välkomsttext att AI:n kan ändra TTA-kolumnerna
+    And snabbvalet "Suggest columns" finns
+    And hjälpdialogen och panelen Columns säger detsamma
+
+  @HTA-AI-COL-3
+  Scenario: Byta namn på, beskriva och flytta en kolumn; Revert tar tillbaka kolumnerna
+    When användaren tillämpar en patch som ger Severity namnet "Worst outcome", en beskrivning och position 0
+    Then är rubrikerna Task Step, Worst outcome, Controller, Related Hazards
+    And värdena följer med kolumnen
+    When användaren trycker Revert
+    Then är rubrikerna som förut
+
+  @HTA-AI-COL-4
+  Scenario: Lägga till en kolumn och fylla i den med samma patch
+    When användaren tillämpar en patch som lägger till kolumnen "Feedback" på position 1 och fyller i den på "r1"
+    Then står Feedback efter Controller, "r1" har värdet och de andra raderna är tomma i kolumnen
+
+  @HTA-AI-COL-5
+  Scenario: Ta bort en kolumn och dess värden, också när den står i "remove"
+    When användaren tillämpar en patch som tar bort Related Hazards med "remove": true och har "severity" i "remove"
+    Then är rubrikerna Task Step och Controller
+    And ingen rad har kvar värden från de borttagna kolumnerna
+
+  @HTA-AI-COL-6
+  Scenario: Ett typbyte konverterar värdena
+    When användaren tillämpar en patch som gör Related Hazards till text och Controller till ett val mellan PF och PNF
+    Then har "r1" hazards "H1, H2" och en tom controller, eftersom "PM" inte är ett alternativ
+
+  @HTA-AI-COL-7
+  Scenario: Dölja en kolumn
+    When användaren tillämpar en patch som döljer Related Hazards
+    Then visas inte kolumnen i tabellen
+    And prompten markerar kolumnen som dold
+
+  @HTA-AI-COL-8
+  Scenario: Task Step går inte att ändra, och en valkolumn behöver alternativ
+    When en patch försöker ändra Task Step
+    Then säger statusraden att Task Step inte går att ändra eller ta bort, och kolumnerna är oförändrade
+    And en patch som gör en kolumn till ett val utan alternativ avvisas
+```
+
 ### HTA-NAV: indikering, markering och pilnavigering
 
 **Piltangenterna flyttar indikeringen (en hovrad skugga) till närmaste uppgift åt pilens håll på skärmen (5.2). Musen och piltangenterna delar indikeringen (5.3). Pilar markerar inte och Ctrl/⌘+pil används inte. När en uppgift är markerad flyttar en pil den i de riktningar den kan flyttas, och Alt/Option+pil gör samma sak (5.6). Ett klick var som helst på en uppgift markerar den, texten inräknad, och Enter redigerar texten (5.11). Ctrl/⌘+Enter markerar den indikerade uppgiften och Enter ensam redigerar den.**

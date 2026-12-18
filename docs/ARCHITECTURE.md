@@ -268,7 +268,7 @@ The purpose is described in the [design principles, section 1.7](design-principl
 3. The AI adapter reads the columns, and `replaceState` is fixed.
 4. Templates.
 
-An AI suggestion of new columns (a patch with `columns`) waits until suggestions can be shown as Before/After/Difference (design principles, 1.3).
+**The AI changes the columns (built 2026-12-18).** A patch may have `"columns"`, applied before the rows so that the same patch can fill a new column. Each entry names a column by its field name `id`: an existing column gets a new `label`, `description`, `type` (`text`, `list`, `select`), `options`, `visible` and `position` (0-based place among the columns; *Task Step* always comes first); a new column needs a `label` and gets a camelCase field name; `{"id": …, "remove": true}`, or the field name in `remove`, removes the column and its values. A type change converts the values (list ↔ text with commas) and clears values that are not one of the options. `replaceState` takes `meta.columns` when they are given. The prompt describes this with an example built from the analysis, and the quick action *Suggest columns* asks for proposals. A Before/After/Difference view of column changes (design principles, 1.3) comes later.
 
 ## 9. Testing and Quality Assurance
 
