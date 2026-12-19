@@ -106,6 +106,117 @@ Feature: The analysis panel and the title bar
     And the panel toggle is last in the panel's header
 ```
 
+### HTA-AI-JSON: TTA proposals from small models
+
+**Small local models, for example Gemma, often get the TTA JSON wrong. The prompt therefore gives complete, valid JSON examples built from the analysis' own columns and ids, with no placeholders, and spells out the rules: double quotes, no comments or trailing commas, field names and not labels, lists as arrays and select values exactly as listed. What a model still often gets wrong is read as it clearly means: comments, trailing commas and typographic quotes are repaired (architecture, section 10), a column's label is read as its field name, a select value in other letter case as the option, and an unknown row id with a task that has one row as that row. Anything else that is not a column or an option is refused as before, with a message that says what is allowed.**
+
+```gherkin
+Feature: TTA proposals from small models
+  Background:
+    Given HTA is open with an analysis with the columns "controller" (text), "hazards" (list) and "severity" (select: Low, High)
+    And the row "r1" of the task "1.1" is empty
+
+  @HTA-AI-JSON-1
+  Scenario: Every JSON example in the prompt is complete, valid and applies
+    When a question is sent to the AI support
+    Then the prompt holds at least three JSON examples
+    And each example is valid JSON with no "…" or "..."
+    And each example applies to the analysis as it is
+    And the prompt says that the keys are the field names, not the labels, and that the JSON has no comments or trailing commas
+    And the same holds for an analysis with the default columns
+
+  @HTA-AI-JSON-2
+  Scenario: A block with comments, trailing commas, typographic quotes and "```JSON" still applies
+    Given the answer has an indented "```JSON" block with a comment, trailing commas and “PM” in typographic quotes
+    When the user presses Apply to editor
+    Then "r1" has controller "PM" and hazards ["H1", "H2"]
+
+  @HTA-AI-JSON-3
+  Scenario: A column's label as key and a select value in other letter case are read as meant
+    Given the answer has the row {"id": "r1", "Controller": "PM", "Related Hazards": "H3", "severity": "low"}
+    When the user presses Apply to editor
+    Then "r1" has controller "PM", hazards ["H3"] and severity "Low"
+
+  @HTA-AI-JSON-4
+  Scenario: An unknown row id with a task that has one row changes that row
+    Given the answer has the row {"id": "row-1", "taskId": "1.1", "controller": "PM"}
+    When the user presses Apply to editor
+    Then "r1" has controller "PM" and no row has been added
+
+  @HTA-AI-JSON-5
+  Scenario: An unknown row id without a task is refused with a message that says what to do
+    Given the answer has the row {"id": "row-9", "controller": "PM"}
+    When the user presses Apply to editor
+    Then the status says that the row does not exist and that a row id from the context or a "taskId" is needed
+    And the analysis is unchanged
+
+  @HTA-AI-JSON-6
+  Scenario: The repair leaves strings alone, and a field that is not a column is still refused
+    Then repairing {"a": "http://x, y] // not a comment", "b": [1, 2,],} keeps the text as it is and gives the list [1, 2]
+    When the answer has the row {"id": "r1", "recovery": "x"} and the user presses Apply to editor
+    Then the status says that "recovery" is not a column and which the fields are
+    And the analysis is unchanged
+```
+
+### HTA-AI-COL: the AI changes the TTA columns
+
+**The AI can change the TTA columns (design principles, 1.7): name, description, type and options, order, hidden or shown, new and removed. The prompt says it can and shows how, and the user is told in the welcome text, by the quick action *Suggest columns*, in the help dialog and in the *Columns* panel. Nothing changes until the proposal is applied.**
+
+```gherkin
+Feature: The AI changes the TTA columns
+  Background:
+    Given HTA is open with the columns Controller (text), Related Hazards (list) and Severity (select: Low, High)
+    And the row "r1" has controller "PM", hazards ["H1", "H2"] and severity "Low"
+
+  @HTA-AI-COL-1
+  Scenario: The prompt says the columns can be changed and shows how
+    When a question is sent to the AI support
+    Then the prompt says that the AI can also change the columns and describes "columns" in a patch
+    And a JSON example with "columns" applies to the analysis as it is
+
+  @HTA-AI-COL-2
+  Scenario: The user is told that the AI can change the columns
+    Then the AI panel's welcome text says that the AI can change the TTA columns
+    And the quick action "Suggest columns" is there
+    And the help dialog and the Columns panel say the same
+
+  @HTA-AI-COL-3
+  Scenario: Rename, describe and move a column; Revert brings the columns back
+    When the user applies a patch that names Severity "Worst outcome", gives it a description and position 0
+    Then the headers are Task Step, Worst outcome, Controller, Related Hazards
+    And the values follow the column
+    When the user presses Revert
+    Then the headers are as before
+
+  @HTA-AI-COL-4
+  Scenario: Add a column and fill it in with the same patch
+    When the user applies a patch that adds the column "Feedback" at position 1 and fills it in on "r1"
+    Then Feedback comes after Controller, "r1" has the value and the other rows are empty in the column
+
+  @HTA-AI-COL-5
+  Scenario: Remove a column and its values, also when it is named in "remove"
+    When the user applies a patch that removes Related Hazards with "remove": true and has "severity" in "remove"
+    Then the headers are Task Step and Controller
+    And no row keeps values of the removed columns
+
+  @HTA-AI-COL-6
+  Scenario: A type change converts the values
+    When the user applies a patch that makes Related Hazards text and Controller a select between PF and PNF
+    Then "r1" has hazards "H1, H2" and an empty controller, since "PM" is not an option
+
+  @HTA-AI-COL-7
+  Scenario: Hide a column
+    When the user applies a patch that hides Related Hazards
+    Then the column is not shown in the table
+    And the prompt marks the column as hidden
+
+  @HTA-AI-COL-8
+  Scenario: Task Step cannot be changed, and a select column needs options
+    When a patch tries to change Task Step
+    Then the status says that Task Step cannot be changed or removed, and the columns are unchanged
+    And a patch that makes a column a select without options is refused
+```
+
 ### HTA-NAV: indication, selection and arrow navigation
 
 **The arrow keys move the indication (a hovered shadow) to the nearest task in the arrow's direction on the screen (5.2). The mouse and the arrow keys share the indication (5.3). Arrows do not select and Ctrl/⌘+arrow is not used. When a task is selected an arrow moves it in the directions it can move, and Alt/Option+arrow does the same (5.6). A click anywhere on a task selects it, text included, and Enter edits the text (5.11). Ctrl/⌘+Enter selects the indicated task and Enter alone edits it.**

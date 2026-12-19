@@ -268,7 +268,7 @@ The purpose is described in the [design principles, section 1.7](design-principl
 3. The AI adapter reads the columns, and `replaceState` is fixed.
 4. Templates.
 
-An AI suggestion of new columns (a patch with `columns`) waits until suggestions can be shown as Before/After/Difference (design principles, 1.3).
+**The AI changes the columns (built 2026-12-18).** A patch may have `"columns"`, applied before the rows so that the same patch can fill a new column. Each entry names a column by its field name `id`: an existing column gets a new `label`, `description`, `type` (`text`, `list`, `select`), `options`, `visible` and `position` (0-based place among the columns; *Task Step* always comes first); a new column needs a `label` and gets a camelCase field name; `{"id": …, "remove": true}`, or the field name in `remove`, removes the column and its values. A type change converts the values (list ↔ text with commas) and clears values that are not one of the options. `replaceState` takes `meta.columns` when they are given. The prompt describes this with an example built from the analysis, and the quick action *Suggest columns* asks for proposals. A Before/After/Difference view of column changes (design principles, 1.3) comes later.
 
 ## 9. Testing and Quality Assurance
 
@@ -292,6 +292,8 @@ The AI panel is a single file, `ai-assist.js`, used by HTA, Bowtie, STPA Workben
 - `content`: the tool's content area under the title bar. The panel starts at its top and the element shrinks while the panel is open; the tool sets `--ai-right` and `--ai-bottom` on `body` to its own gutters, so the panel is a card with the same margins as the other panels. The icon button floats at the top right of this area while the panel is hidden.
 
 A future tool therefore gets the same panel by loading `ai-assist.js` and calling `mount` with its own configuration. The provider settings (keys, models, address) are shared by the tools under `hfa-ai:providers` when they run from the same origin.
+
+**JSON from small models.** Smaller local models, for example Gemma, often write JSON with comments, a trailing comma, typographic quotes, or a fence that is indented or in capitals (```` ```JSON ````). The panel therefore reads a block marked `json` (`jsonc`, `json5`) or an unmarked block that holds an object, and parses it with `HFAAssist.parseLooseJson`: plain `JSON.parse` first, and only if that fails are comments and trailing commas removed outside strings, `“ ”` turned into `"`, and finally the outermost `{…}` tried. The contents of strings are never changed. What is then applied is checked by the tool's `apply` as before. For the same reason a tool's `schemaPrompt` should give **complete, valid JSON examples built from the current analysis**, with no placeholders such as `…`, and spell out the JSON rules (see HTA, `HTA-AI-JSON-1`).
 
 **Offline files.** The tools must still work as one file. `npm run build:offline -- <tool.html> <output.html>` (the script `scripts/build/inline-offline.mjs`) inlines every `<script src="…"></script>` that stands on a line of its own. HTA, Bowtie and FETA have their offline files (`hta_offline.html`, `Bowtie_offline.html`, `FETA_offline.html`) built this way, and STPA has `workbench/stpa_offline.html`. Rebuild when `ai-assist.js` or the tool's HTML changes.
 
