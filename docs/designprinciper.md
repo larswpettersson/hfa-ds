@@ -384,15 +384,15 @@ Skuggorna är i dag fasta värden i Penpot-komponenterna (till exempel *Process 
 
 ### 3.4 Profilfärger för larswpettersson.se
 
-Sajten [larswpettersson.se](https://www.larswpettersson.se) och de applikationer som presenteras där använder en egen profil i stället för den röda profilen i `tokens.json`. Typografi, storlekar, radier och komponenter kommer fortfarande från HFA DS (avsnitt 3.1). Bara färgerna byts. Paletten är tre nyanser av indigo och lavendel, beslutad av Lars Pettersson 2026-12-17.
+Sajten [larswpettersson.se](https://www.larswpettersson.se) och de applikationer som presenteras där använder en egen profil i stället för den röda profilen i `tokens.json`. Typografi, storlekar, radier och komponenter kommer fortfarande från HFA DS (avsnitt 3.1). Bara färgerna byts. Paletten är tre nyanser av indigo och lavendel, Periwinkle, Iris och Skymning, beslutad av Lars Pettersson 2026-12-17.
 
-![De tre profilfärgerna, från ljus lavendel till mörk indigo](images/larswpettersson-se-palett.jpg)
+![De tre profilfärgerna Periwinkle, Iris och Skymning](images/larswpettersson-se-palett.jpg)
 
-| Nyans | Hex | Kontrast mot vitt | Kontrast mot `#1A1A2C` | Roll i ljust tema | Roll i mörkt tema |
+| Namn | Hex | Kontrast mot vitt | Kontrast mot `#1A1A2C` | Roll i ljust tema | Roll i mörkt tema |
 |---|---|---|---|---|---|
-| Ljus lavendel | `#9391D3` | 2,9 | 5,9 | Dekor på mörk yta, aldrig text | `brand.primary`, accenttext, knappar (text `#121220`) |
-| Indigo | `#5958A8` | 6,2 | 2,8 | `brand.primary`, knappar (vit text), accenttext | Bara dekor |
-| Mörk indigo | `#4F4E8E` | 7,5 | 2,3 | Länkar och fokus (`info`), hero-yta | Hero-yta med ljus text |
+| Periwinkle | `#9391D3` | 2,9 | 5,9 | Dekor på mörk yta, aldrig text | `brand.primary`, accenttext, knappar (text `#121220`) |
+| Iris | `#5958A8` | 6,2 | 2,8 | `brand.primary`, knappar (vit text), accenttext | Bara dekor |
+| Skymning | `#4F4E8E` | 7,5 | 2,3 | Länkar och fokus (`info`), hero-yta | Hero-yta med ljus text |
 
 **Regler:**
 

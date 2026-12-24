@@ -384,15 +384,15 @@ The shadows are currently fixed values in the Penpot components (for example *Pr
 
 ### 3.4 Brand colours for larswpettersson.se
 
-The site [larswpettersson.se](https://www.larswpettersson.se) and the applications presented there use a brand of their own instead of the red brand in `tokens.json`. Typography, sizes, radii and components still come from HFA DS (section 3.1). Only the colours change. The palette is three shades of indigo and lavender, decided by Lars Pettersson on 2026-12-17.
+The site [larswpettersson.se](https://www.larswpettersson.se) and the applications presented there use a brand of their own instead of the red brand in `tokens.json`. Typography, sizes, radii and components still come from HFA DS (section 3.1). Only the colours change. The palette is three shades of indigo and lavender, Periwinkle, Iris and Skymning, decided by Lars Pettersson on 2026-12-17.
 
-![The three brand colours, from light lavender to dark indigo](images/larswpettersson-se-palett.jpg)
+![The three brand colours Periwinkle, Iris and Skymning](images/larswpettersson-se-palett.jpg)
 
-| Shade | Hex | Contrast with white | Contrast with `#1A1A2C` | Role in the light theme | Role in the dark theme |
+| Name | Hex | Contrast with white | Contrast with `#1A1A2C` | Role in the light theme | Role in the dark theme |
 |---|---|---|---|---|---|
-| Light lavender | `#9391D3` | 2.9 | 5.9 | Decoration on a dark surface, never text | `brand.primary`, accent text, buttons (text `#121220`) |
-| Indigo | `#5958A8` | 6.2 | 2.8 | `brand.primary`, buttons (white text), accent text | Decoration only |
-| Dark indigo | `#4F4E8E` | 7.5 | 2.3 | Links and focus (`info`), hero surface | Hero surface with light text |
+| Periwinkle | `#9391D3` | 2.9 | 5.9 | Decoration on a dark surface, never text | `brand.primary`, accent text, buttons (text `#121220`) |
+| Iris | `#5958A8` | 6.2 | 2.8 | `brand.primary`, buttons (white text), accent text | Decoration only |
+| Skymning (dusk) | `#4F4E8E` | 7.5 | 2.3 | Links and focus (`info`), hero surface | Hero surface with light text |
 
 **Rules:**
 
