@@ -382,6 +382,26 @@ The shadows are currently fixed values in the Penpot components (for example *Pr
 
 **Tested in Example (2026-11-07):** the fixed colours in *TTA Row*, *TTA Toolbar* (now instances of *Action Button*) and *TTA Column Dialog* are replaced with tokens, and the HTA panel has a `sunken` diagram canvas with `elevated` tasks. Checked against the token values in both themes: all borders reach 3:1 against the surface below, and text in `foreground.base` reaches 7:1. The only thing that failed was the ✕ above. The rule about the same token on the same token hit buttons, the table and the column picker on an `elevated` panel, which is the reason for the exception for controls. Selected rows in the TTA table use `background.info` with a red marker, a selection marker of its own outside the three layers (5.5).
 
+### 3.4 Brand colours for larswpettersson.se
+
+The site [larswpettersson.se](https://www.larswpettersson.se) and the applications presented there use a brand of their own instead of the red brand in `tokens.json`. Typography, sizes, radii and components still come from HFA DS (section 3.1). Only the colours change. The palette is three shades of indigo and lavender, decided by Lars Pettersson on 2026-12-17.
+
+![The three brand colours, from light lavender to dark indigo](images/larswpettersson-se-palett.jpg)
+
+| Shade | Hex | Contrast with white | Contrast with `#1A1A2C` | Role in the light theme | Role in the dark theme |
+|---|---|---|---|---|---|
+| Light lavender | `#9391D3` | 2.9 | 5.9 | Decoration on a dark surface, never text | `brand.primary`, accent text, buttons (text `#121220`) |
+| Indigo | `#5958A8` | 6.2 | 2.8 | `brand.primary`, buttons (white text), accent text | Decoration only |
+| Dark indigo | `#4F4E8E` | 7.5 | 2.3 | Links and focus (`info`), hero surface | Hero surface with light text |
+
+**Rules:**
+
+- **Text:** `#5958A8` and `#4F4E8E` meet WCAG AA (4.5:1) on light surfaces, and `#9391D3` meets it on dark ones. Switch shades between the themes so that text always has at least 4.5:1.
+- **Neutral surfaces** have a cool lavender tint (`#F4F3FA` and `#1A1A2C` as `background.base`) instead of the grey-blue in HFA DS.
+- **Accent:** a brass tone, `#A7792F` in the light theme and `#C9A35E` in the dark one, is used as a warm contrast. It is used for lines and markers, never for text.
+- **Status** (`success`, `warning`, `error`, `info`) follows the colour rules in HFA DS. Indigo is not used as a status colour.
+- **The source** is `brand-tokens.json` in the [larswpettersson.se](https://github.com/larswpettersson/larswpettersson.se) repository. It is layered on top of `tokens.json` at build time, and a test there checks the contrast of every text and surface pair in both themes. An application shown on the site that wants to follow the brand uses the same values.
+
 ## 4. Buttons and dialogs
 
 ### 4.1 Buttons that open a dialog end with …

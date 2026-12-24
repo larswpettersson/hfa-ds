@@ -382,6 +382,26 @@ Skuggorna är i dag fasta värden i Penpot-komponenterna (till exempel *Process 
 
 **Provat i Example (2026-11-07):** de fasta färgerna i *TTA Row*, *TTA Toolbar* (nu instanser av *Action Button*) och *TTA Column Dialog* är ersatta med tokens, och HTA-panelen har en `sunken` diagramyta med `elevated` uppgifter. Kontrollerat mot tokenvärdena i båda teman: alla kanter klarar 3:1 mot ytan under, och text i `foreground.base` klarar 7:1. Det enda som föll var ✕ ovan. Regeln om samma token på samma token slog mot knappar, tabellen och kolumnväljaren på en `elevated` panel, vilket är bakgrunden till undantaget för kontroller. Markerade rader i TTA-tabellen använder `background.info` med en röd markering, alltså en egen markering utanför de tre lagren (5.5).
 
+### 3.4 Profilfärger för larswpettersson.se
+
+Sajten [larswpettersson.se](https://www.larswpettersson.se) och de applikationer som presenteras där använder en egen profil i stället för den röda profilen i `tokens.json`. Typografi, storlekar, radier och komponenter kommer fortfarande från HFA DS (avsnitt 3.1). Bara färgerna byts. Paletten är tre nyanser av indigo och lavendel, beslutad av Lars Pettersson 2026-12-17.
+
+![De tre profilfärgerna, från ljus lavendel till mörk indigo](images/larswpettersson-se-palett.jpg)
+
+| Nyans | Hex | Kontrast mot vitt | Kontrast mot `#1A1A2C` | Roll i ljust tema | Roll i mörkt tema |
+|---|---|---|---|---|---|
+| Ljus lavendel | `#9391D3` | 2,9 | 5,9 | Dekor på mörk yta, aldrig text | `brand.primary`, accenttext, knappar (text `#121220`) |
+| Indigo | `#5958A8` | 6,2 | 2,8 | `brand.primary`, knappar (vit text), accenttext | Bara dekor |
+| Mörk indigo | `#4F4E8E` | 7,5 | 2,3 | Länkar och fokus (`info`), hero-yta | Hero-yta med ljus text |
+
+**Regler:**
+
+- **Text:** `#5958A8` och `#4F4E8E` klarar WCAG AA (4,5:1) på ljusa ytor, och `#9391D3` klarar det på mörka. Byt nyans mellan temana, så att text alltid har minst 4,5:1.
+- **Neutrala ytor** har en sval lavendelton (`#F4F3FA` och `#1A1A2C` som `background.base`) i stället för den gråblå i HFA DS.
+- **Accent:** en mässingston, `#A7792F` i ljust tema och `#C9A35E` i mörkt, används som varm kontrast. Den används till linjer och markörer, aldrig till text.
+- **Status** (`success`, `warning`, `error`, `info`) följer färgreglerna i HFA DS. Indigo används inte som statusfärg.
+- **Källan** är `brand-tokens.json` i repot [larswpettersson.se](https://github.com/larswpettersson/larswpettersson.se). Den läggs ovanpå `tokens.json` vid bygget, och ett test där kontrollerar kontrasten för alla text- och ytpar i båda temana. En applikation som visas på sajten och vill följa profilen använder samma värden.
+
 ## 4. Knappar och dialoger
 
 ### 4.1 Knappar som öppnar en dialog slutar med …
