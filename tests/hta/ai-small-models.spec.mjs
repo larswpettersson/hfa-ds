@@ -120,6 +120,11 @@ test.describe("HTA: TTA JSON from small models", () => {
   test("HTA-AI-JSON-6: the repair leaves strings alone, and a field that is not a column is still refused", async ({ page }) => {
     const parsed = await page.evaluate(() => HFAAssist.parseLooseJson('{"a": "http://x, y] // not a comment", "b": [1, 2,],}'));
     expect(parsed).toEqual({ a: "http://x, y] // not a comment", b: [1, 2] });
+    // Typographic quotes inside a string are text, also when the block needs repair.
+    const quoted = await page.evaluate(() => HFAAssist.parseLooseJson('{"a": "säg ”hej” och “då”", “b”: “PM”,}'));
+    expect(quoted).toEqual({ a: "säg ”hej” och “då”", b: "PM" });
+    // A string that starts with a straight quote and ends with a typographic one is still read.
+    expect(await page.evaluate(() => HFAAssist.parseLooseJson('{"a": "PM”,}'))).toEqual({ a: "PM" });
     const before = await rows(page);
     await applyReply(page, "```json\n" + JSON.stringify({ patch: true, ttaRecords: [{ id: "r1", recovery: "x" }] }) + "\n```");
     await expect(page.locator(".ai-status")).toContainText('"recovery" that is not a column of this analysis. The fields are "controller", "hazards", "severity"');

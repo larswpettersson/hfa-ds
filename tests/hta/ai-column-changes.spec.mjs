@@ -4,7 +4,7 @@ import { openTool } from "../lib/page.mjs";
 import { mockClaude } from "../lib/claude.mjs";
 import { openPanel } from "../lib/ai-panel.mjs";
 
-// Requirements: HTA-AI-COL-1 to 8 in docs/design-hta.md (design principles 1.7): the AI can change the TTA columns, the
+// Requirements: HTA-AI-COL-1 to 9 in docs/design-hta.md (design principles 1.7): the AI can change the TTA columns, the
 // user is told so, and nothing changes until the proposal is applied.
 const T = tool("hta");
 const fence = (obj) => "Proposal:\n\n```json\n" + JSON.stringify(obj, null, 2) + "\n```";
@@ -134,5 +134,19 @@ test.describe("HTA: the AI changes the TTA columns", () => {
     expect((await state(page)).meta.columns).toEqual(before.meta.columns);
     const r = await page.evaluate(() => { try { HTAAssist.applyPatch(HTAEditor.getState(), { patch: true, columns: [{ id: "controller", type: "select" }] }); return "ok"; } catch (e) { return e.message; } });
     expect(r).toContain('a "select" column needs "options"');
+  });
+
+  test("HTA-AI-COL-9: only a patch that changes the columns saves them for analyses without columns", async ({ page }) => {
+    const cached = () => page.evaluate(() => JSON.parse(localStorage.getItem("hta-tta-columns") || "null"));
+    await applyReply(page, { patch: true, ttaRecords: [{ id: "r1", controller: "PF" }] });
+    await expect(page.locator(".ai-status")).toContainText("Patch applied");
+    expect(await cached()).toBeNull();
+    await page.evaluate(() => HTAEditor.loadState({ version: 2, meta: { theme: "light" }, root: { id: "1", title: "Make tea", children: [] } }));
+    expect((await state(page)).meta.columns.map((c) => c.id)).not.toContain("controller");
+    await page.evaluate((f) => HTAEditor.loadState(f), FILE);
+    await mockClaude(page, fence({ patch: true, columns: [{ id: "controller", label: "Who" }] }));
+    await ask(page, "Rename", 3);
+    await page.locator(".ai-card .ai-apply").last().click();
+    await expect.poll(async () => (await cached())?.find((c) => c.id === "controller")?.label).toBe("Who");
   });
 });

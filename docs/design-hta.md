@@ -215,6 +215,12 @@ Feature: AI:n ändrar TTA-kolumnerna
     When en patch försöker ändra Task Step
     Then säger statusraden att Task Step inte går att ändra eller ta bort, och kolumnerna är oförändrade
     And en patch som gör en kolumn till ett val utan alternativ avvisas
+
+  @HTA-AI-COL-9
+  Scenario: Bara en patch som ändrar kolumnerna sparar dem
+    When en patch bara ändrar TTA-rader
+    Then sparas inga kolumner i webbläsaren, och en analys utan egna kolumner får HEI-kolumnerna
+    And en patch som byter namn på en kolumn sparar kolumnerna
 ```
 
 ### HTA-NAV: indikering, markering och pilnavigering

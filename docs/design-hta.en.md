@@ -215,6 +215,12 @@ Feature: The AI changes the TTA columns
     When a patch tries to change Task Step
     Then the status says that Task Step cannot be changed or removed, and the columns are unchanged
     And a patch that makes a column a select without options is refused
+
+  @HTA-AI-COL-9
+  Scenario: Only a patch that changes the columns saves them
+    When a patch changes TTA rows only
+    Then no columns are saved in the browser, and an analysis without its own columns gets the HEI columns
+    And a patch that renames a column saves the columns
 ```
 
 ### HTA-NAV: indication, selection and arrow navigation
