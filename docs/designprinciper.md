@@ -137,7 +137,7 @@ Användaren ska kunna ge AI:n en bild tillsammans med frågan: ett foto av white
 
 Inget av detta är byggt ännu (2026-11-03). **Det ingår i bygget av STPA Workbench (beslutat 2026-11-10):** funktionen byggs i den delade AI-panelen (`ai-assist.js`, 4.7), så att HTA och Bowtie får den samtidigt. Kraven för STPA står i [design-stpa.md](design-stpa.md) (*STPA-AI-IMG*). Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 7.
 
-### 1.7 Anpassningsbara TTA-kolumner (planerat)
+### 1.7 Anpassningsbara TTA-kolumner
 
 TTA-tabellen i HTA används för olika syften: t.ex. felidentifiering enligt HEI (HRA t.ex. SHERPA/HEART/Railway Action Reliability Assessment), men till exempel också som underlag till en STPA, som kan användas för att stötta framtagningen av kontrollstruktur med kolumner som *Description of the task*, *Controller*, *Control and feedback*, *Related Hazards*. Kolumnerna ska därför gå att anpassa, och AI-stödet ska följa dem.
 
@@ -148,9 +148,9 @@ TTA-tabellen i HTA används för olika syften: t.ex. felidentifiering enligt HEI
   - **+ Kolumn** lägger till en kolumn. Alla kolumner är likvärdiga och kan döpas om eller tas bort, utom *Task Step*, som är kopplingen till uppgiften i HTA-trädet. En ny analys börjar med HEI-kolumnerna, och **Reset** tar tillbaka dem.
   - Ändringar går att ångra och följer med när analysen exporteras.
 - **Mallar som utgångspunkt.** Ett val som "HEI (HRA)" eller "Underlag till STPA" fyller i kolumnerna på en gång. Mallen är bara en start; analysen kan ändras efteråt.
-- **AI:n följer kolumnerna, den bestämmer dem inte.** Den formulerar innehåll i de kolumner som finns. Ett förslag om nya kolumner visas och godkänns som andra förslag (1.3) och kommer i så fall senare.
+- **AI:n kan också ändra kolumnerna (beslutat 2026-12-18).** I första hand formulerar den innehåll i de kolumner som finns. När användaren ber om det, eller analysens syfte kräver det, föreslår den ändringar av själva kolumnerna: namn, beskrivning, typ och alternativ, ordning, dold eller visad, nya kolumner och borttagna. Förslaget är en patch med `"columns"`; det visas och tillämpas som andra förslag: inget ändras förrän användaren trycker *Apply to editor*, och *Revert* eller Ctrl/⌘+Z ångrar det. *Task Step* går inte att ändra eller ta bort. **Användaren får veta det** i AI-panelens välkomsttext, genom snabbvalet *Suggest columns*, i hjälpdialogen (*?*) och i panelen *Columns*. En vy med Före/Efter/Skillnad för kolumnändringar (1.3) kommer senare.
 
-Inget av detta är byggt ännu (2026-11-03). Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 8.
+**Nuläge (2026-12-18):** kolumnerna finns i `meta.columns` med beskrivningar, de går att ändra i tabellen, AI:n följer dem och kan ändra dem (`HTA-AI-COL-1` till `8` i `design-hta.md`). Mallar är inte byggda. Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 8.
 
 ## 2. Typografi
 

@@ -137,7 +137,7 @@ The user should be able to give the AI an image along with the question: a photo
 
 None of this is built yet (2026-11-03). **It is part of the build of STPA Workbench (decided 2026-11-10):** the function is built in the shared AI panel (`ai-assist.js`, 4.7), so that HTA and Bowtie get it at the same time. The requirements for STPA are in [design-stpa.en.md](design-stpa.en.md) (*STPA-AI-IMG*). The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 7.
 
-### 1.7 Customisable TTA columns (planned)
+### 1.7 Customisable TTA columns
 
 The TTA table in HTA serves different purposes: for example error identification with HEI (HRA, e.g. SHERPA, HEART or Railway Action Reliability Assessment), but also, for example, as input to an STPA, where it can support building the control structure with columns such as *Description of the task*, *Controller*, *Control and feedback* and *Related Hazards*. The columns must therefore be customisable, and the AI support must follow them.
 
@@ -148,9 +148,9 @@ The TTA table in HTA serves different purposes: for example error identification
   - **+ Column** adds a column. All columns are equal and can be renamed or removed, except *Task Step*, the link to the task in the HTA tree. A new analysis starts with the HEI columns, and **Reset** brings them back.
   - Changes can be undone and are included when the analysis is exported.
 - **Templates as a starting point.** A choice such as "HEI (HRA)" or "Input to STPA" fills in the columns at once. The template is only a start; the analysis can be changed afterwards.
-- **The AI follows the columns, it does not decide them.** It phrases content in the columns that exist. A suggestion of new columns is shown and accepted like any other suggestion (1.3), and if so comes later.
+- **The AI can also change the columns (decided 2026-12-18).** By default it phrases content in the columns that exist. When the user asks, or the purpose of the analysis calls for it, it proposes changes to the columns themselves: name, description, type and options, order, hidden or shown, new columns and removed ones. The proposal is a patch with `"columns"`; it is shown and applied like any other suggestion: nothing changes until the user presses *Apply to editor*, and *Revert* or Ctrl/⌘+Z undoes it. *Task Step* cannot be changed or removed. **The user is told** in the AI panel's welcome text, by the quick action *Suggest columns*, in the help dialog (*?*) and in the *Columns* panel. A Before/After/Difference view of column changes (1.3) comes later.
 
-None of this is built yet (2026-11-03). The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 8.
+**Current state (2026-12-18):** the columns are in `meta.columns` with descriptions, they can be edited in the table, the AI follows them and can change them (`HTA-AI-COL-1` to `8` in `design-hta.en.md`). Templates are not built. The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 8.
 
 ## 2. Typography
 
