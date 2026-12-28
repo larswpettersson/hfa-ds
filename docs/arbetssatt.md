@@ -165,3 +165,11 @@ Mallen är på engelska eftersom den är ett prompt. Dokumentationen och beskriv
 - **Rena utseendeändringar från Penpot:** kapitel 1 räcker, och `npm test` kontrollerar att färgerna fortfarande stämmer med `tokens.json`.
 - **Små rättelser** (stavning, en etikett): ingen plan behövs, men testerna körs.
 - **Ett nytt verktyg:** kravunderlaget först, sedan den första versionen, designdokumentet, scenarierna och testerna i samma omgång (1.6).
+
+## 3. Granskning med en annan LLM
+
+En PR kan granskas av en annan LLM än den som skrev koden, kopplad till ett eget granskarkonto på GitHub. I Claude Code sammanställer `/granskningsprompt 50` en färdig prompt att kopiera dit. `50` är en PR i hfa-ds och `hfa-hta#15` en PR i ett annat repo. Utan nummer gäller den alla öppna PR:er.
+
+- **PR:er som hör ihop**, med samma grennamn i flera repon, får en gemensam prompt.
+- **Prompten** säger vad som är ogranskat, vad som är viktigast att kontrollera, hur testerna körs och hur svaret ska se ut. Granskaren får inte merga eller ändra något.
+- **Skillen läser bara.** Den postar inget på GitHub och kör aldrig prompten själv. Den finns i `.claude/skills/granskningsprompt/`.
