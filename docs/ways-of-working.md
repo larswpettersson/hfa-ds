@@ -166,3 +166,11 @@ The template is in English because it is a prompt. The documentation and descrip
 - **Pure appearance changes from Penpot:** chapter 1 is enough, and `npm test` checks that the colours still match `tokens.json`.
 - **Small fixes** (spelling, a label): no plan is needed, but the tests are run.
 - **A new tool:** the requirements first, then the first version, the design document, the scenarios and the tests in the same round (1.6).
+
+## 3. Review with another LLM
+
+A PR can be reviewed by a different LLM from the one that wrote the code, connected to its own reviewer account on GitHub. In Claude Code, `/granskningsprompt 50` puts together a finished prompt to copy there. `50` is a PR in hfa-ds and `hfa-hta#15` a PR in another repository. Without a number it covers all open PRs.
+
+- **PRs that belong together**, with the same branch name in several repositories, get one shared prompt.
+- **The prompt**, in Swedish, says what has not been reviewed, what matters most to check, how to run the tests and what the answer should look like. The reviewer must not merge or change anything.
+- **The skill only reads.** It posts nothing on GitHub and never runs the prompt itself. It is in `.claude/skills/granskningsprompt/`.
