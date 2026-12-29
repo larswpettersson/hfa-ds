@@ -46,6 +46,7 @@ Läs hela filerna runt ändringen, inte bara diffen. Kan du köra kod: lägg rep
 mkdir hfa && cd hfa
 for r in ds hub hta bowtie stpa rbd feta; do git clone https://github.com/larswpettersson/hfa-$r; done
 <!-- En rad per PR. Övriga repon står kvar på main. -->
+git -C {{repo}} fetch origin pull/{{N}}/head   # behövs när PR:en kommer från en fork
 git -C {{repo}} checkout {{head-sha}}
 cd hfa-ds && npm ci
 npx playwright install --with-deps chromium webkit firefox
