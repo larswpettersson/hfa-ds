@@ -9,7 +9,7 @@ Etapp 1, kedjelänkar, byggs först (beslutat 2026-12-30). Ordningen för etapp 
 1. **Kedjelänkar.** Projektläge (BOWTIE-PROJ), `uid` (BOWTIE-UID, BOWTIE-FILE), kedjelänk från konsekvens till orsak (BOWTIE-CHAIN) och navigering (BOWTIE-CRUMB). Ger länkning mellan diagram utan delade data.
 2. **Delade barriärer.** `bibliotek.json`, varning vid ändring och förslag (BOWTIE-LIB, BOWTIE-SHARED, BOWTIE-SUGGEST).
 3. **AI-panelen i ett projekt** (BOWTIE-AICTX).
-4. **Hubben och andra analystyper.** Projektöversikt i hubben ([design-hub.md](../design-hub.md), avsnitt 3) och länkar från HTA, STPA och FETA med samma länkformat.
+4. **Hubben och andra analystyper.** Projektöversikt i hubben ([design-hub.md](../design-hub.md), avsnitt 3) och länkar från HTA, STPA och FETA med samma länkformat ([projekt-och-lankar.md](projekt-och-lankar.md), 6.8).
 
 Etapp 1 behöver inte hubben: Bowtie öppnar projektmappen själv. Att prova först är punkt 17 i 7.5 (mappåtkomst från `file://`).
 
@@ -25,7 +25,7 @@ En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample 
 
 Varningen i 7.1 punkt 6, med valet att i stället göra en egen barriär, står kvar som den är.
 
-**Status och styrka på en delad barriär** sparas per ställe (beslutat 2026-12-30): beroende på vilken procedur man tittar på kan samma barriär ha olika status. För styrkan är det ett antagande; bara status nämndes. Biblioteket äger alltså bara det som är gemensamt, i första hand texten.
+**Status och styrka på en delad barriär** sparas per ställe (beslutat 2026-12-30): beroende på vilken procedur man tittar på kan samma barriär ha olika status. Biblioteket äger alltså bara det som är gemensamt, i första hand texten.
 
 **Delade barriärer, att avgöra före etapp 2** (jämfört med FETA som det är byggt):
 

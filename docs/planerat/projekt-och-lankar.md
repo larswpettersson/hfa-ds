@@ -95,3 +95,30 @@ Panelen är fortfarande frikopplad från verktyget ([arkitektur.md](../arkitektu
 - Ingen synkning av data mellan verktyg.
 
 **Nuläge (2026-11-14):** inget är ritat eller byggt. Alla verktyg öppnar och sparar en fil i taget (4.4).
+
+### 6.8 Spårbarhet från HTA och STPA (senare steg)
+
+Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelänkarna mellan Bowtie-diagram.
+
+**Två sorters koppling** ska hållas isär:
+
+- **Samma objekt:** en delad barriär finns på flera ställen ([lankar-bowtie.md](lankar-bowtie.md)).
+- **Härledd från** eller **leder till:** en koppling mellan olika objekt, till exempel en felhändelse som kommer ur en felhandling i en HTA.
+
+**Vad som ska gå att spåra:**
+
+- **HTA → FETA och Bowtie.** Felhandlingar som identifieras i en HTA-analys blir felhändelser i FETA (eller orsaker i Bowtie). Från händelsen går det att se var den kommer ifrån.
+- **STPA → FETA och Bowtie.** Osäkra styråtgärder (UCA) och förlustscenarier länkas till felhändelser i FETA och orsaker i Bowtie. Säkerhetskrav länkas till de barriärer som ska uppfylla dem.
+
+**Förslag, inte beslutade:**
+
+- Ett enda länktecken, som öppnar en lista med modelltyp (HTA, STPA, FETA, Bowtie), namn och sorts koppling, till exempel *härledd från uppgift 3.2*.
+- Rapporten som beskriver en analys kan vara ett länkmål i samma lista.
+- Provfall: återskapa den HRA-analys som bygger på en HTA, med spårbarhet från felhändelserna till HTA.
+
+**Det som krockar med verktygen i dag** (kontrollerat i repona 2026-12-30):
+
+- **HTA:** uppgifternas id (*1.1.2*) numreras om från trädet när filen öppnas. En länk kräver `uid` (6.2). En felhandling är en rad i TTA-tabellen (`ttaRecords`), som har ett eget `id`. Kolumnerna går att byta, så länken bör peka på raden, inte på en kolumn.
+- **STPA:** UCA (*UCA-1*) och systemkrav (`constraints`, *SC1*) finns i modellen men saknar `uid`. Förlustscenarier finns inte som objekt, bara som text från AI-stödet, och går därför inte att länka till.
+- **FETA:** händelserna har bara sina visade id:n och saknar `uid`.
+- **Länkformatet (6.3)** bär varken sort eller riktning. *Härledd från* kräver ett nytt fält, och det ska avgöras om länken sparas i analysen den kommer från (6.3 i dag) eller i den som är härledd.
