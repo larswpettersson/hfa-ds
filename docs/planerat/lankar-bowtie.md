@@ -2,7 +2,9 @@
 
 Tidigare avsnitt 7 i [design-bowtie.md](../design-bowtie.md); numreringen är kvar. När ett krav byggs flyttas det tillbaka dit, med sina scenarier och utan `@later`, så att testet `scenario-ids` kontrollerar det.
 
-## Förslag till etapper (2026-12-30, inte beslutat)
+## Etapper (2026-12-30)
+
+Etapp 1, kedjelänkar, byggs först (beslutat 2026-12-30). Ordningen för etapp 2–4 är ett förslag.
 
 1. **Kedjelänkar.** Projektläge (BOWTIE-PROJ), `uid` (BOWTIE-UID, BOWTIE-FILE), kedjelänk från konsekvens till orsak (BOWTIE-CHAIN) och navigering (BOWTIE-CRUMB). Ger länkning mellan diagram utan delade data.
 2. **Delade barriärer.** `bibliotek.json`, varning vid ändring och förslag (BOWTIE-LIB, BOWTIE-SHARED, BOWTIE-SUGGEST).
@@ -10,6 +12,8 @@ Tidigare avsnitt 7 i [design-bowtie.md](../design-bowtie.md); numreringen är kv
 4. **Hubben och andra analystyper.** Projektöversikt i hubben ([design-hub.md](../design-hub.md), avsnitt 3) och länkar från HTA, STPA och FETA med samma länkformat.
 
 Etapp 1 behöver inte hubben: Bowtie öppnar projektmappen själv. Att prova först är punkt 17 i 7.5 (mappåtkomst från `file://`).
+
+Öppna punkter i 7.5 som hör till etapp 1: 1–5, 9–11, 13–15, 17 och 18.
 
 **Status:** krav dokumenterade 2026-11-14. Inget är ritat eller byggt. Nästa steg är design i Penpot ([arbetssatt.md](../arbetssatt.md)); ingen kod skrivs utifrån det här avsnittet. Alla scenarier har `@later`.
 
