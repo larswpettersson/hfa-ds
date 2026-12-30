@@ -25,10 +25,11 @@ En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample 
 
 Varningen i 7.1 punkt 6, med valet att i stället göra en egen barriär, står kvar som den är.
 
-**Delade barriärer, att avgöra före etapp 2** (2026-12-30, jämfört med FETA som det är byggt):
+**Status och styrka på en delad barriär** sparas per ställe (beslutat 2026-12-30): beroende på vilken procedur man tittar på kan samma barriär ha olika status. För styrkan är det ett antagande; bara status nämndes. Biblioteket äger alltså bara det som är gemensamt, i första hand texten.
+
+**Delade barriärer, att avgöra före etapp 2** (jämfört med FETA som det är byggt):
 
 - Samma barriär känns igen på bibliotekets `uid` (`ref`). De visade id:na (*P2*, *R1*, *G2*) är varje diagrams egna.
-- Status: 7.1 punkt 3 hämtar den från biblioteket, men FETA sparar `barrier.status` vid varje förekomst (punkt 6 i 7.5). Styrka finns inte i FETA.
 - FETA:s `ref` är ett fritt id som visas i tabellen *Barriers*. Med `uid` som `ref` behöver biblioteket också ett kort visat id.
 - FETA:s händelsetext (*barriären X fallerar*) är diagrammets egen och kan inte hämtas från biblioteket.
 
@@ -44,7 +45,7 @@ De generella reglerna står i [projekt-och-lankar.md](projekt-och-lankar.md): pr
 
 1. **Projekt.** Ett Bowtie-projekt är en mapp med ett diagram per JSON-fil och, om det finns delade barriärer, filen `bibliotek.json` (6.1). Enkelfilsläget finns kvar.
 2. **Stabila id:n.** Diagrammet, varje orsak, varje konsekvens och varje barriär har ett `uid` (6.2). De visade id:na (*C1*, *P1*, *R1*, *K1*) finns kvar i `id` och fungerar som i dag.
-3. **Barriärbibliotek.** `bibliotek.json` innehåller projektets delade barriärer. En barriär i ett diagram med `"ref": "<uid i biblioteket>"` hämtar beskrivning, styrka och status därifrån. Plats, visat id och vilka orsaker eller konsekvenser den skyddar är alltid diagrammets egna. En barriär utan `ref` fungerar som i dag.
+3. **Barriärbibliotek.** `bibliotek.json` innehåller projektets delade barriärer. En barriär i ett diagram med `"ref": "<uid i biblioteket>"` hämtar beskrivningen därifrån. Status, styrka, plats, visat id och vilka orsaker eller konsekvenser den skyddar är alltid diagrammets egna. En barriär utan `ref` fungerar som i dag.
 4. **Kedjning.** En konsekvens kan ha `links` som pekar på orsaker i andra diagram (6.3). Bara utgående länkar sparas. En konsekvens med utgående kedjelänk och en orsak med inkommande kedjelänk visar en länkikon. Saknas målet visas länken som bruten.
 5. **Navigering.** Ett klick på länkikonen öppnar måldiagrammet med målelementet markerat. Har elementet flera länkar visas en lista att välja ur. Brödsmulestigen och historiken följer 6.4.
 6. **Ändra en delad barriär.** När texten i en barriär med `ref` ändras varnar verktyget och visar vilka diagram som använder den. Diagrammen i listan går att klicka på, och användaren kommer tillbaka till samma fråga med sin ändrade text kvar. Valen är **ändra överallt** och **gör till ny, egen barriär**. Det andra valet är primary, eftersom det bara ändrar det här diagrammet (4.5).
@@ -94,16 +95,14 @@ Ett diagram, till exempel `solkurva.json` (förkortat):
   "barriers": [
     {
       "uid": "7d6c5b4a-…",
-      "description": "Hastighetsövervakning",
-      "strength": "High",
-      "status": "Implemented"
+      "description": "Hastighetsövervakning"
     }
   ]
 }
 ```
 
 - **Fältordning.** `uid` står direkt efter `id` (i diagrammet direkt efter `version`), `ref` direkt efter `uid`, och `links` sist i konsekvensen. Övriga fält behåller dagens ordning.
-- **En barriär med `ref`** sparar inte `description`, `strength` och `status` i diagrammet. De finns bara i biblioteket, så att en ändring där ger en diff i en fil.
+- **En barriär med `ref`** sparar inte `description` i diagrammet. Den finns bara i biblioteket, så att en ändring där ger en diff i en fil. `strength` och `status` sparas i diagrammet.
 - **Nya barriärer i biblioteket läggs sist**, och listan sorteras aldrig om.
 - **En `ref` som inte finns i biblioteket** är en bruten referens: barriären visas med sitt visade id och en markering för bruten referens, och filen sparas oförändrad.
 
@@ -185,7 +184,7 @@ Feature: Stabila id:n
 
 #### BOWTIE-LIB: delat barriärbibliotek
 
-**En barriär med ref hämtar beskrivning, styrka och status från bibliotek.json. En barriär utan ref fungerar som i dag.**
+**En barriär med ref hämtar beskrivningen från bibliotek.json; styrka och status är diagrammets egna. En barriär utan ref fungerar som i dag.**
 
 ```gherkin
 Feature: Barriärbiblioteket
@@ -194,7 +193,7 @@ Feature: Barriärbiblioteket
 
   @BOWTIE-LIB-1 @later
   Scenario: En barriär med ref visar bibliotekets text och egenskaper
-    Then barriären med ref i Solkurva visar "Hastighetsövervakning" med bibliotekets styrka och status
+    Then barriären med ref i Solkurva visar "Hastighetsövervakning" med diagrammets egen styrka och status
     And den syns som delad
 
   @BOWTIE-LIB-2 @later
@@ -474,8 +473,8 @@ Var och en har ett förslag. Inget av dem är beslutat.
 3. **Kopierade filer.** En diagramfil som kopieras i mappen får samma uid som originalet. Förslag: verktyget upptäcker dubbletter vid inläsning, säger vilka filer det gäller och ger kopian nya uid först när användaren godkänner det.
 4. **Omdöpta filer.** En länk pekar på ett filnamn. Förslag: saknas filen men elementets uid finns i ett annat diagram i projektet, räknas länken som hel och filnamnet rättas vid nästa Save.
 5. **Diagrammets namn** i brödsmulestigen och i listor. Förslag: filnamnet utan `.json`. Alternativet är topphändelsens text, som ofta är för lång.
-6. **Vad hämtas från biblioteket?** Uppdraget säger text och egenskaper. Förslag: beskrivning, styrka och status. Frågan är om status (till exempel *Implemented*) hellre ska vara diagrammets egen, eftersom samma barriär kan vara införd på en plats och planerad på en annan.
-7. **Varnar ändrad styrka eller status** på en delad barriär på samma sätt som ändrad text? Förslag: ja, samma dialog.
+6. **Vad hämtas från biblioteket?** Avgjort 2026-12-30: beskrivningen. Status och styrka är diagrammets egna.
+7. **Varnar ändrad styrka eller status** på en delad barriär? Avgjort 2026-12-30: nej, de ändras bara i det egna diagrammet.
 8. **Hur hamnar en barriär i biblioteket?** Förslag: förslagen (BOWTIE-SUGGEST) hämtas både från biblioteket och från egna barriärer i projektets andra diagram. Väljs en egen barriär flyttas den till biblioteket, och båda diagrammen får en `ref`. Det ändrar då en fil till, vilket ska synas.
 9. **Hur skapas en kedjelänk?** Uppdraget anger inte det. Förslag: ett kommando på den markerade konsekvensen som öppnar en dialog med projektets diagram och deras orsaker. Namn, tangent och utseende avgörs i Penpot.
 10. **Byta diagram utan länk.** Projektets diagram behöver gå att öppna även när ingen länk leder dit. Förslag: en lista i titelraden. Det är en lista med namn, inte en översiktsvy.
