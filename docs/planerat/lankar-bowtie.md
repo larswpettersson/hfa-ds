@@ -13,6 +13,8 @@ Etapp 1, kedjelänkar, byggs först (beslutat 2026-12-30). Ordningen för etapp 
 
 Etapp 1 behöver inte hubben: Bowtie öppnar projektmappen själv. Att prova först är punkt 17 i 7.5 (mappåtkomst från `file://`).
 
+En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample Related Diagrams*, i boardarna *Sketch – …* (2026-12-30, inte granskad).
+
 Öppna punkter i 7.5 som hör till etapp 1: 1–5, 9–11, 13–15, 17 och 18.
 
 **Status:** krav dokumenterade 2026-11-14. Inget är ritat eller byggt. Nästa steg är design i Penpot ([arbetssatt.md](../arbetssatt.md)); ingen kod skrivs utifrån det här avsnittet. Alla scenarier har `@later`.
