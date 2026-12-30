@@ -2,7 +2,7 @@
 
 Reglerna som ska vara lika i alla verktyg. Tidigare kapitel 6 i [designprinciper.md](../designprinciper.md); numreringen är kvar så att hänvisningar som *6.3* fortfarande gäller. Det som är eget för Bowtie står i [lankar-bowtie.md](lankar-bowtie.md).
 
-Kraven är dokumenterade 2026-11-14. Inget är ritat eller byggt. Enligt [arbetssatt.md](../arbetssatt.md) ritas de i Penpot innan någon kod skrivs. Bowtie är första verktyget ([lankar-bowtie.md](lankar-bowtie.md)). Det här kapitlet innehåller det som ska vara lika i alla verktyg, så att HTA och STPA senare kan länka till Bowtie-element utan att formatet ändras. Ett exempel på det: en kolumn med barriärer i HTA som pekar på barriärer i Bowtie.
+Kraven är dokumenterade 2026-11-14. Projektläge, id:n, länkformat och navigering (6.1–6.5) är byggda i Bowtie 2026-12-30; resten är inte byggt. Enligt [arbetssatt.md](../arbetssatt.md) ritas de i Penpot innan någon kod skrivs. Bowtie är första verktyget ([lankar-bowtie.md](lankar-bowtie.md)). Det här kapitlet innehåller det som ska vara lika i alla verktyg, så att HTA och STPA senare kan länka till Bowtie-element utan att formatet ändras. Ett exempel på det: en kolumn med barriärer i HTA som pekar på barriärer i Bowtie.
 
 ### 6.1 Projektläge: en mapp i stället för en fil
 
@@ -94,7 +94,7 @@ Panelen är fortfarande frikopplad från verktyget ([arkitektur.md](../arkitektu
 - Ingen inbyggd versionshantering.
 - Ingen synkning av data mellan verktyg.
 
-**Nuläge (2026-11-14):** inget är ritat eller byggt. Alla verktyg öppnar och sparar en fil i taget (4.4).
+**Nuläge (2026-12-30):** Bowtie har projektläge med kedjelänkar. De andra verktygen öppnar och sparar en fil i taget (4.4).
 
 ### 6.8 Spårbarhet från HTA och STPA (senare steg)
 

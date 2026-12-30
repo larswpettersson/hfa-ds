@@ -1,6 +1,6 @@
 # Design: Bowtie
 
-**Status:** decided (2026-11-10). The title bar, the panel with the Add commands, the legend and the arrow navigation are built, and since 2026-11-14 also the barrier width and undo/redo; the rest waits. The look is drawn in Penpot (the Bowtie file); tests and the build wait until the graphics have been reviewed. Swedish version: [design-bowtie.md](design-bowtie.md).
+**Status:** decided (2026-11-10). The title bar, the panel with the Add commands, the legend and the arrow navigation are built, and since 2026-11-14 also the barrier width and undo/redo, and on 2026-12-30 project mode and chain links; the rest waits. The look is drawn in Penpot (the Bowtie file); tests and the build wait until the graphics have been reviewed. Swedish version: [design-bowtie.md](design-bowtie.md).
 
 The general rules are in the design principles ([4.10 the title bar](design-principles.md), [4.11 drag bar](design-principles.md), [4.12 views and legend](design-principles.md), [4.13 panels](design-principles.md), [4.14 undo and redo](design-principles.md) and [5.10](design-principles.md)). This document describes what applies to Bowtie. The same pattern as [design-stpa.en.md](design-stpa.en.md): general rules in the design principles, the tool's own requirements here.
 
@@ -32,6 +32,15 @@ Bowtie must have **the same structure as HTA and STPA**, so that someone who kno
 - **In Penpot** the main component *Barrier* (HFA DS, nine variants) has horizontal sizing *Fill* with min 54 and max 100. Penpot cannot let the width follow the longest word, see the open points.
 
 There are no drag bars between the zones of the diagram (causes, top event, consequences), since the zones are not panels.
+9. **Projects and chain links** (built 2026-12-30). Bowtie opens a folder as a project (*Open folder…*) and can link a consequence to a cause in another diagram, as in [projekt-och-lankar.md](planerat/projekt-och-lankar.md) 6.1–6.5 (Swedish). Chosen during the build, and open to change:
+   - The link icon is at the bottom left of the card, as in FETA. One link sign, with a count for several links and a broken shape when the target is missing.
+   - The title bar has *Open folder…* and a diagram list (• = unsaved changes). The breadcrumb is in the panel's header row.
+   - *Link…* (**K**) on a selected consequence opens a dialog with the causes of the other diagrams; ticked ones are linked. **O** follows the link of the selected card.
+   - A diagram's name is its file name without `.json`. A renamed file is found by the cause's `uid`. A copied file gets new `uid`s only when the user agrees.
+   - The theme is no longer saved in the file, but in the browser.
+   - Without folder access the folder is read with the folder input, changed files are downloaded and the whole project can be downloaded as a zip (uncompressed).
+   - If something else changes a file on disk while it is open, *Save* asks before overwriting it.
+   - *New* and *Open…* leave the project. Creating a new diagram inside a project is not there yet.
 
 ## 3. Requirements in Gherkin
 
@@ -435,6 +444,33 @@ Feature: The file describes its format
     When the user opens a file where "C1" has a text of 320 characters
     Then a warning says that the longest text is 300 characters
     And after "Open anyway" "C1" has all 320 characters
+
+  @BOWTIE-FILE-4
+  Scenario: A file without the new fields opens as today
+    When a file without uid, ref and links is opened
+    Then the diagram is shown without an error or warning
+
+  @BOWTIE-FILE-5
+  Scenario: Saving without a change gives the same file
+    Given a file saved with this version
+    When the file is opened and saved without a change
+    Then the saved file is identical to the opened one, byte for byte
+
+  @BOWTIE-FILE-6
+  Scenario: A change gives a small diff
+    When the user changes the text of a cause and saves
+    Then only the line with that text differs in the file
+
+  @BOWTIE-FILE-7
+  Scenario: No author, time stamps or theme are saved
+    When the project is saved
+    Then no file has a field for author, date or time, or the theme
+
+  @BOWTIE-FILE-8
+  Scenario: Empty optional fields are left out
+    Given a consequence without chain links and a barrier without ref
+    When the diagram is saved
+    Then the consequence has no field links and the barrier no field ref
 ```
 
 ### BOWTIE-WIDTH: the width of a barrier
@@ -545,6 +581,161 @@ Feature: Undo and redo
     Then the diagram is as before the proposal
     When the user opens a file and presses Ctrl/⌘+Z
     Then the status message is "Nothing to undo"
+```
+
+### BOWTIE-PROJ: project mode
+
+**Bowtie can open a whole project folder. In Edge and Chrome changed files are saved directly in the folder; in Safari and Firefox they are downloaded. Single-file mode works as before.**
+
+```gherkin
+Feature: Project mode
+  @BOWTIE-PROJ-1
+  Scenario: A folder is opened as a project
+    When the user opens the folder "Bana"
+    Then the project has the diagrams Solkurva, Kollision and Brand
+    And one of them is shown, and the others can be chosen in a list
+
+  @BOWTIE-PROJ-2
+  Scenario: Save writes only changed files to the folder (Edge and Chrome)
+    Given the project "Bana" is open with the File System Access API
+    When the user changes a cause in Solkurva and clicks Save
+    Then "solkurva.json" in the folder has the change
+    And "kollision.json", "brand.json" and "bibliotek.json" are untouched
+
+  @BOWTIE-PROJ-3
+  Scenario: Without the File System Access API changed files are downloaded
+    Given the browser has no showDirectoryPicker
+    When the user opens the folder "Bana" with the folder input, changes Solkurva and clicks Save
+    Then "solkurva.json" is downloaded
+    And the whole project can be downloaded as a zip file
+
+  @BOWTIE-PROJ-4
+  Scenario: Single-file mode works as before
+    When the user opens "solkurva.json" with Open…
+    Then the diagram is shown and can be changed and saved as today
+    And the chain link on "K1" is shown as broken
+
+  @BOWTIE-PROJ-5
+  Scenario: A broken file does not stop the project
+    Given the folder has a file that is not valid JSON
+    When the user opens the folder
+    Then the other diagrams open
+    And a message says which file could not be read
+
+  @BOWTIE-PROJ-6
+  Scenario: Changing diagram keeps unsaved changes
+    Given the user has changed Solkurva without saving
+    When the user opens Kollision and goes back to Solkurva
+    Then the change is still there, and no question about saving was shown
+    And Solkurva is shown as changed
+```
+
+### BOWTIE-UID: permanent ids
+
+**The diagram and every cause, consequence and barrier has a uid that never changes. Old files get uids when they are read.**
+
+```gherkin
+Feature: Permanent ids
+  @BOWTIE-UID-1
+  Scenario: An old file gets uids when it is read
+    Given a file without uids
+    When the file is opened
+    Then the diagram and every cause, consequence and barrier has a uid that is a UUID
+    And the shown ids (C1, P1, R1, K1) are unchanged
+
+  @BOWTIE-UID-2
+  Scenario: The uid stays when the element is changed
+    Given the cause "C2" has a uid
+    When the user changes the text, moves the cause one row and saves
+    Then the cause has the same uid in the file
+
+  @BOWTIE-UID-3 @later
+  Scenario: A copy gets a new uid
+    When the user copies and pastes a barrier
+    Then the copy has another uid than the original
+```
+
+### BOWTIE-CHAIN: chain links
+
+**A consequence can link to a cause in another diagram. Only outgoing links are saved; incoming links are worked out. Linked elements show a link icon, and a link without a target is shown as broken.**
+
+```gherkin
+Feature: Chain links
+  Background:
+    Given the project "Bana" is open
+
+  @BOWTIE-CHAIN-1
+  Scenario: A link icon on the consequence and on the cause
+    Then "K1" in Solkurva shows a link icon at the bottom left
+    And "C1" in Kollision shows a link icon
+
+  @BOWTIE-CHAIN-2
+  Scenario: Only outgoing links are saved
+    When the project is saved
+    Then "K1" in "solkurva.json" has the link in links
+    And "C1" in "kollision.json" has no field for incoming links
+
+  @BOWTIE-CHAIN-3
+  Scenario: A link without a target is shown as broken
+    Given "kollision.json" is missing from the folder
+    When the project is opened
+    Then "K1" in Solkurva shows the link as broken, by shape and not only colour
+    And a click on it says that the target is missing and does not change diagram
+    And the link stays unchanged in the file when the project is saved
+
+  @BOWTIE-CHAIN-4
+  Scenario: The index follows the changes
+    When the user removes the link on "K1" in Solkurva
+    Then "C1" in Kollision shows no link icon
+
+  @BOWTIE-CHAIN-5
+  Scenario: The user creates a chain link
+    Given the consequence "K2" in Solkurva is selected
+    When the user chooses the cause "C1" in Brand as the target
+    Then "K2" has an outgoing link to "C1" in Brand
+    And the change is one step that can be undone
+```
+
+### BOWTIE-CRUMB: navigation and breadcrumb
+
+**A click on a link opens the target diagram with the target selected. The breadcrumb shows the path, every step can be clicked, and the back button goes one step back to exactly the same view.**
+
+```gherkin
+Feature: Navigation between diagrams
+  Background:
+    Given the project "Bana" is open with Solkurva
+
+  @BOWTIE-CRUMB-1
+  Scenario: A click on the link opens the target
+    When the user clicks the link icon on "K1"
+    Then Kollision is shown with the cause "C1" selected and visible
+    And the breadcrumb shows "Solkurva › Kollision"
+
+  @BOWTIE-CRUMB-2
+  Scenario: The path grows and every step can be clicked
+    Given the user has gone Solkurva › Kollision › Brand
+    When the user clicks "Solkurva" in the path
+    Then Solkurva is shown with "K1" selected
+
+  @BOWTIE-CRUMB-3
+  Scenario: Back lands exactly where the user was
+    Given "K1" is selected and the diagram is scrolled to the right
+    When the user follows the link and then goes back
+    Then Solkurva is shown with "K1" selected and the same scroll position
+
+  @BOWTIE-CRUMB-4
+  Scenario: The browser's back and forward buttons follow the path
+    Given the user has gone Solkurva › Kollision › Brand
+    When the user presses the browser's back button
+    Then Kollision is shown with "K2" selected
+    When the user presses the forward button
+    Then Brand is shown with "C1" selected
+
+  @BOWTIE-CRUMB-5
+  Scenario: The link is followed with the keyboard
+    Given the indication is on "K1"
+    When the user activates the link with the keyboard
+    Then Kollision is shown with "C1" selected
 ```
 
 ## 4. Not included

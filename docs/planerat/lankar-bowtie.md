@@ -6,7 +6,7 @@ Tidigare avsnitt 7 i [design-bowtie.md](../design-bowtie.md); numreringen är kv
 
 Etapp 1, kedjelänkar, byggs först (beslutat 2026-12-30). Ordningen för etapp 2–4 är ett förslag.
 
-1. **Kedjelänkar.** Projektläge (BOWTIE-PROJ), `uid` (BOWTIE-UID, BOWTIE-FILE), kedjelänk från konsekvens till orsak (BOWTIE-CHAIN) och navigering (BOWTIE-CRUMB). Ger länkning mellan diagram utan delade data.
+1. **Kedjelänkar** (byggt 2026-12-30). Projektläge (BOWTIE-PROJ), `uid` (BOWTIE-UID, BOWTIE-FILE), kedjelänk från konsekvens till orsak (BOWTIE-CHAIN) och navigering (BOWTIE-CRUMB). Ger länkning mellan diagram utan delade data.
 2. **Delade barriärer.** `bibliotek.json`, varning vid ändring och förslag (BOWTIE-LIB, BOWTIE-SHARED, BOWTIE-SUGGEST).
 3. **AI-panelen i ett projekt** (BOWTIE-AICTX).
 4. **Hubben och andra analystyper.** Projektöversikt i hubben ([design-hub.md](../design-hub.md), avsnitt 3) och länkar från HTA, STPA och FETA med samma länkformat ([projekt-och-lankar.md](projekt-och-lankar.md), 6.8).
@@ -39,7 +39,7 @@ Varningen i 7.1 punkt 6, med valet att i stället göra en egen barriär, står 
 
 Öppna punkter i 7.5 som hör till etapp 1: 1–5, 9–11, 13–15, 17 och 18.
 
-**Status:** krav dokumenterade 2026-11-14. Inget är ritat eller byggt. Nästa steg är design i Penpot ([arbetssatt.md](../arbetssatt.md)); ingen kod skrivs utifrån det här avsnittet. Alla scenarier har `@later`.
+**Status:** krav dokumenterade 2026-11-14. Etapp 1 är byggd 2026-12-30 utifrån skisserna; öppna punkter som hör till den är avgjorda enligt förslagen i 7.5 ([design-bowtie.md](../design-bowtie.md), avsnitt 2). Etapp 2–4 är inte byggda.
 
 De generella reglerna står i [projekt-och-lankar.md](projekt-och-lankar.md): projektläge (6.1), stabila id:n (6.2), länkformatet (6.3), navigering (6.4), filformatet (6.5) och AI-panelen (6.6). Här står det som är eget för Bowtie.
 
@@ -112,79 +112,9 @@ Ett diagram, till exempel `solkurva.json` (förkortat):
 
 ### 7.3 Krav i Gherkin
 
+BOWTIE-PROJ, BOWTIE-UID, BOWTIE-CHAIN, BOWTIE-CRUMB och filformatet (BOWTIE-FILE) är byggda 2026-12-30 och står i [design-bowtie.md](../design-bowtie.md), avsnitt 3.
+
 Samma form som i avsnitt 3. Exempelprojektet i scenarierna är mappen *Bana* med `solkurva.json` (konsekvensen *K1 Urspårning*), `kollision.json` (orsaken *C1 Urspårat tåg*, konsekvensen *K2 Brand*), `brand.json` (orsaken *C1 Kollision*) och `bibliotek.json` med barriären *Hastighetsövervakning*, som används i `solkurva.json` och `kollision.json`. *K1* i Solkurva är länkad till *C1* i Kollision, och *K2* i Kollision till *C1* i Brand.
-
-#### BOWTIE-PROJ: projektläge
-
-**Bowtie kan öppna en hel projektmapp. I Edge och Chrome sparas ändrade filer direkt i mappen; i Safari och Firefox laddas de ned. Enkelfilsläget fungerar som förut.**
-
-```gherkin
-Feature: Projektläge
-  @BOWTIE-PROJ-1 @later
-  Scenario: En mapp öppnas som projekt
-    When användaren öppnar mappen "Bana"
-    Then projektet har diagrammen Solkurva, Kollision och Brand
-    And ett av dem visas, och de andra går att välja i en lista
-
-  @BOWTIE-PROJ-2 @later
-  Scenario: Save skriver bara ändrade filer i mappen (Edge och Chrome)
-    Given projektet "Bana" är öppet med File System Access API
-    When användaren ändrar en orsak i Solkurva och klickar Save
-    Then "solkurva.json" i mappen har ändringen
-    And "kollision.json", "brand.json" och "bibliotek.json" är orörda
-
-  @BOWTIE-PROJ-3 @later
-  Scenario: Utan File System Access API sparas ändrade filer som nedladdning
-    Given webbläsaren saknar showDirectoryPicker
-    When användaren öppnar mappen "Bana" med mappvalet, ändrar Solkurva och klickar Save
-    Then "solkurva.json" laddas ned
-    And hela projektet går att ladda ned som en zip-fil
-
-  @BOWTIE-PROJ-4 @later
-  Scenario: Enkelfilsläget fungerar som förut
-    When användaren öppnar "solkurva.json" med Open…
-    Then diagrammet visas och går att ändra och spara som i dag
-    And kedjelänken på "K1" visas som bruten
-
-  @BOWTIE-PROJ-5 @later
-  Scenario: En trasig fil stoppar inte projektet
-    Given mappen innehåller en fil som inte är giltig JSON
-    When användaren öppnar mappen
-    Then de andra diagrammen öppnas
-    And ett meddelande säger vilken fil som inte gick att läsa
-
-  @BOWTIE-PROJ-6 @later
-  Scenario: Byte av diagram behåller osparade ändringar
-    Given användaren har ändrat Solkurva utan att spara
-    When användaren öppnar Kollision och går tillbaka till Solkurva
-    Then ändringen finns kvar, och ingen fråga om att spara har visats
-    And Solkurva visas som ändrad
-```
-
-#### BOWTIE-UID: stabila id:n
-
-**Diagrammet och varje orsak, konsekvens och barriär har ett uid som aldrig ändras. Gamla filer får uid vid inläsning.**
-
-```gherkin
-Feature: Stabila id:n
-  @BOWTIE-UID-1 @later
-  Scenario: En gammal fil får uid vid inläsning
-    Given en fil utan uid
-    When filen öppnas
-    Then diagrammet och varje orsak, konsekvens och barriär har ett uid som är ett UUID
-    And de visade id:na (C1, P1, R1, K1) är oförändrade
-
-  @BOWTIE-UID-2 @later
-  Scenario: uid följer med när elementet ändras
-    Given orsaken "C2" har ett uid
-    When användaren ändrar texten, flyttar orsaken en rad och sparar
-    Then orsaken har samma uid i filen
-
-  @BOWTIE-UID-3 @later
-  Scenario: En kopia får ett nytt uid
-    When användaren kopierar och klistrar in en barriär
-    Then kopian har ett annat uid än originalet
-```
 
 #### BOWTIE-LIB: delat barriärbibliotek
 
@@ -211,89 +141,6 @@ Feature: Barriärbiblioteket
     When diagrammet visas
     Then barriären visas med sitt visade id och en markering för bruten referens
     And resten av diagrammet fungerar
-```
-
-#### BOWTIE-CHAIN: kedjelänkar
-
-**En konsekvens kan länka till en orsak i ett annat diagram. Bara utgående länkar sparas; inkommande räknas fram. Länkade element visar en länkikon, och en länk utan mål visas som bruten.**
-
-```gherkin
-Feature: Kedjelänkar
-  Background:
-    Given projektet "Bana" är öppet
-
-  @BOWTIE-CHAIN-1 @later
-  Scenario: Länkikon på konsekvensen och på orsaken
-    Then "K1" i Solkurva visar en länkikon
-    And "C1" i Kollision visar en länkikon
-
-  @BOWTIE-CHAIN-2 @later
-  Scenario: Bara utgående länkar sparas
-    When projektet sparas
-    Then "K1" i "solkurva.json" har länken i links
-    And "C1" i "kollision.json" har inget fält för inkommande länkar
-
-  @BOWTIE-CHAIN-3 @later
-  Scenario: En länk utan mål visas som bruten
-    Given "kollision.json" saknas i mappen
-    When projektet öppnas
-    Then "K1" i Solkurva visar länken som bruten, med symbol och inte bara färg
-    And ett klick på den säger att målet saknas och byter inte diagram
-    And länken står kvar oförändrad i filen när projektet sparas
-
-  @BOWTIE-CHAIN-4 @later
-  Scenario: Indexet följer ändringarna
-    When användaren tar bort länken på "K1" i Solkurva
-    Then "C1" i Kollision visar ingen länkikon längre
-
-  @BOWTIE-CHAIN-5 @later
-  Scenario: Användaren skapar en kedjelänk
-    Given konsekvensen "K2" i Solkurva är markerad
-    When användaren väljer orsaken "C1" i Brand som mål
-    Then "K2" har en utgående länk till "C1" i Brand
-    And ändringen är ett steg som går att ångra
-```
-
-#### BOWTIE-CRUMB: navigering och brödsmulestig
-
-**Ett klick på en länk öppnar måldiagrammet med målet markerat. Brödsmulestigen visar vägen, varje steg är klickbart, och bakåtknappen går ett steg tillbaka till exakt samma läge.**
-
-```gherkin
-Feature: Navigering mellan diagram
-  Background:
-    Given projektet "Bana" är öppet med Solkurva
-
-  @BOWTIE-CRUMB-1 @later
-  Scenario: Ett klick på länken öppnar målet
-    When användaren klickar på länkikonen på "K1"
-    Then Kollision visas med orsaken "C1" markerad och synlig
-    And brödsmulestigen visar "Solkurva › Kollision"
-
-  @BOWTIE-CRUMB-2 @later
-  Scenario: Stigen växer och varje steg är klickbart
-    Given användaren har gått Solkurva › Kollision › Brand
-    When användaren klickar på "Solkurva" i stigen
-    Then Solkurva visas med "K1" markerad
-
-  @BOWTIE-CRUMB-3 @later
-  Scenario: Tillbaka landar exakt där man var
-    Given "K1" är markerad och diagrammet är rullat åt höger
-    When användaren följer länken och sedan går tillbaka
-    Then Solkurva visas med "K1" markerad och samma rullningsläge
-
-  @BOWTIE-CRUMB-4 @later
-  Scenario: Webbläsarens bakåt- och framåtknapp följer stigen
-    Given användaren har gått Solkurva › Kollision › Brand
-    When användaren trycker på webbläsarens bakåtknapp
-    Then Kollision visas med "K2" markerad
-    When användaren trycker på framåtknappen
-    Then Brand visas med "C1" markerad
-
-  @BOWTIE-CRUMB-5 @later
-  Scenario: Länken följs med tangentbordet
-    Given indikeringen står på "K1"
-    When användaren aktiverar länken med tangentbordet
-    Then Kollision visas med "C1" markerad
 ```
 
 #### BOWTIE-SHARED: ändra en delad barriär
@@ -376,40 +223,6 @@ Feature: Förslag vid ny barriär
   Scenario: Esc stänger förslagen men inte redigeringen
     When användaren trycker Esc medan förslagen visas
     Then förslagen försvinner och texten är kvar i fältet
-```
-
-#### BOWTIE-FILE: filformatet
-
-**Filerna är bakåtkompatibla, skrivs med stabil fältordning och innehåller varken författare eller tidsstämplar.**
-
-```gherkin
-Feature: Filformatet
-  @BOWTIE-FILE-1 @later
-  Scenario: En fil utan de nya fälten öppnas som i dag
-    When en fil utan uid, ref och links öppnas
-    Then diagrammet visas utan fel eller varning
-
-  @BOWTIE-FILE-2 @later
-  Scenario: Att spara utan ändring ger samma fil
-    Given en fil som är sparad med den här versionen
-    When filen öppnas och sparas utan ändring
-    Then den sparade filen är identisk med den öppnade, byte för byte
-
-  @BOWTIE-FILE-3 @later
-  Scenario: En ändring ger en liten diff
-    When användaren ändrar texten i en orsak och sparar
-    Then bara raden med den texten skiljer sig i filen
-
-  @BOWTIE-FILE-4 @later
-  Scenario: Varken författare eller tidsstämplar sparas
-    When projektet sparas
-    Then ingen fil innehåller ett fält för författare, datum eller klockslag
-
-  @BOWTIE-FILE-5 @later
-  Scenario: Tomma valfria fält utelämnas
-    Given en konsekvens utan kedjelänkar och en barriär utan ref
-    When diagrammet sparas
-    Then konsekvensen har inget fält links och barriären inget fält ref
 ```
 
 #### BOWTIE-AICTX: analyspanelen i ett projekt
