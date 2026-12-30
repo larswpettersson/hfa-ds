@@ -17,6 +17,14 @@ En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample 
 
 **Länkikonen** sitter nere till vänster på kortet, som i FETA (beslutat 2026-12-30). Kort med länk blir 28 px högre i skissen.
 
+**Länkade barriärer** (beslutat 2026-12-30):
+
+- En länkad barriär är exakt samma barriär på alla ställen. Ändras texten på ett ställe ändras den på de andra.
+- Barriärer som bara liknar varandra länkas inte.
+- Ett enda länktecken används: kedjan med antalet ställen, nere till vänster.
+
+Varningen i 7.1 punkt 6, med valet att i stället göra en egen barriär, står kvar som den är.
+
 **Delade barriärer, att avgöra före etapp 2** (2026-12-30, jämfört med FETA som det är byggt):
 
 - Samma barriär känns igen på bibliotekets `uid` (`ref`). De visade id:na (*P2*, *R1*, *G2*) är varje diagrams egna.
