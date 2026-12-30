@@ -24,7 +24,7 @@ Färgerna är handskrivna kopior av `tokens.json`, som i de andra verktygen. Tes
 
 Hubben byggs ut så att den kan öppna ett projekt. Den förblir en sida utan server (arkitekturen, avsnitt 1).
 
-**Beslut (2026-12-10).** Projekten följer samma regler som Bowties projektläge, som kommer som designprinciperna kapitel 6 (*Projekt och länkar mellan analyser*):
+**Beslut (2026-12-10).** Projekten följer samma regler som Bowties projektläge, som står i [planerat/projekt-och-lankar.md](planerat/projekt-och-lankar.md):
 
 1. **Ett projekt är en mapp** med analysfiler (JSON). Varje verktyg kan öppna mappen själv; hubben öppnar samma mapp. Det finns ingen separat projektfil.
 2. **Modellerna är separata filer** (beslutat 2026-11-18), så att varje modell kan öppnas och användas i sitt eget verktyg utan hubben, även som enskild fil. Länkar mellan dem är lösa referenser: målfilens namn i mappen och målelementets stabila id (`uid`).
@@ -37,7 +37,5 @@ Hubben byggs ut så att den kan öppna ett projekt. Den förblir en sida utan se
     - omvänd uppslagning: markera text i en källa och se vilka element i projektets alla analyser som bygger på den, med länk till elementet i sitt verktyg.
 
 Hubben ändrar inte analyserna. Den läser mappen och öppnar verktyget för den analys som ska ändras.
-
-**Att göra när kapitel 6 mergas:** punkten om det som inte ingår (6.7, *ingen översiktsvy med flera analyser samtidigt*) får en mening om att översikten finns i hubben, inte i verktygen. Källbiblioteket `kallor.json` läggs till bredvid `bibliotek.json` i 6.1.
 
 **Öppet:** hur hubben ser ut med ett projekt öppet. Det ritas i Penpot innan något byggs.
