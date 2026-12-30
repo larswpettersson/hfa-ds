@@ -15,6 +15,15 @@ Etapp 1 behöver inte hubben: Bowtie öppnar projektmappen själv. Att prova fö
 
 En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample Related Diagrams*, i boardarna *Sketch – …* (2026-12-30, inte granskad).
 
+**Länkikonen** sitter nere till vänster på kortet, som i FETA (beslutat 2026-12-30). Kort med länk blir 28 px högre i skissen.
+
+**Delade barriärer, att avgöra före etapp 2** (2026-12-30, jämfört med FETA som det är byggt):
+
+- Samma barriär känns igen på bibliotekets `uid` (`ref`). De visade id:na (*P2*, *R1*, *G2*) är varje diagrams egna.
+- Status: 7.1 punkt 3 hämtar den från biblioteket, men FETA sparar `barrier.status` vid varje förekomst (punkt 6 i 7.5). Styrka finns inte i FETA.
+- FETA:s `ref` är ett fritt id som visas i tabellen *Barriers*. Med `uid` som `ref` behöver biblioteket också ett kort visat id.
+- FETA:s händelsetext (*barriären X fallerar*) är diagrammets egen och kan inte hämtas från biblioteket.
+
 Öppna punkter i 7.5 som hör till etapp 1: 1–5, 9–11, 13–15, 17 och 18.
 
 **Status:** krav dokumenterade 2026-11-14. Inget är ritat eller byggt. Nästa steg är design i Penpot ([arbetssatt.md](../arbetssatt.md)); ingen kod skrivs utifrån det här avsnittet. Alla scenarier har `@later`.
