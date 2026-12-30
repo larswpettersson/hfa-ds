@@ -24,7 +24,7 @@ The colours are hand-written copies of `tokens.json`, as in the other tools. The
 
 The hub is extended so that it can open a project. It stays a page without a server (the architecture, section 1).
 
-**Decisions (2026-12-10).** Projects follow the same rules as Bowtie's project mode, which come as chapter 6 of the design principles (*Projects and links between analyses*):
+**Decisions (2026-12-10).** Projects follow the same rules as Bowtie's project mode, which are in [planerat/projekt-och-lankar.md](planerat/projekt-och-lankar.md) (in Swedish):
 
 1. **A project is a folder** of analysis files (JSON). Every tool can open the folder itself; the hub opens the same folder. There is no separate project file.
 2. **The models are separate files** (decided 2026-11-18), so each model can be opened and used in its own tool without the hub, also as a single file. Links between them are loose references: the target file's name in the folder and the target element's stable id (`uid`).
@@ -37,7 +37,5 @@ The hub is extended so that it can open a project. It stays a page without a ser
     - reverse lookup: select text in a source and see which elements in all the project's analyses build on it, with a link to the element in its tool.
 
 The hub does not change the analyses. It reads the folder and opens the tool for the analysis to be changed.
-
-**To do when chapter 6 is merged:** the point on what is not included (6.7, *no overview of several analyses at once*) gets a sentence saying that the overview is in the hub, not in the tools. The source library `kallor.json` is added next to `bibliotek.json` in 6.1.
 
 **Open:** what the hub looks like with a project open. It is drawn in Penpot before anything is built.
