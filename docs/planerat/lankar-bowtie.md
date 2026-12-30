@@ -25,6 +25,10 @@ En första skiss för etapp 1 finns i Penpot-filen Bowtie, sidan *BowtieExample 
 
 Varningen i 7.1 punkt 6, med valet att i stället göra en egen barriär, står kvar som den är.
 
+[![Skiss: en delad barriär visar en kedja med antalet ställen, och ett klick ger listan över ställena](bilder/delad-barriar.png)](https://design.penpot.app/?screen=viewer&file-id=10e879d4-e5a6-801a-8006-ffe81a6995d9&page-id=25f23cdb-8f7f-8077-8008-f1fbc0dccb7a&section=interactions&frame-id=d0e33743-8fb4-80af-8009-2d767f9168db&index=0&share-id=bd222f11-6475-448a-a118-c8299bfdd9d1)
+
+*Skiss, inte granskad. Bilden länkar till [visningen i Penpot](https://design.penpot.app/?screen=viewer&file-id=10e879d4-e5a6-801a-8006-ffe81a6995d9&page-id=25f23cdb-8f7f-8077-8008-f1fbc0dccb7a&section=interactions&frame-id=d0e33743-8fb4-80af-8009-2d767f9168db&index=0&share-id=bd222f11-6475-448a-a118-c8299bfdd9d1).*
+
 **Status och styrka på en delad barriär** sparas per ställe (beslutat 2026-12-30): beroende på vilken procedur man tittar på kan samma barriär ha olika status. Biblioteket äger alltså bara det som är gemensamt, i första hand texten.
 
 **Delade barriärer, att avgöra före etapp 2** (jämfört med FETA som det är byggt):
