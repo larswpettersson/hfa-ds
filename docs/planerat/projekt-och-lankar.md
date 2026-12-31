@@ -122,3 +122,29 @@ Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelä
 - **STPA:** UCA (*UCA-1*) och systemkrav (`constraints`, *SC1*) finns i modellen men saknar `uid`. Förlustscenarier finns inte som objekt, bara som text från AI-stödet, och går därför inte att länka till.
 - **FETA:** händelserna har bara sina visade id:n och saknar `uid`.
 - **Länkformatet (6.3)** bär varken sort eller riktning. *Härledd från* kräver ett nytt fält, och det ska avgöras om länken sparas i analysen den kommer från (6.3 i dag) eller i den som är härledd.
+
+### 6.9 Serverapplikation för HFA Hub (förslag)
+
+**Förslag 2026-12-31, inget är beslutat.** Syftet med en första server är att flera ska kunna dela samma projekt, och därmed samma kedja av bowtie-diagram. Kedjelänkarna är byggda i hfa-bowtie och hfa-ds men ännu inte mergade eller provade med en riktig mapp.
+
+**Föreslagna steg, i ordning:**
+
+1. **Prova kedjelänkarna med en riktig mapp** i Edge och Safari ([lankar-bowtie.md](lankar-bowtie.md), 7.5 punkt 17). De permanenta id:na (6.2) blir grunden för det servern lagrar, så de ska hålla först.
+2. **Bestäm vad servern gör först.** Förslag: den lagrar projekt och diagram centralt, inget mer.
+3. **Ett enkelt API** för att lista projekt och för att läsa och spara diagram, med samma `uid` som i filerna. Länkarna följer med i diagrammen (6.3) och får inget eget register.
+4. **Bowtie väljer mellan lokal mapp och projekt på servern.** Mappläget finns kvar som i dag.
+5. **Inloggning och behörigheter** byggs när grunden fungerar, men API:et utformas från början så att det går att säga vem som får se och ändra ett projekt.
+6. **Sist driften:** var servern står, säkerhetskopior och hur HTA och STPA kopplas in (6.8).
+
+**Krockar med det som redan står, att lösa före bygget:**
+
+- **Ingen server och ingen databas.** [arkitekturen](../arkitektur.md), avsnitt 1, motiverar det med sekretess och isolerade miljöer, och [design-hub.md](../design-hub.md), avsnitt 3, säger att hubben förblir en sida utan server. Förslag: servern är ett tillval. Verktygen fungerar fullt ut utan den, och den kan stå i det egna nätet.
+- **Länkar pekar på filnamn** (6.3). Servern måste behålla ett filnamn per diagram, unikt inom projektet, annars bryts länkarna. Att byta till diagrammets `uid` i länken vore en ändring av filformatet.
+- **Filerna har varken författare eller tidsstämplar** (6.5), eftersom historiken hör till git. Med flera användare behöver servern åtminstone hindra att den som sparar sist skriver över någon annans ändring. Förslag: servern håller en version per diagram och nekar en sparning som bygger på en gammal version. Vem som ändrat och när sparas i så fall i servern, inte i filen.
+
+**Att avgöra:**
+
+1. Ska servern vara ett tillval (förslaget ovan) eller ersätta mappen?
+2. Får analyserna lagras centralt, och var får servern stå?
+3. Räcker det att den första versionen delar projekt, eller ska något mer in?
+4. När ska inloggning finnas? Innan dess bör servern bara vara nåbar för den egna datorn eller ett slutet nät, och bara ha exempeldata.
