@@ -7,7 +7,7 @@ Det som är beslutat eller föreslaget men inte byggt. Byggda funktioner beskriv
 | Projekt och länkar mellan analyser, alla verktyg | [projekt-och-lankar.md](projekt-och-lankar.md) | Krav klara, inte ritat |
 | Länkar mellan Bowtie-diagram och delade barriärer | [lankar-bowtie.md](lankar-bowtie.md) | Krav klara, 20 öppna punkter, inte ritat |
 | Projekt och källbibliotek i HFA Hub | [design-hub.md](../design-hub.md), avsnitt 3 | Beslutat, inte ritat |
-| Serverapplikation för HFA Hub | [projekt-och-lankar.md](projekt-och-lankar.md), 6.9 | Förslag, inget beslutat |
+| Serverapplikation för HFA Hub | [projekt-och-lankar.md](projekt-och-lankar.md), 6.9 | Förslag; Kustomize valt för distributionen |
 | Länkar till barriärbiblioteket i FETA | [design-feta.md](../design-feta.md), beslut 7 | Prototyp, pausad tills länkningen mellan verktygen är klar |
 | Bilder i AI-stödet | [designprinciper.md](../designprinciper.md) 1.6, [arkitekturen](../arkitektur.md) 7 | Planerat i arkitekturen |
 | Spårbarhet till källmaterialet | [designprinciper.md](../designprinciper.md) 1.8, [arkitekturen](../arkitektur.md) 11 | Inte byggt |

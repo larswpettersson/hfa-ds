@@ -125,7 +125,7 @@ Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelä
 
 ### 6.9 Serverapplikation för HFA Hub (förslag)
 
-**Förslag 2026-12-31, inget är beslutat.** Syftet med en första server är att flera ska kunna dela samma projekt, och därmed samma kedja av bowtie-diagram. Kedjelänkarna är byggda i hfa-bowtie och hfa-ds men ännu inte mergade eller provade med en riktig mapp.
+**Förslag 2026-12-31. Bara valet av Kustomize är beslutat.** Syftet med en första server är att flera ska kunna dela samma projekt, och därmed samma kedja av bowtie-diagram. Kedjelänkarna är byggda i hfa-bowtie och hfa-ds men ännu inte mergade eller provade med en riktig mapp.
 
 **Föreslagna steg, i ordning:**
 
@@ -135,6 +135,13 @@ Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelä
 4. **Bowtie väljer mellan lokal mapp och projekt på servern.** Mappläget finns kvar som i dag.
 5. **Inloggning och behörigheter** byggs när grunden fungerar, men API:et utformas från början så att det går att säga vem som får se och ändra ett projekt.
 6. **Sist driften:** var servern står, säkerhetskopior och hur HTA och STPA kopplas in (6.8).
+
+**Distribution i kluster.** Beslutat 2026-12-31: tjänsten paketeras med **Kustomize** för ett Kubernetes- eller OpenShift-kluster. Ett skäl är att lära sig Kustomize, också för andra projekt. Upplägget är vanliga manifest i en bas och ett lager av ändringar per miljö, som körs med `kubectl apply -k`.
+
+Förslag, inte beslutade:
+
+- Utrullning från git med Argo CD eller Flux.
+- En egen Operator först senare, om tjänsten behöver skötas aktivt, till exempel med databasmigreringar eller säkerhetskopior.
 
 **Krockar med det som redan står, att lösa före bygget:**
 
