@@ -1,0 +1,120 @@
+# Planerat: arkitektur för HFA Hub med server
+
+**Förslag 2027-01-01.** Bygger på [projekt-och-lankar.md](projekt-och-lankar.md), 6.9. Beslutat är bara att tjänsten distribueras med Kustomize. Allt annat är förslag.
+
+## 1. Så arbetar man fram arkitekturen
+
+1. **Krav först.** Vad ska servern lösa, och vad får den inte förstöra?
+2. **Avgör det som är dyrt att ändra** (avsnitt 8): lagring, inloggning, filformat och API.
+3. **Rita** vilka delar som finns och hur ett anrop går.
+4. **Bygg en tunn skiva hela vägen** (avsnitt 7) innan något byggs ut.
+5. **Skriv upp varje beslut** med datum och skäl.
+
+**Krav på servern:**
+
+- Flera ska kunna dela ett projekt och samma kedja av bowtie-diagram.
+- Nycklar till AI-tjänster ska inte behöva ligga i webbläsaren.
+- Filerna ska vara oförändrade: samma `uid`, samma länkar (6.3) och byte-identiskt innehåll (6.5).
+- Tjänsten ska kunna stå i det egna nätet.
+- Inget byggsteg för verktygen, och ingen kod som måste underhållas på fem ställen.
+
+## 2. Plattformen
+
+Themats webbtjänst ([Themat](https://github.com/larswpettersson/Themat), README, *Webbtjänsten*) har redan en fungerande form för OpenShift som kan återanvändas: en container som kör en Node-server (Hono) med både de statiska filerna och `/api`, Postgres, nycklar bara på servern, `/api/health` för liveness och readiness, och en container utan root som inte skriver till disk. Themat har ännu ingen inloggning, ingen BFF och ingen Kustomize.
+
+## 3. Delarna
+
+En **backend for frontend (BFF)** är en tunn server som bara finns till för webbappen. Den sköter inloggningen, håller hemligheterna och skickar anropen vidare, så att JavaScript i webbläsaren aldrig ser någon token eller nyckel.
+
+```mermaid
+flowchart LR
+  B["Webbläsare<br/>hub och verktyg"] -->|"samma adress, HTTPS<br/>sessionskaka"| F
+  subgraph S["En tjänst (en container)"]
+    F["BFF<br/>statiska sidor, inloggning, session"]
+    A["Projekt-API<br/>projekt, diagram, versioner"]
+    P["AI-vidarebefordran<br/>nycklar, tillåtna mål"]
+    F --> A
+    F --> P
+  end
+  F <-->|OIDC| I["Organisationens inloggning"]
+  A --> D[("Postgres")]
+  P --> M["AI-tjänst eller lokal modell"]
+```
+
+- **En tjänst, tre moduler.** BFF, projekt-API och AI-vidarebefordran byggs som skilda moduler i samma process. De delas upp först om något av dem behöver skalas eller användas av andra klienter.
+- **Samma adress** för sidor och API. Då behövs ingen CORS, och kakan kan vara strikt.
+- **Node 24 och Hono**, som i Themat men på en nyare Node (Node 22 slutar få rättningar i april 2027).
+
+## 4. Inloggning och säkerhet
+
+Följer [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html), *OAuth 2.0 for Browser-Based Applications*:
+
+- BFF:en är en *confidential client* och loggar in med OpenID Connect, *authorization code* med PKCE. Tokens stannar på servern.
+- Webbläsaren får bara en sessionskaka: `__Host-Http-`-prefix, `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, utan `Domain`.
+- Skydd mot CSRF, förslagsvis ett eget huvud som verktygen skickar med varje anrop och som servern kräver.
+- AI-vidarebefordran släpper bara fram till en fast lista över mål. Innehållet i analyser loggas aldrig (som i Themat).
+- **Behörighet per projekt:** läsa, ändra eller äga. Tabellen finns från början, även om alla först har allt.
+
+## 5. API och lagring
+
+| Anrop | Gör |
+|---|---|
+| `GET /api/session` | Vem som är inloggad |
+| `GET /api/projects` | Projekten som användaren får se |
+| `GET /api/projects/{projekt}/files` | Filnamn och version för varje fil |
+| `GET /api/projects/{projekt}/files/{namn}` | Filen som den är, med versionen i `ETag` |
+| `PUT /api/projects/{projekt}/files/{namn}` | Sparar. `If-Match` med gammal version ger `412`; en ny fil skickas med `If-None-Match: *` |
+| `POST /api/ai/…` | Vidarebefordrar till den valda AI-tjänsten |
+| `GET /api/health` | Liveness, och readiness med `?ready=1` |
+
+- **API:et hanterar filer, inte diagramobjekt.** `bibliotek.json` och `kallor.json` fungerar då utan nya anrop, och länkar pekar på filnamn som i dag.
+- **Spara filinnehållet som text**, inte som `jsonb`. `jsonb` kastar om nycklarna, och då är filen inte längre byte-identisk.
+- Vem som sparade och när står i databasen, inte i filen.
+
+## 6. Verktygen i webbläsaren
+
+Verktygen får två sätt att lagra: **mapp** (som i dag) och **server**. I Bowtie går skarven redan vid inläsning och sparning i `scripts/bowtie-project.js` (hfa-bowtie PR 20). Serverdelen skrivs i en fil med originalet i hfa-ds och kopieras till verktygen, som AI-panelen ([arkitekturen](../arkitektur.md), avsnitt 10).
+
+AI-panelen behöver en leverantör *Server* som anropar `/api/ai`. I dag anropar den AI-tjänsterna direkt, och *Remember API keys* är ikryssad som standard.
+
+**Valet mellan tillval och obligatorisk server** (inte avgjort):
+
+| | Servern är ett tillval | Servern krävs |
+|---|---|---|
+| `file://`, offlinefiler och GitHub Pages | Fungerar som i dag | Försvinner som arbetssätt |
+| Inloggning | Bara mot servern | För allt |
+| Kod i verktygen | Två lagringssätt att testa | Ett |
+| AI-nycklar | I webbläsaren utan server, på servern annars | Alltid på servern |
+
+Förslaget är **tillval**, eftersom [arkitekturen](../arkitektur.md), avsnitt 1, kräver att verktygen går att köra i isolerade miljöer.
+
+## 7. Drift med Kustomize och byggordning
+
+```
+deploy/
+  base/              kustomization.yaml, deployment.yaml, service.yaml, configmap.yaml
+  overlays/
+    local/           kustomization.yaml och en Postgres för prov
+    test/            kustomization.yaml, route.yaml
+    prod/            kustomization.yaml, route.yaml
+```
+
+- Basen har inget som är särskilt för en miljö. Adress, route och image-tagg ligger i overlayn.
+- Hemligheter ligger aldrig i git. De skapas i klustret.
+- Containern kör utan root, med valfritt användar-id i grupp 0, och skriver inget till disk.
+- OpenShift: `Route`. Annat Kubernetes: Gateway API. Bygg inte på Ingress NGINX, som [är avvecklad](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/).
+
+**Byggordning**, varje steg går att prova:
+
+1. Container som visar hubben och verktygen, med `/api/health`, lokalt och i klustret med Kustomize.
+2. Projekt-API och Postgres. Bowtie öppnar och sparar ett projekt på servern. Bara exempeldata, ingen öppen adress.
+3. Inloggning och behörighet. Först därefter riktiga analyser.
+4. AI-vidarebefordran.
+5. Fler verktyg (6.8).
+
+## 8. Att avgöra
+
+1. **Tillval eller krav?** Förslag: tillval.
+2. **Vilken inloggning?** Förslag: organisationens OpenID Connect, och Keycloak för lokala prov.
+3. **Databas?** Förslag: Postgres, som i Themat.
+4. **Ska AI-anropen gå via servern?** Förslag: ja i serverläget, i steg 4.

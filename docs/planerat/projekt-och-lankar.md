@@ -136,6 +136,8 @@ Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelä
 5. **Inloggning och behörigheter** byggs när grunden fungerar, men API:et utformas från början så att det går att säga vem som får se och ändra ett projekt.
 6. **Sist driften:** var servern står, säkerhetskopior och hur HTA och STPA kopplas in (6.8).
 
+Arkitekturen är utvecklad i [server-arkitektur.md](server-arkitektur.md).
+
 **Distribution i kluster.** Beslutat 2026-12-31: tjänsten paketeras med **Kustomize** för ett Kubernetes- eller OpenShift-kluster. Ett skäl är att lära sig Kustomize, också för andra projekt. Upplägget är vanliga manifest i en bas och ett lager av ändringar per miljö, som körs med `kubectl apply -k`.
 
 Förslag, inte beslutade:
