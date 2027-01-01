@@ -2,17 +2,17 @@
 
 <!-- Skapas av scripts/3pp/review.mjs. Ändra bedömningar i scripts/3pp/register.json. -->
 
-**Samlad bedömning: Inte uppfyllt** (2027-01-01)
+**Samlad bedömning: Ej kontrollerat** (2027-01-01)
 
 | | |
 |---|---|
 | Typ | körmiljö |
 | Används till | Byggskript, tester och penpot-relay.mjs. Inte i verktygen i webbläsaren. |
-| Version | 20 |
+| Version | 24 |
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Inte uppfyllt | Versionen 20 får inte längre säkerhetsrättningar (sedan 2026-04-30). |
+| Livslängd | Uppfyllt | Finns sedan 2014. Senaste aktivitet 2027-01-01. Stöd till 2028-04-30. |
 | Support och community | Uppfyllt | 418 bidragsgivare på GitHub. |
 | Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |

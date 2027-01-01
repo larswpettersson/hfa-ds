@@ -165,9 +165,9 @@
     "sarbarheter": []
   },
   "nodejs": {
-    "version": "20",
+    "version": "24",
     "licens": "MIT",
-    "slutPaStod": "2026-04-30",
+    "slutPaStod": "2028-04-30",
     "arkiverad": false,
     "senasteAktivitet": "2027-01-01T11:27:26Z",
     "forstaSlapp": "2014-11-26T19:57:11Z",
@@ -179,7 +179,7 @@
     "licens": "PSF-2.0",
     "slutPaStod": "2028-10-31",
     "arkiverad": false,
-    "senasteAktivitet": "2027-01-01T11:32:25Z",
+    "senasteAktivitet": "2027-01-01T12:30:09Z",
     "forstaSlapp": "2017-02-10T19:23:51Z",
     "bidragsgivare": 356,
     "publiceradeRad": 0

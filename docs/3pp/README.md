@@ -7,7 +7,6 @@ Senaste granskning: 2027-01-01. Hittade i koden i de sju hfa-repona och bedömda
 | Verktyg | Typ | Samlad | Livslängd | Support | Licens | Säkerhet | Utbytbarhet |
 |---|---|---|---|---|---|---|---|
 | [esbuild](esbuild.md) | byggverktyg | **Inte uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Inte uppfyllt | Uppfyllt |
-| [Node.js](nodejs.md) | körmiljö | **Inte uppfyllt** | Inte uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
 | [Vitest](vitest.md) | testverktyg | **Inte uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Inte uppfyllt | Uppfyllt |
 | [Claude Code](claude-code.md) | utvecklingsverktyg | **Att bevaka** | Att bevaka | Uppfyllt | Att bevaka | Uppfyllt | Uppfyllt |
 | [GitHub (repon, Actions, Codespaces)](github.md) | tjänst/utvecklingsmiljö | **Att bevaka** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Att bevaka |
@@ -19,6 +18,7 @@ Senaste granskning: 2027-01-01. Hittade i koden i de sju hfa-repona och bedömda
 | [Anthropic Claude API](anthropic-api.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
 | [Google Gemini API](gemini-api.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
 | [Hugging Face (Inference Providers och Spaces)](huggingface.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
+| [Node.js](nodejs.md) | körmiljö | **Ej kontrollerat** | Uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
 | [Ollama (lokal modell)](ollama.md) | körmiljö | **Ej kontrollerat** | Uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
 | [Python](python.md) | körmiljö | **Ej kontrollerat** | Uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
 | [actions/cache](actions-cache.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
