@@ -1,0 +1,35 @@
+# Node.js
+
+<!-- Skapas av scripts/3pp/review.mjs. Ändra bedömningar i scripts/3pp/register.json. -->
+
+**Samlad bedömning: Ej kontrollerat** (2027-01-01)
+
+| | |
+|---|---|
+| Typ | körmiljö |
+| Används till | Byggskript, tester och penpot-relay.mjs. Inte i verktygen i webbläsaren. |
+| Version | 24 |
+
+| Villkor | Bedömning | Underlag |
+|---|---|---|
+| Livslängd | Uppfyllt | Finns sedan 2014. Senaste aktivitet 2027-01-01. Stöd till 2028-04-30. |
+| Support och community | Uppfyllt | 418 bidragsgivare på GitHub. |
+| Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
+| Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
+| Utbytbarhet | Uppfyllt | Standard-JavaScript utan egna paket i skripten. |
+
+## Hittat i
+
+- `hfa-ds/.claude/skills/penpot-color-a11y/check-colors.mjs`
+- `hfa-ds/.github/workflows/test-tools.yml`
+- `hfa-ds/.github/workflows/validate-tokens.yml`
+- `hfa-ds/playwright.config.mjs`
+- `hfa-ds/scripts/ai-panel/sync.mjs`
+- `hfa-ds/scripts/build/embed-for-penpot.mjs`
+- `hfa-ds/scripts/build/format-notes.mjs`
+- `hfa-ds/scripts/build/inline-offline.mjs`
+- `hfa-ds/scripts/build/token-utils.mjs`
+- `hfa-ds/scripts/build/validate-json.mjs`
+- `hfa-ds/scripts/codegen/tokens-to-css.mjs`
+- `hfa-stpa/mermaid-stpa/scripts/build-offline.mjs`
+- och 1 filer till

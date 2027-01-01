@@ -1,0 +1,69 @@
+name: 3PP review
+
+# Reviews third-party tools and writes docs/3pp/. On a pull request the result is committed to the PR branch;
+# on the monthly or a manual run it is pushed to the branch 3pp/granskning and a pull request is opened.
+on:
+  schedule:
+    - cron: "17 5 1 * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/3pp/**", "package*.json", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  HFA_WORKSPACE: ${{ github.workspace }}/ws
+
+jobs:
+  review:
+    # A fork cannot receive the commit.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: ws/hfa-ds, ref: "${{ github.head_ref || github.ref_name }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-stpa, path: ws/hfa-stpa, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-hta, path: ws/hfa-hta, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-bowtie, path: ws/hfa-bowtie, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-rbd, path: ws/hfa-rbd, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-feta, path: ws/hfa-feta, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/checkout@v4
+        with: { repository: larswpettersson/hfa-hub, path: ws/hfa-hub, token: "${{ secrets.HFA_REPOS_TOKEN || github.token }}" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Review
+        working-directory: ws/hfa-ds
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/3pp/review.mjs
+          cat docs/3pp/README.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the result
+        working-directory: ws/hfa-ds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs/3pp
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "3PP review $(date +%F)"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          else
+            git push --force origin HEAD:3pp/granskning
+            gh pr view 3pp/granskning --json state -q .state 2>/dev/null | grep -q OPEN ||
+              gh pr create --head 3pp/granskning --title "3PP-granskning $(date +%F)" --body "Automatisk granskning, se docs/3pp/README.md." ||
+              echo "Kunde inte öppna PR. Tillåt det under Settings > Actions > General, eller öppna från grenen 3pp/granskning." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Fail on tools that are not in the register
+        working-directory: ws/hfa-ds
+        run: node scripts/3pp/review.mjs --check
