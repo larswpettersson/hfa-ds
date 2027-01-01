@@ -55,6 +55,25 @@ Följer [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html), *OAuth 2.0 fo
 - AI-vidarebefordran släpper bara fram till en fast lista över mål. Innehållet i analyser loggas aldrig (som i Themat).
 - **Behörighet per projekt:** läsa, ändra eller äga. Tabellen finns från början, även om alla först har allt.
 
+**Inloggning, steg för steg:**
+
+```mermaid
+sequenceDiagram
+    actor U as Användare
+    participant B as Webbläsare
+    participant F as BFF
+    participant I as Inloggningstjänst
+    U->>B: Öppnar hubben och väljer Logga in
+    B->>F: Begär inloggning
+    F-->>B: Skickar vidare till inloggningen (med PKCE)
+    B->>I: Användaren loggar in
+    I-->>B: Skickar tillbaka en engångskod
+    B->>F: Lämnar koden
+    F->>I: Byter koden mot tokens (klienthemlighet och PKCE)
+    I-->>F: Tokens
+    F-->>B: Sessionskaka, inga tokens
+```
+
 ## 5. API och lagring
 
 | Anrop | Gör |
@@ -71,9 +90,35 @@ Följer [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html), *OAuth 2.0 fo
 - **Spara filinnehållet som text**, inte som `jsonb`. `jsonb` kastar om nycklarna, och då är filen inte längre byte-identisk.
 - Vem som sparade och när står i databasen, inte i filen.
 
+**Spara när någon annan hunnit före:**
+
+```mermaid
+sequenceDiagram
+    participant A as Bowtie hos Anna
+    participant S as Projekt-API
+    participant B as Bowtie hos Bo
+    A->>S: Hämta solkurva.json
+    S-->>A: Filen, version 3
+    B->>S: Hämta solkurva.json
+    S-->>B: Filen, version 3
+    A->>S: Spara, bygger på version 3
+    S-->>A: Sparad som version 4
+    B->>S: Spara, bygger på version 3
+    S-->>B: 412, filen har ändrats
+    Note over B: Bowtie frågar om Bo vill skriva över eller hoppa över
+```
+
 ## 6. Verktygen i webbläsaren
 
 Verktygen får två sätt att lagra: **mapp** (som i dag) och **server**. I Bowtie går skarven redan vid inläsning och sparning i `scripts/bowtie-project.js` (hfa-bowtie PR 20). Serverdelen skrivs i en fil med originalet i hfa-ds och kopieras till verktygen, som AI-panelen ([arkitekturen](../arkitektur.md), avsnitt 10).
+
+```mermaid
+flowchart TB
+  T["Verktyget (Bowtie först)"] --> L{"Lagring"}
+  L -->|mapp| M["Lokala filer<br/>som i dag"]
+  L -->|server| K["Gemensam serverdel<br/>original i hfa-ds"]
+  K -->|"/api/projects"| F["BFF"]
+```
 
 AI-panelen behöver en leverantör *Server* som anropar `/api/ai`. I dag anropar den AI-tjänsterna direkt, och *Remember API keys* är ikryssad som standard.
 
@@ -97,6 +142,17 @@ deploy/
     local/           kustomization.yaml och en Postgres för prov
     test/            kustomization.yaml, route.yaml
     prod/            kustomization.yaml, route.yaml
+```
+
+```mermaid
+flowchart LR
+  G["git: deploy/base och overlays"] -->|"kubectl apply -k"| C
+  subgraph C["Namnrymd i klustret"]
+    R["Route eller Gateway"] --> SV["Service"] --> P["Deployment<br/>BFF-containern"]
+    CM["ConfigMap"] -.-> P
+    SE["Secret<br/>skapas i klustret"] -.-> P
+    P --> DB[("Postgres")]
+  end
 ```
 
 - Basen har inget som är särskilt för en miljö. Adress, route och image-tagg ligger i overlayn.
