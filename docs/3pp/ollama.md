@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
+| Livslängd | Uppfyllt | Finns sedan 2023. Senaste aktivitet 2027-01-01. |
+| Support och community | Uppfyllt | 443 bidragsgivare på GitHub. |
 | Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
 | Utbytbarhet | Uppfyllt | OpenAI-kompatibelt gränssnitt. Andra lokala servrar fungerar. |

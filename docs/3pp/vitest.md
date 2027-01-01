@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Uppfyllt | Finns sedan 2021. Senaste aktivitet 2026-11-25. |
-| Support och community | Uppfyllt | 5 underhållare på npm. |
+| Livslängd | Uppfyllt | Finns sedan 2021. Senaste aktivitet 2026-12-31. |
+| Support och community | Uppfyllt | 457 bidragsgivare på GitHub, 5 underhållare på npm. |
 | Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Inte uppfyllt | Kända sårbarheter i 3.2.7: https://github.com/advisories/GHSA-82fw-gwwq-j7x9 |
 | Utbytbarhet | Uppfyllt | Testerna följer det vanliga describe/expect-mönstret. |

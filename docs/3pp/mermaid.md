@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Uppfyllt | Finns sedan 2014. Senaste aktivitet 2026-12-16. |
-| Support och community | Uppfyllt | 5 underhållare på npm. |
+| Livslängd | Uppfyllt | Finns sedan 2014. Senaste aktivitet 2027-01-01. |
+| Support och community | Uppfyllt | 362 bidragsgivare på GitHub, 5 underhållare på npm. |
 | Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Uppfyllt | Inga kända sårbarheter i 12.2.0. |
 | Utbytbarhet | Att bevaka | Diagrammen skrivs som text, men stpa-syntaxen är ett eget tillägg som bara Mermaid kan läsa. |

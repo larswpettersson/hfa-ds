@@ -2,7 +2,7 @@
 
 <!-- Skapas av scripts/3pp/review.mjs. Ändra bedömningar i scripts/3pp/register.json. -->
 
-**Samlad bedömning: Ej kontrollerat** (2027-01-01)
+**Samlad bedömning: Uppfyllt** (2027-01-01)
 
 | | |
 |---|---|
@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Uppfyllt | Finns sedan 2020. Senaste aktivitet 2026-12-30. |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
+| Livslängd | Uppfyllt | Finns sedan 2020. Senaste aktivitet 2027-01-01. |
+| Support och community | Uppfyllt | 446 bidragsgivare på GitHub. |
 | Licens | Uppfyllt | Apache Software License. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Uppfyllt | Inga kända sårbarheter i 2.9.0. |
 | Utbytbarhet | Uppfyllt | Används på en plats. En Space är ett git-repo och kan uppdateras med git. |

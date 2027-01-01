@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Uppfyllt | Finns sedan 2020. Senaste aktivitet 2026-12-17. |
-| Support och community | Uppfyllt | 5 underhållare på npm. |
+| Livslängd | Uppfyllt | Finns sedan 2020. Senaste aktivitet 2027-01-01. |
+| Support och community | Uppfyllt | 469 bidragsgivare på GitHub, 5 underhållare på npm. |
 | Licens | Uppfyllt | Apache-2.0. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Uppfyllt | Inga kända sårbarheter i 1.64.1. |
 | Utbytbarhet | Att bevaka | Testerna är skrivna mot Playwrights API och måste skrivas om vid byte. Verktygen påverkas inte. |

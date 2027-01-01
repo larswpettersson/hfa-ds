@@ -6,28 +6,28 @@ Senaste granskning: 2027-01-01. Hittade i koden i de sju hfa-repona och bedömda
 
 | Verktyg | Typ | Samlad | Livslängd | Support | Licens | Säkerhet | Utbytbarhet |
 |---|---|---|---|---|---|---|---|
-| [esbuild](esbuild.md) | byggverktyg | **Inte uppfyllt** | Uppfyllt | Att bevaka | Uppfyllt | Inte uppfyllt | Uppfyllt |
-| [Node.js](nodejs.md) | körmiljö | **Inte uppfyllt** | Inte uppfyllt | Ej kontrollerat | Uppfyllt | Ej kontrollerat | Uppfyllt |
+| [esbuild](esbuild.md) | byggverktyg | **Inte uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Inte uppfyllt | Uppfyllt |
+| [Node.js](nodejs.md) | körmiljö | **Inte uppfyllt** | Inte uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
 | [Vitest](vitest.md) | testverktyg | **Inte uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Inte uppfyllt | Uppfyllt |
 | [Claude Code](claude-code.md) | utvecklingsverktyg | **Att bevaka** | Att bevaka | Uppfyllt | Att bevaka | Uppfyllt | Uppfyllt |
 | [GitHub (repon, Actions, Codespaces)](github.md) | tjänst/utvecklingsmiljö | **Att bevaka** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Att bevaka |
 | [Mermaid](mermaid.md) | bibliotek | **Att bevaka** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Att bevaka |
+| [Penpot och Penpot MCP](penpot.md) | tjänst/utvecklingsmiljö | **Att bevaka** | Uppfyllt | Uppfyllt | Att bevaka | Ej kontrollerat | Uppfyllt |
 | [penpot-mcp (PyPI)](penpot-mcp-pypi.md) | utvecklingsverktyg | **Att bevaka** | Att bevaka | Ej kontrollerat | Uppfyllt | Uppfyllt | Uppfyllt |
 | [Playwright](playwright.md) | testverktyg | **Att bevaka** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Att bevaka |
 | [TypeScript](typescript.md) | utvecklingsverktyg | **Att bevaka** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Att bevaka |
-| [actions/cache](actions-cache.md) | CI-steg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [actions/checkout](actions-checkout.md) | CI-steg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [actions/setup-node](actions-setup-node.md) | CI-steg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [actions/setup-python](actions-setup-python.md) | CI-steg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [actions/upload-artifact](actions-upload-artifact.md) | CI-steg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
 | [Anthropic Claude API](anthropic-api.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [gitleaks](gitleaks.md) | säkerhetsverktyg | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
 | [Google Gemini API](gemini-api.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
 | [Hugging Face (Inference Providers och Spaces)](huggingface.md) | tjänst/API | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [huggingface_hub](huggingface-hub.md) | bibliotek | **Ej kontrollerat** | Uppfyllt | Ej kontrollerat | Uppfyllt | Uppfyllt | Uppfyllt |
-| [Ollama (lokal modell)](ollama.md) | körmiljö | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Uppfyllt | Ej kontrollerat | Uppfyllt |
-| [Penpot och Penpot MCP](penpot.md) | tjänst/utvecklingsmiljö | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Ej kontrollerat | Uppfyllt |
-| [Python](python.md) | körmiljö | **Ej kontrollerat** | Ej kontrollerat | Ej kontrollerat | Uppfyllt | Ej kontrollerat | Uppfyllt |
+| [Ollama (lokal modell)](ollama.md) | körmiljö | **Ej kontrollerat** | Uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
+| [Python](python.md) | körmiljö | **Ej kontrollerat** | Uppfyllt | Uppfyllt | Uppfyllt | Ej kontrollerat | Uppfyllt |
+| [actions/cache](actions-cache.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [actions/checkout](actions-checkout.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [actions/setup-node](actions-setup-node.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [actions/setup-python](actions-setup-python.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [actions/upload-artifact](actions-upload-artifact.md) | CI-steg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [gitleaks](gitleaks.md) | säkerhetsverktyg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
+| [huggingface_hub](huggingface-hub.md) | bibliotek | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
 | [tsup](tsup.md) | byggverktyg | **Uppfyllt** | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt | Uppfyllt |
 
 Indirekta npm-beroenden: [npm-paket.md](npm-paket.md).

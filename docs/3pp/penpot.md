@@ -2,7 +2,7 @@
 
 <!-- Skapas av scripts/3pp/review.mjs. Ändra bedömningar i scripts/3pp/register.json. -->
 
-**Samlad bedömning: Ej kontrollerat** (2027-01-01)
+**Samlad bedömning: Att bevaka** (2027-01-01)
 
 | | |
 |---|---|
@@ -12,9 +12,9 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Licens | Ej kontrollerat | Användarvillkoren är inte granskade: https://penpot.app/terms |
+| Livslängd | Uppfyllt | Finns sedan 2015. Senaste aktivitet 2027-01-01. |
+| Support och community | Uppfyllt | 343 bidragsgivare på GitHub. |
+| Licens | Att bevaka | MPL-2.0. Villkoren behöver läsas. Villkor: https://penpot.app/terms |
 | Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
 | Utbytbarhet | Uppfyllt | Öppen källkod, kan driftas själv. Tokens finns som JSON i tokens.json. |
 

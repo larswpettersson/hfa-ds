@@ -2,7 +2,7 @@
 
 <!-- Skapas av scripts/3pp/review.mjs. Ändra bedömningar i scripts/3pp/register.json. -->
 
-**Samlad bedömning: Ej kontrollerat** (2027-01-01)
+**Samlad bedömning: Uppfyllt** (2027-01-01)
 
 | | |
 |---|---|
@@ -12,10 +12,10 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Licens | Ej kontrollerat | Licensen kunde inte hämtas. |
-| Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
+| Livslängd | Uppfyllt | Finns sedan 2019. Senaste aktivitet 2026-07-15. |
+| Support och community | Uppfyllt | 140 bidragsgivare på GitHub. |
+| Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
+| Säkerhet | Uppfyllt | Inga kända sårbarheter. |
 | Utbytbarhet | Uppfyllt | Bara en snabbhetsvinst. Kan tas bort. |
 
 ## Hittat i

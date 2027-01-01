@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Uppfyllt | Finns sedan 2012. Senaste aktivitet 2026-12-17. |
-| Support och community | Uppfyllt | 7 underhållare på npm. |
+| Livslängd | Uppfyllt | Finns sedan 2012. Senaste aktivitet 2026-12-30. |
+| Support och community | Uppfyllt | 344 bidragsgivare på GitHub, 7 underhållare på npm. |
 | Licens | Uppfyllt | Apache-2.0. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Uppfyllt | Inga kända sårbarheter i 5.9.3. |
 | Utbytbarhet | Att bevaka | Källkoden är skriven i TypeScript. Ett byte kräver omskrivning till JavaScript. |

@@ -12,8 +12,8 @@
 
 | Villkor | Bedömning | Underlag |
 |---|---|---|
-| Livslängd | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
+| Livslängd | Uppfyllt | Finns sedan 2017. Senaste aktivitet 2027-01-01. Stöd till 2028-10-31. |
+| Support och community | Uppfyllt | 356 bidragsgivare på GitHub. |
 | Licens | Uppfyllt | PSF-2.0. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
 | Utbytbarhet | Uppfyllt | Några få små skript. |

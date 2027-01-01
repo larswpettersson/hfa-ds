@@ -13,7 +13,7 @@
 | Villkor | Bedömning | Underlag |
 |---|---|---|
 | Livslängd | Inte uppfyllt | Versionen 20 får inte längre säkerhetsrättningar (sedan 2026-04-30). |
-| Support och community | Ej kontrollerat | Uppgifterna kunde inte hämtas. |
+| Support och community | Uppfyllt | 418 bidragsgivare på GitHub. |
 | Licens | Uppfyllt | MIT. Tillåtande licens, licenstexten ska följa med vid spridning. |
 | Säkerhet | Ej kontrollerat | Sårbarhetsdatabasen kunde inte nås eller saknar verktyget. |
 | Utbytbarhet | Uppfyllt | Standard-JavaScript utan egna paket i skripten. |
