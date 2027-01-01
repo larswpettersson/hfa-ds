@@ -1,6 +1,6 @@
 # Planerat: arkitektur för HFA Hub med server
 
-**Förslag 2027-01-01.** Bygger på [projekt-och-lankar.md](projekt-och-lankar.md), 6.9. Beslutat är bara att tjänsten distribueras med Kustomize. Allt annat är förslag.
+**Förslag 2027-01-01.** Bygger på [projekt-och-lankar.md](projekt-och-lankar.md), 6.9. Beslutat är att tjänsten distribueras med Kustomize och att servern är ett tillval (2027-01-01). Allt annat är förslag.
 
 ## 1. Så arbetar man fram arkitekturen
 
@@ -122,7 +122,7 @@ flowchart TB
 
 AI-panelen behöver en leverantör *Server* som anropar `/api/ai`. I dag anropar den AI-tjänsterna direkt, och *Remember API keys* är ikryssad som standard.
 
-**Valet mellan tillval och obligatorisk server** (inte avgjort):
+**Servern är ett tillval** (beslutat 2027-01-01): verktygen går fortfarande att använda separat. Därför jämfördes två vägar:
 
 | | Servern är ett tillval | Servern krävs |
 |---|---|---|
@@ -131,7 +131,7 @@ AI-panelen behöver en leverantör *Server* som anropar `/api/ai`. I dag anropar
 | Kod i verktygen | Två lagringssätt att testa | Ett |
 | AI-nycklar | I webbläsaren utan server, på servern annars | Alltid på servern |
 
-Förslaget är **tillval**, eftersom [arkitekturen](../arkitektur.md), avsnitt 1, kräver att verktygen går att köra i isolerade miljöer.
+Tillvalet stämmer också med [arkitekturen](../arkitektur.md), avsnitt 1, som kräver att verktygen går att köra i isolerade miljöer.
 
 ## 7. Drift med Kustomize och byggordning
 
@@ -170,7 +170,6 @@ flowchart LR
 
 ## 8. Att avgöra
 
-1. **Tillval eller krav?** Förslag: tillval.
-2. **Vilken inloggning?** Förslag: organisationens OpenID Connect, och Keycloak för lokala prov.
-3. **Databas?** Förslag: Postgres, som i Themat.
-4. **Ska AI-anropen gå via servern?** Förslag: ja i serverläget, i steg 4.
+1. **Vilken inloggning?** Förslag: organisationens OpenID Connect, och Keycloak för lokala prov.
+2. **Databas?** Förslag: Postgres, som i Themat.
+3. **Ska AI-anropen gå via servern?** Förslag: ja i serverläget, i steg 4.

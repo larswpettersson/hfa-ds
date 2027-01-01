@@ -125,7 +125,7 @@ Beslutat 2026-12-30: spårbarheten från HTA och STPA ska byggas, efter kedjelä
 
 ### 6.9 Serverapplikation för HFA Hub (förslag)
 
-**Förslag 2026-12-31. Bara valet av Kustomize är beslutat.** Syftet med en första server är att flera ska kunna dela samma projekt, och därmed samma kedja av bowtie-diagram. Kedjelänkarna är byggda i hfa-bowtie och hfa-ds men ännu inte mergade eller provade med en riktig mapp.
+**Förslag 2026-12-31. Beslutat: distributionen med Kustomize, och (2027-01-01) att servern är ett tillval.** Syftet med en första server är att flera ska kunna dela samma projekt, och därmed samma kedja av bowtie-diagram. Kedjelänkarna är byggda i hfa-bowtie och hfa-ds men ännu inte mergade eller provade med en riktig mapp.
 
 **Föreslagna steg, i ordning:**
 
@@ -147,13 +147,12 @@ Förslag, inte beslutade:
 
 **Krockar med det som redan står, att lösa före bygget:**
 
-- **Ingen server och ingen databas.** [arkitekturen](../arkitektur.md), avsnitt 1, motiverar det med sekretess och isolerade miljöer, och [design-hub.md](../design-hub.md), avsnitt 3, säger att hubben förblir en sida utan server. Förslag: servern är ett tillval. Verktygen fungerar fullt ut utan den, och den kan stå i det egna nätet.
+- **Ingen server och ingen databas.** [arkitekturen](../arkitektur.md), avsnitt 1, motiverar det med sekretess och isolerade miljöer, och [design-hub.md](../design-hub.md), avsnitt 3, säger att hubben förblir en sida utan server. Beslutat 2027-01-01: servern är ett tillval. Verktygen går fortfarande att använda separat, utan den. Den ska också kunna stå i det egna nätet (förslag).
 - **Länkar pekar på filnamn** (6.3). Servern måste behålla ett filnamn per diagram, unikt inom projektet, annars bryts länkarna. Att byta till diagrammets `uid` i länken vore en ändring av filformatet.
 - **Filerna har varken författare eller tidsstämplar** (6.5), eftersom historiken hör till git. Med flera användare behöver servern åtminstone hindra att den som sparar sist skriver över någon annans ändring. Förslag: servern håller en version per diagram och nekar en sparning som bygger på en gammal version. Vem som ändrat och när sparas i så fall i servern, inte i filen.
 
 **Att avgöra:**
 
-1. Ska servern vara ett tillval (förslaget ovan) eller ersätta mappen?
-2. Får analyserna lagras centralt, och var får servern stå?
-3. Räcker det att den första versionen delar projekt, eller ska något mer in?
-4. När ska inloggning finnas? Innan dess bör servern bara vara nåbar för den egna datorn eller ett slutet nät, och bara ha exempeldata.
+1. Får analyserna lagras centralt, och var får servern stå?
+2. Räcker det att den första versionen delar projekt, eller ska något mer in?
+3. När ska inloggning finnas? Innan dess bör servern bara vara nåbar för den egna datorn eller ett slutet nät, och bara ha exempeldata.
