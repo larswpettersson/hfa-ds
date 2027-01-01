@@ -133,7 +133,42 @@ AI-panelen behöver en leverantör *Server* som anropar `/api/ai`. I dag anropar
 
 Tillvalet stämmer också med [arkitekturen](../arkitektur.md), avsnitt 1, som kräver att verktygen går att köra i isolerade miljöer.
 
-## 7. Drift med Kustomize och byggordning
+### 6.1 Princip: samma verktyg fristående och i hubben
+
+**Varje verktyg pratar med omvärlden bara genom små, tydliga gränssnitt.** Lagringen är ett, AI-panelen ett annat. Resten av verktyget vet inte om det körs från en fil eller från servern.
+
+Lagringsgränssnittet behöver bara kunna:
+
+| Funktion | Mapp (offline) | Server (online) |
+|---|---|---|
+| Lista filerna i ett projekt | Läser mappen | `GET …/files` |
+| Läsa en fil | Läser filen | `GET …/files/{namn}` |
+| Spara en fil och upptäcka att den ändrats | Jämför med det som lästes, eller laddar ned | `PUT` med `If-Match` |
+
+Gränssnittet finns inte än. I Bowtie ligger filåtkomsten tillsammans med dialoger och projektlogik i `scripts/bowtie-project.js`, så den bryts ut först, i ett verktyg i taget.
+
+### 6.2 Så kopplas verktygen till hubben
+
+- **Verktygen är desamma.** De byggs inte om till moduler i hubben. Hubben länkar till dem som i dag ([design-hub.md](../design-hub.md), avsnitt 2).
+- **Imagen samlar ihop dem.** Vid bygget kopieras hubben och varje verktyg, från en bestämd version av varje repo, till samma mappar bredvid varandra. Då fungerar hubbens relativa länkar (`../hfa-hta/HTA.html`) även på servern.
+- **Nedladdning för sig.** Offlinefilerna (ett verktyg i en fil) byggs som i dag och kan också laddas ned från hubben.
+- **Samma källa för båda.** Det finns ingen särskild onlinevariant att underhålla.
+
+```mermaid
+flowchart LR
+  R["Verktygens repon"] -->|"som i dag"| O["Offlinefil<br/>ett verktyg"]
+  R -->|"bestämd version"| I["Container-image<br/>hubb, verktyg och BFF"]
+  I --> H["HFA Hub på webben"]
+  H -->|"nedladdning"| O
+```
+
+### 6.3 Beroenden till tredje part (3PP)
+
+- **Verktygen i webbläsaren har inga paket utifrån**, och så förblir det ([arkitekturen](../arkitektur.md), avsnitt 1). Det håller också offlinefilerna enkla.
+- **Servern behöver några få** (webbramverk, databasdrivrutin, inloggning). Ett paket tas bara in om det har lång livslängd, aktivt underhåll och en öppen licens.
+- **Listan hålls på ett ställe** (`package.json` med låsfil), med skälet till varje paket, och bevakas för säkerhetsrättningar.
+
+
 
 ```
 deploy/
