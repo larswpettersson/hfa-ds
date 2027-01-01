@@ -20,7 +20,7 @@
 
 ## Att tänka på
 
-build-offline.mjs bygger med legalComments: 'none', så licenstexterna följer inte med i den inbäddade filen. MIT kräver att de gör det.
+build-offline.mjs bygger med legalComments: 'none', så licenstexterna följer inte med i den inbäddade filen. MIT kräver att de gör det. Säkerhetsraden gäller bara Mermaid självt. Indirekta paket som bäddas in, till exempel DOMPurify, står i npm-paket.md.
 
 ## Hittat i
 
