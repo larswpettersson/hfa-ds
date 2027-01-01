@@ -177,6 +177,23 @@ flowchart LR
 - **Listan hålls på ett ställe** (för servern `package.json` med låsfil), med version, licens och skälet till varje val.
 - **Verktygen i webbläsaren** har i dag inga paket utifrån. Ett paket tas in där bara om det uppfyller villkoren och kan bäddas in i offlinefilen, så att inget hämtas från nätet ([arkitekturen](../arkitektur.md), avsnitt 1). Den första gången det sker ska avsnitt 1 uppdateras.
 
+### 6.4 Storlek
+
+Beslutat 2027-01-01 som riktmärke, för det som laddas ned och körs i webbläsaren:
+
+- **Ett fristående verktyg** (en HTML-fil) håller sig under ungefär **2 MB**.
+- **Varje paket** som bäddas in är helst under **100 kB komprimerat**.
+
+Siffrorna är en uppskattning, inte uppmätta gränser. Som jämförelse är offlinefilerna för HTA, Bowtie, FETA och STPA 200–300 kB i dag (2027-01-01), så alla har god marginal.
+
+### 6.5 Läsbar kod
+
+Beslutat 2027-01-01, och gäller all kod, även den som AI har genererat:
+
+- **En utvecklare med medelgod kompetens ska kunna läsa och förstå koden.**
+- **Komplexiteten hålls låg.** Hellre en rak lösning som är lätt att följa än en kort eller generell lösning som kräver förklaring.
+- Det prövas vid granskning: går det inte att förstå en ändring utan att fråga, skrivs den om.
+
 ## 7. Drift med Kustomize och byggordning
 
 ```
