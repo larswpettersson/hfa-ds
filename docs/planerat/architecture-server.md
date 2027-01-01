@@ -217,6 +217,27 @@ flowchart LR
 
 Inget av detta finns än. Dagens bygge (`scripts/build/inline-offline.mjs`) lägger in skripten oförändrade som text, så jämförelsen i punkt 5 går att göra. Det ska det fortsätta göra: ingen hopslagning eller minifiering som gör att det levererade inte går att jämföra med det granskade.
 
+### 6.7 Fler åtgärder för informationssäkerhet
+
+Beslutat 2027-01-01 att de ska in i planen. Inget är byggt.
+
+| Åtgärd | Vad den ger | Vad den kostar i komplexitet |
+|---|---|---|
+| **Content Security Policy** (CSP) | Begränsar vilka skript som får köras och vart sidan får skicka data | Märkbar, se nedan |
+| **Subresource Integrity** | Hashar på det som hämtas utifrån | Ingen i dag: offlinefilerna hämtar inga skript utifrån. Blir aktuell först om något börjar hämtas |
+| **Signerade releaser** | Visar att filen byggdes av repots arbetsflöde, till exempel med [GitHubs attesteringar](https://docs.github.com/en/actions/concepts/security/artifact-attestations) | Ett steg i bygget. Den som kontrollerar behöver ett verktyg (`gh attestation verify`) |
+| **SBOM** (lista över komponenter) | Svarar på vad som ingår i en viss version | Ett steg i bygget. Nästan tom för verktygen så länge de saknar paket. Paket som bäddas in för hand måste listas |
+| **Dependabot** | Varnar för kända sårbarheter | En inställning per repo. Ser bara beroenden som står i en manifestfil |
+| **Reproducerbara byggen** | Samma källkod ger samma checksumma (6.6) | Liten: dagens bygge lägger bara in filerna. Radsluten behöver låsas (`.gitattributes`) så att Windows och Linux ger samma fil |
+
+**CSP är mer än en rad**, kontrollerat mot offlinefilerna 2027-01-01:
+
+- Skripten och stilarna ligger i filen. En strikt policy behöver då en hash för varje block, som räknas fram vid bygget. `'unsafe-inline'` är enklare men tar bort det mesta av skyddet. FETA har dessutom `style`-attribut i HTML.
+- AI-panelen anropar Anthropic, Google, Hugging Face och en **adress som användaren själv anger** (lokal modell eller LiteLLM). En policy i filen kan inte känna till den adressen i förväg. Antingen släpps alla `https:`-adresser igenom, och då hindras inte dataläckage, eller så begränsas vilka adresser panelen får använda.
+- I serverläget är det enklare: servern sätter policyn, och alla AI-anrop går till samma adress (`/api/ai`).
+
+**Förslag till ordning:** låsta radslut, checksummor och Dependabot först. Sedan CSP på servern, därefter signering och SBOM, och CSP i offlinefilerna sist.
+
 ## 7. Drift med Kustomize och byggordning
 
 ```
