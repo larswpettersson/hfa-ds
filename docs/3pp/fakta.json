@@ -1,0 +1,120 @@
+{
+  "mermaid": {
+    "senaste": "13.0.0",
+    "senasteSlapp": "2026-12-16T20:52:04.687Z",
+    "forstaSlapp": "2014-12-02T17:39:42.546Z",
+    "underhallare": 5,
+    "licens": "MIT",
+    "foraldrad": false,
+    "version": "12.2.0",
+    "sarbarheter": []
+  },
+  "esbuild": {
+    "senaste": "0.28.2",
+    "senasteSlapp": "2026-08-08T20:00:55.454Z",
+    "forstaSlapp": "2017-11-26T05:52:58.272Z",
+    "underhallare": 1,
+    "licens": "MIT",
+    "foraldrad": false,
+    "version": "0.27.7",
+    "sarbarheter": [
+      "https://github.com/advisories/GHSA-g7r4-m6w7-qqqr"
+    ]
+  },
+  "tsup": {
+    "senaste": "9.0.0",
+    "senasteSlapp": "2026-10-14T13:47:00.379Z",
+    "forstaSlapp": "2020-05-10T06:06:24.304Z",
+    "underhallare": 2,
+    "licens": "MIT",
+    "foraldrad": false,
+    "version": "8.5.1",
+    "sarbarheter": []
+  },
+  "typescript": {
+    "senaste": "7.1.2",
+    "senasteSlapp": "2026-12-17T21:07:07.951Z",
+    "forstaSlapp": "2012-10-01T15:35:39.553Z",
+    "underhallare": 7,
+    "licens": "Apache-2.0",
+    "foraldrad": false,
+    "version": "5.9.3",
+    "sarbarheter": []
+  },
+  "vitest": {
+    "senaste": "5.1.2",
+    "senasteSlapp": "2026-11-25T11:52:10.118Z",
+    "forstaSlapp": "2021-12-03T13:34:59.705Z",
+    "underhallare": 5,
+    "licens": "MIT",
+    "foraldrad": false,
+    "version": "3.2.7",
+    "sarbarheter": [
+      "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+    ]
+  },
+  "playwright": {
+    "senaste": "1.66.1",
+    "senasteSlapp": "2026-12-17T23:42:38.333Z",
+    "forstaSlapp": "2020-09-24T05:44:34.469Z",
+    "underhallare": 5,
+    "licens": "Apache-2.0",
+    "foraldrad": false,
+    "version": "1.64.1",
+    "sarbarheter": []
+  },
+  "huggingface-hub": {
+    "version": "2.9.0",
+    "senaste": "2.9.0",
+    "senasteSlapp": "2026-12-30T15:47:17.735356Z",
+    "forstaSlapp": "2020-12-23T09:22:13.169215Z",
+    "licens": "Apache Software License",
+    "sarbarheter": [],
+    "foraldrad": false
+  },
+  "penpot-mcp-pypi": {
+    "version": "0.1.2",
+    "senaste": "0.1.2",
+    "senasteSlapp": "2025-06-29T20:52:53.777419Z",
+    "forstaSlapp": "2025-05-26T17:53:00.907669Z",
+    "licens": "MIT",
+    "sarbarheter": [],
+    "foraldrad": false
+  },
+  "gitleaks": {
+    "version": "8.30.1"
+  },
+  "actions-checkout": {},
+  "actions-setup-node": {},
+  "actions-setup-python": {},
+  "actions-cache": {},
+  "actions-upload-artifact": {},
+  "nodejs": {
+    "version": "20",
+    "licens": "MIT",
+    "slutPaStod": "2026-04-30"
+  },
+  "python": {
+    "version": "3.12",
+    "licens": "PSF-2.0",
+    "slutPaStod": "2028-10-31"
+  },
+  "anthropic-api": {},
+  "gemini-api": {},
+  "huggingface": {},
+  "ollama": {
+    "licens": "MIT"
+  },
+  "penpot": {},
+  "github": {},
+  "claude-code": {
+    "senaste": "2.1.358",
+    "senasteSlapp": "2026-12-24T03:45:46.127Z",
+    "forstaSlapp": "2025-02-24T18:03:40.929Z",
+    "underhallare": 15,
+    "licens": "SEE LICENSE IN README.md",
+    "foraldrad": false,
+    "version": "2.1.358",
+    "sarbarheter": []
+  }
+}
