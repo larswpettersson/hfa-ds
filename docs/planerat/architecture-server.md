@@ -194,6 +194,29 @@ Beslutat 2027-01-01, och gäller all kod, även den som AI har genererat:
 - **Komplexiteten hålls låg.** Hellre en rak lösning som är lätt att följa än en kort eller generell lösning som kräver förklaring.
 - Det prövas vid granskning: går det inte att förstå en ändring utan att fråga, skrivs den om.
 
+### 6.6 Granskning före paketering och checksummor
+
+**Det som ska paketeras granskas innan offlinefilen byggs**, av en människa eller AI, medan källfilerna och paketen fortfarande ligger var för sig och går att läsa. I den färdiga HTML-filen är det svårare.
+
+**Checksummor visar att det granskade är det som levereras:**
+
+1. Vid granskningen räknas en SHA-256 för varje fil som ska in: HTML, egna skript och tredjepartspaket.
+2. Summorna sparas i en lista i verktygets repo, tillsammans med version och datum för granskningen.
+3. Bygget stoppar om en fil inte stämmer med listan.
+4. Den färdiga offlinefilen får en egen SHA-256, så att den som laddat ned den kan kontrollera den.
+5. Ett kontrollskript plockar ut skripten ur offlinefilen och jämför dem med listan.
+
+```mermaid
+flowchart LR
+  K["Källfiler och paket"] --> G["Granskning<br/>människa eller AI"]
+  G --> L["Lista med SHA-256"]
+  K --> B["Bygget"]
+  L -->|"måste stämma"| B
+  B --> O["Offlinefil<br/>med egen SHA-256"]
+```
+
+Inget av detta finns än. Dagens bygge (`scripts/build/inline-offline.mjs`) lägger in skripten oförändrade som text, så jämförelsen i punkt 5 går att göra. Det ska det fortsätta göra: ingen hopslagning eller minifiering som gör att det levererade inte går att jämföra med det granskade.
+
 ## 7. Drift med Kustomize och byggordning
 
 ```
