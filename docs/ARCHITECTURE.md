@@ -220,11 +220,11 @@ sequenceDiagram
 
 The transition to a fully step-by-step workflow is in progress, and the data model will change along with it.
 
-## 7. AI Support: Images in the Question (Planned)
+## 7. AI Support: Images in the Question
 
-Planned support for sending an image or screenshot along with a question to the language model. The purpose and limits are described in the [design principles, section 1.6](design-principles.md). None of this is built (2026-11-03); the AI panel is described in section 10.
+An image or screenshot can be sent along with a question to the language model. The purpose and limits are described in the [design principles, section 1.6](design-principles.md). Built in the shared AI panel (section 10).
 
-**In the browser.** The image comes in by pasting (the `paste` event, `clipboardData`), dragging (`drop`) or a file button. It is scaled down with `<canvas>`, keeping its proportions, to the size that is set (see below) and converted to base64. No library is needed and the offline files keep working; only the AI call itself needs a network, as before. A question then consists of text and zero or more images, and each provider translates that into its own format:
+**In the browser.** The image is pasted (`paste`) or dropped (`drop`). PNG, JPEG, GIF and WebP are accepted. If the longest side is over 1,568 px it is scaled down with `<canvas>` and converted to JPEG. The image is turned into base64 without any library, so the offline files work.
 
 | Provider | Image format |
 |---|---|
@@ -235,23 +235,14 @@ Planned support for sending an image or screenshot along with a question to the 
 
 **Decisions:**
 
-- **Image size: default from Gemma 4, higher in Settings.** The limit is an area in megapixels, because that is how the models count. The default is **0.65 megapixels**, which matches Gemma 4's default budget of 280 image tokens (16 px patches, pooled 3 × 3); a server on default settings scales a larger image down to that size anyway. Under **Settings** the user can choose a higher value when detail matters, for example handwriting on a whiteboard:
-
-  | Value | Corresponds to |
-  |---|---|
-  | 0.65 MP (default) | Gemma 4, default budget of 280 image tokens. About 1,070 × 600 px at 16:9. |
-  | 2.6 MP | Gemma 4, highest budget of 1,120 image tokens, if the server is set to it |
-  | 3.75 MP | Claude from Opus 4.7, Sonnet 5 and later: at most 2,576 px on the longest side |
-
-  The longest side is always limited to 2,576 px, because none of the models benefit from more. A higher value means more image tokens and a higher cost per question.
 - **Images are not stored.** Not in `localStorage`, not in the analysis JSON and not in the Markdown export, which only notes that an image was attached.
 - **Images are not sent again.** When earlier questions are included, older images are replaced with a placeholder.
 - **Models without image support.** A text-only model's error is explained in the panel, and the attachment is unavailable where this can be known in advance.
 - **Confidentiality.** The image takes the same path as the structure (section 1): to the cloud provider if one is selected, otherwise it stays in the organisation's network with a local model that reads images.
 
-## 8. HTA: Customisable TTA Columns and the AI Support (Planned)
+## 8. HTA: Customisable TTA Columns and the AI Support
 
-The purpose is described in the [design principles, section 1.7](design-principles.md). None of this is built (2026-11-03).
+The purpose is described in the [design principles, section 1.7](design-principles.md). Built 2026-12-18, except templates ([planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md), in Swedish). The text on the starting point and the changes is what it was built from.
 
 **Starting point.** The `stpa-input` branch in hfa-hta lets the analysis file define the columns in `meta.columns`: `id`, `label`, `type` (`text`, `list` or `select`), `options`, `visible` and `order`. Built-in columns can be relabelled, and other ids become custom text columns stored on each TTA row. In the tool, columns can only be shown and hidden. The AI panel on the `claude/ai-assistant` branch has the six built-in HEI fields and their meaning fixed in its system prompt, does not see custom columns, and deletes them when a suggestion is applied (`replaceState` calls `normalizeTtaRecords` without the column list).
 
@@ -271,14 +262,12 @@ The purpose is described in the [design principles, section 1.7](design-principl
 | `hta-ai.js`: system prompt | Split into a method-independent part (HTA, the scribe role, the patch format) and a column part built from `meta.columns` with label, description, type and options. |
 | `hta-ai.js`: context and patch | The AI gets every visible column and its values, custom ones included. A patch is checked against the columns: unknown fields are rejected, and for `select` the value must be one of the options. |
 | `hta-app.js`: `replaceState` | Passes the column list to `normalizeTtaRecords`, so custom columns are not deleted. |
-| `data/`: templates | Templates as JSON, for example HEI (HRA) and Input to STPA. A template fills in `meta.columns` and the column descriptions. |
 
 **Order:**
 
 1. Merge `stpa-input` into `main` in hfa-hta.
 2. The `description` field and editing of headers and columns.
 3. The AI adapter reads the columns, and `replaceState` is fixed.
-4. Templates.
 
 **The AI changes the columns (built 2026-12-18).** A patch may have `"columns"`, applied before the rows so that the same patch can fill a new column. Each entry names a column by its field name `id`: an existing column gets a new `label`, `description`, `type` (`text`, `list`, `select`), `options`, `visible` and `position` (0-based place among the columns; *Task Step* always comes first); a new column needs a `label` and gets a camelCase field name; `{"id": …, "remove": true}`, or the field name in `remove`, removes the column and its values. A type change converts the values (list ↔ text with commas) and clears values that are not one of the options. `replaceState` takes `meta.columns` when they are given. The prompt describes this with an example built from the analysis, and the quick action *Suggest columns* asks for proposals. A Before/After/Difference view of column changes (design principles, 1.3) comes later.
 
@@ -311,99 +300,7 @@ A future tool therefore gets the same panel by loading `ai-assist.js` and callin
 
 STPA Workbench no longer has a provider or MCP layer of its own; it was removed when the tool moved to the shared panel.
 
-## 11. The AI Panel: Traceability to the Source Material (planned)
+## 11. The AI Panel: Traceability to the Source Material
 
-Planned support for tracing the changes the AI panel makes in a model back to the source material. The purpose, the interface and the decisions are in the [design principles, section 1.8](design-principles.md). None of this is built (2026-11-18).
+Planned, not built. The solution is described in [planerat/sparbarhet.md](planerat/sparbarhet.md) (in Swedish).
 
-**Layers and responsibilities.** The model files carry only light references; the heavy parts sit in the panel and the hub.
-
-| Layer | Responsibility |
-|---|---|
-| Model file (HTA, Bowtie, STPA, FETA) | Optional field `sources` per element. Plain data the tool does not have to interpret. |
-| The AI panel (`ai-assist.js`) | The contract: the AI must return source references per change, and the panel verifies the quotes against the source text. |
-| Storage adapter | Fetches and stores sources. In single-file mode the sources are embedded in the model file; in project mode they are in the project folder's source library, `kallor.json`. |
-| HFA Hub (planned extension, [design-hub.en.md](design-hub.en.md)) | Opens the same project folder and shows several analyses at once: the sources with highlights, and reverse lookup across all the project's models. |
-
-**Source.**
-
-```json
-{
-  "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
-  "title": "Accident investigation X, final report",
-  "hash": "sha256:...",
-  "origin": "chat-paste | file",
-  "granularity": "line | paragraph",
-  "replaces": "1e8b7a64-0f2d-4b39-a1c5-7e9d3c2f6b18",
-  "segments": [
-    { "id": "s-0042", "label": "Ch. 3.2, p. 14", "text": "..." }
-  ]
-}
-```
-
-- `uid` is the source's stable id, a UUID as for other elements in a project. The segments' ids apply within the source.
-- `hash` shows that the source has not been changed afterwards.
-- `segments` are lines or paragraphs depending on `granularity`, and give stable ids to point at. `granularity` is locked when the source is first used (1.8, decision 1).
-- `replaces` (optional) points to the source that a new version replaces (1.8, decision 2). The old source stays.
-
-**Source reference in a model element.**
-
-```json
-"sources": [
-  {
-    "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
-    "segmentId": "s-0042",
-    "quote": "exact quote",
-    "prefix": "some text before",
-    "suffix": "some text after",
-    "status": "ai-suggested | verified"
-  }
-]
-```
-
-The quote with `prefix` and `suffix` follows the idea of the *text quote selector* in W3C Web Annotation, so the anchor holds even if the source is reformatted. The same quote search is used when a source is added again with another level or in a new version: the reference moves to the segment where its quote is found, and a reference whose quote is not found is flagged. `status` is per reference, because verification is per reference (1.8, decision 3); an element's status is derived from its references and not stored.
-
-**Starting level.** The first version can make do with `sourceTitle` and `quote` in the element, without segments and without the hub. It is upgraded later without breaking older files.
-
-**Storage interface.** The panel talks only to this interface:
-
-| Function | Does |
-|---|---|
-| `getSource(id)` | Fetches a source with its segments. |
-| `addSource(text, title, granularity)` | Stores a new source, splits it into segments and returns its id. |
-| `findQuote(sourceId, quote)` | Checks that the quote exists and returns the segment. |
-| `elementsUsing(sourceId, segmentId)` | Reverse lookup. In project mode across all analyses in the folder, in single-file mode only in the open model. |
-
-**Two modes, one interface.** In *single-file mode* the sources are embedded in the model file, so an analysis that is passed on carries its sources. In *project mode* the project is a folder of analysis files, and the sources are in a file of their own in the folder, `kallor.json`, the same way as Bowtie's barrier library `bibliotek.json`. Every tool that opens the folder reads the source library itself; the hub is not needed for traceability. The project folder, the stable ids and the link format follow the rules for projects and links between analyses, which are in [planerat/projekt-och-lankar.md](planerat/projekt-och-lankar.md) (in Swedish). Both modes follow the basic requirements of the architecture (section 1): no server, and the sources leave the computer only if the user exports them or sends them to a cloud provider.
-
-`kallor.json`:
-
-```json
-{
-  "defaultGranularity": "paragraph",
-  "sources": [ { "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "title": "Accident investigation X, final report", "...": "..." } ]
-}
-```
-
-`defaultGranularity` is the project's default level for new sources. The file is rewritten only when a source is added or changed, and new sources are added last.
-
-**Flow when a source is added:**
-
-1. The panel asks whether the source is referenced per line or per paragraph, preset to the project's default (`defaultGranularity`; in single-file mode *paragraph*).
-2. The user confirms, and the answer is stored as `granularity` on the source.
-3. Only then is the source sent to the AI.
-
-**AI contract.** Every change the AI proposes is returned as an event:
-
-```json
-{
-  "op": "add | update | delete",
-  "elementId": "barrier-12",
-  "change": { },
-  "sources": [ { "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "segmentId": "s-0042", "quote": "..." } ],
-  "chatTurn": "turn-18"
-}
-```
-
-The panel rejects or flags changes whose quote is not found in the source. The events can also give material for a summary message of the change. The model loosely follows W3C PROV: entity (element, source), activity (chat turn) and agent (the AI or a person). The contract is described in the tool's `schemaPrompt` (section 10), so it applies to every provider.
-
-The change is shown and approved like other AI proposals (design principles 1.3); the source references come along as `ai-suggested`.

@@ -220,11 +220,11 @@ sequenceDiagram
 
 Omställningen till ett fullt stegvis arbetsflöde pågår, och datamodellen kommer att förändras i takt med den.
 
-## 7. AI-stöd: bilder i frågan (planerat)
+## 7. AI-stöd: bilder i frågan
 
-Planerat stöd för att skicka med en bild eller ett skärmklipp i en fråga till språkmodellen. Syftet och gränserna beskrivs i [designprinciperna, avsnitt 1.6](designprinciper.md). Inget av detta är byggt (2026-11-03); AI-panelen beskrivs i avsnitt 10.
+En bild eller ett skärmklipp kan skickas med i en fråga till språkmodellen. Syftet och gränserna beskrivs i [designprinciperna, avsnitt 1.6](designprinciper.md). Byggt i den delade AI-panelen (avsnitt 10).
 
-**I webbläsaren.** Bilden kommer in genom att klistras in (`paste`-händelsen, `clipboardData`), dras in (`drop`) eller väljas med en filknapp. Den skalas ned med `<canvas>` med bibehållna proportioner till den storlek som är inställd (se nedan) och görs om till base64. Inget bibliotek behövs, och offlinefilerna fortsätter att fungera; bara själva AI-anropet kräver nätverk, som tidigare. En fråga består då av text och noll eller flera bilder, och varje leverantör översätter det till sitt format:
+**I webbläsaren.** Bilden klistras in (`paste`) eller dras in (`drop`). PNG, JPEG, GIF och WebP tas emot. Är längsta sidan över 1 568 px skalas den ned med `<canvas>` och görs om till JPEG. Bilden görs om till base64 utan något bibliotek, så offlinefilerna fungerar.
 
 | Leverantör | Format för bilden |
 |---|---|
@@ -235,23 +235,14 @@ Planerat stöd för att skicka med en bild eller ett skärmklipp i en fråga til
 
 **Beslut:**
 
-- **Bildstorlek: standard efter Gemma 4, högre i Settings.** Gränsen anges som yta i megapixel, eftersom modellerna räknar så. Standard är **0,65 megapixel**, vilket motsvarar Gemma 4:s standardbudget på 280 bildtoken (patchar på 16 px, sammanslagna 3 × 3); en större bild skalas ändå ned till den storleken av en server med standardinställning. Under **Settings** kan användaren välja ett högre värde när detaljer behövs, till exempel handskrift på en whiteboard:
-
-  | Värde | Motsvarar |
-  |---|---|
-  | 0,65 MP (standard) | Gemma 4, standardbudget 280 bildtoken. Ungefär 1 070 × 600 px i 16:9. |
-  | 2,6 MP | Gemma 4, högsta budget 1 120 bildtoken, om servern är inställd på det |
-  | 3,75 MP | Claude från Opus 4.7, Sonnet 5 och senare: högst 2 576 px på längsta sidan |
-
-  Längsta sidan begränsas alltid till 2 576 px, eftersom ingen av modellerna har nytta av mer. Ett högre värde ger fler bildtoken och högre kostnad per fråga.
 - **Bilder sparas inte.** Inte i `localStorage`, inte i analysens JSON och inte i Markdown-exporten, som bara noterar att en bild bifogades.
 - **Bilder skickas inte om.** När tidigare frågor skickas med ersätts äldre bilder med en platshållare.
 - **Modell utan bildstöd.** Ett textmodellsfel förklaras i panelen, och bilagan kan inte väljas där det går att avgöra i förväg.
 - **Sekretess.** Bilden går samma väg som strukturen (avsnitt 1): till molnleverantören om en sådan valts, annars stannar den i det egna nätet med en lokal modell som kan läsa bilder.
 
-## 8. HTA: anpassningsbara TTA-kolumner och AI-stödet (planerat)
+## 8. HTA: anpassningsbara TTA-kolumner och AI-stödet
 
-Syftet beskrivs i [designprinciperna, avsnitt 1.7](designprinciper.md). Inget av detta är byggt (2026-11-03).
+Syftet beskrivs i [designprinciperna, avsnitt 1.7](designprinciper.md). Byggt 2026-12-18, utom mallar ([planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md)). Texten om utgångsläge och ändringar är underlaget som det byggdes efter.
 
 **Utgångsläge.** Grenen `stpa-input` i hfa-hta låter analysfilen ange kolumnerna i `meta.columns`: `id`, `label`, `type` (`text`, `list` eller `select`), `options`, `visible` och `order`. Inbyggda kolumner kan döpas om, och andra id blir egna textkolumner som sparas på varje TTA-rad. I verktyget kan kolumner bara visas och döljas. AI-panelen på grenen `claude/ai-assistant` har de sex inbyggda HEI-fälten och deras betydelse fasta i systemprompten, ser inte egna kolumner och raderar dem när ett förslag tillämpas (`replaceState` anropar `normalizeTtaRecords` utan kolumnlistan).
 
@@ -271,14 +262,12 @@ Syftet beskrivs i [designprinciperna, avsnitt 1.7](designprinciper.md). Inget av
 | `hta-ai.js`: systemprompt | Delas i en del som inte beror på metoden (HTA, skribentrollen, patchformatet) och en kolumndel som byggs från `meta.columns` med etikett, beskrivning, typ och alternativ. |
 | `hta-ai.js`: kontext och patch | AI:n får alla synliga kolumner och deras värden, även egna. En patch kontrolleras mot kolumnerna: okända fält avvisas, och för `select` måste värdet vara ett av alternativen. |
 | `hta-app.js`: `replaceState` | Skickar med kolumnlistan till `normalizeTtaRecords`, så att egna kolumner inte raderas. |
-| `data/`: mallar | Mallar som JSON, till exempel HEI (HRA) och Underlag till STPA. En mall fyller i `meta.columns` och kolumnernas beskrivningar. |
 
 **Ordning:**
 
 1. Merga `stpa-input` till `main` i hfa-hta.
 2. Fältet `description` och redigering av rubriker och kolumner.
 3. AI-adaptern läser kolumnerna, och `replaceState` rättas.
-4. Mallar.
 
 **AI:n ändrar kolumnerna (byggt 2026-12-18).** En patch kan ha `"columns"`, som tillämpas före raderna så att samma patch kan fylla en ny kolumn. Varje post anger en kolumn med sitt fältnamn `id`: en befintlig kolumn får nya `label`, `description`, `type` (`text`, `list`, `select`), `options`, `visible` och `position` (0-baserad plats bland kolumnerna, *Task Step* står alltid först); en ny kolumn behöver `label` och får ett fältnamn i camelCase; `{"id": …, "remove": true}`, eller fältnamnet i `remove`, tar bort kolumnen och dess värden. Ett typbyte konverterar värdena (lista ↔ text med kommatecken) och tömmer värden som inte är ett av alternativen. `replaceState` tar emot `meta.columns` när de anges. Prompten beskriver detta med ett exempel byggt från analysen, och snabbvalet *Suggest columns* ber om förslag. En vy med Före/Efter/Skillnad för kolumnändringar (designprinciperna, 1.3) kommer senare.
 
@@ -313,99 +302,7 @@ Ett kommande verktyg får alltså samma panel genom att ladda `ai-assist.js` och
 
 STPA Workbench har inget eget leverantörs- eller MCP-lager längre; det togs bort när verktyget gick över till den gemensamma panelen.
 
-## 11. AI-panelen: spårbarhet till källmaterialet (planerat)
+## 11. AI-panelen: spårbarhet till källmaterialet
 
-Planerat stöd för att spåra ändringar som AI-panelen gör i en modell tillbaka till källmaterialet. Syftet, gränssnittet och besluten beskrivs i [designprinciperna, avsnitt 1.8](designprinciper.md). Inget av detta är byggt (2026-11-18).
+Planerat, inte byggt. Lösningen står i [planerat/sparbarhet.md](planerat/sparbarhet.md).
 
-**Lager och ansvar.** Modellfilerna bär bara lätta referenser; det tunga ligger i panelen och i hubben.
-
-| Lager | Ansvar |
-|---|---|
-| Modellfil (HTA, Bowtie, STPA, FETA) | Valfritt fält `sources` per element. Ren data som verktyget inte behöver tolka. |
-| AI-panelen (`ai-assist.js`) | Kontraktet: AI:n måste returnera källreferenser per ändring, och panelen verifierar citaten mot källtexten. |
-| Lagringsadapter | Hämtar och sparar källor. I enkelfilsläge bäddas källorna in i modellfilen; i projektläge ligger de i projektmappens källbibliotek, `kallor.json`. |
-| HFA Hub (planerad utbyggnad, [design-hub.md](design-hub.md)) | Öppnar samma projektmapp och visar flera analyser samtidigt: källorna med markeringar och omvänd uppslagning över projektets alla modeller. |
-
-**Källa.**
-
-```json
-{
-  "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
-  "title": "Olycksutredning X, slutrapport",
-  "hash": "sha256:...",
-  "origin": "chat-paste | file",
-  "granularity": "line | paragraph",
-  "replaces": "1e8b7a64-0f2d-4b39-a1c5-7e9d3c2f6b18",
-  "segments": [
-    { "id": "s-0042", "label": "Kap 3.2, s. 14", "text": "..." }
-  ]
-}
-```
-
-- `uid` är källans stabila id, ett UUID som för andra element i ett projekt. Segmentens id gäller inom källan.
-- `hash` visar att källan inte har ändrats i efterhand.
-- `segments` är rader eller stycken beroende på `granularity`, och ger stabila id:n att peka på. `granularity` låses när källan används första gången (1.8, beslut 1).
-- `replaces` (valfritt) pekar på den källa som en ny version ersätter (1.8, beslut 2). Den gamla källan ligger kvar.
-
-**Källreferens i ett modellelement.**
-
-```json
-"sources": [
-  {
-    "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55",
-    "segmentId": "s-0042",
-    "quote": "exakt citat",
-    "prefix": "lite text före",
-    "suffix": "lite text efter",
-    "status": "ai-suggested | verified"
-  }
-]
-```
-
-Citatet med `prefix` och `suffix` följer idén med *text quote selector* i W3C Web Annotation, så att ankaret håller även om källan formateras om. Samma citatsökning används när en källa läggs in på nytt med en annan nivå eller i en ny version: referensen flyttas till det segment där citatet hittas, och en referens vars citat inte hittas flaggas. `status` finns per referens, eftersom verifieringen sker per referens (1.8, beslut 3); ett elements status räknas fram ur dess referenser och sparas inte.
-
-**Startnivå.** Första versionen kan nöja sig med `sourceTitle` och `quote` i elementet, utan segment och utan hubb. Den uppgraderas senare utan att äldre filer går sönder.
-
-**Lagringsgränssnitt.** Panelen talar bara med det här gränssnittet:
-
-| Funktion | Gör |
-|---|---|
-| `getSource(id)` | Hämtar en källa med dess segment. |
-| `addSource(text, title, granularity)` | Sparar en ny källa, delar upp den i segment och returnerar id. |
-| `findQuote(sourceId, quote)` | Kontrollerar att citatet finns och returnerar segmentet. |
-| `elementsUsing(sourceId, segmentId)` | Omvänd uppslagning. I projektläge över alla analyser i mappen, i enkelfilsläge bara i den öppna modellen. |
-
-**Två lägen, samma gränssnitt.** I *enkelfilsläge* bäddas källorna in i modellfilen, så att en analys som skickas vidare har sina källor med sig. I *projektläge* är projektet en mapp med analysfiler, och källorna ligger i en egen fil i mappen, `kallor.json`, på samma sätt som Bowties barriärbibliotek `bibliotek.json`. Varje verktyg som öppnar mappen läser källbiblioteket själv; hubben behövs inte för spårbarheten. Projektmappen, de stabila id:na och länkformatet följer reglerna för projekt och länkar mellan analyser, som står i [planerat/projekt-och-lankar.md](planerat/projekt-och-lankar.md). Båda lägena följer arkitekturens grundkrav (avsnitt 1): ingen server, och källorna lämnar datorn bara om användaren exporterar dem eller skickar dem till en molnleverantör.
-
-`kallor.json`:
-
-```json
-{
-  "defaultGranularity": "paragraph",
-  "sources": [ { "uid": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "title": "Olycksutredning X, slutrapport", "...": "..." } ]
-}
-```
-
-`defaultGranularity` är projektets standardnivå för nya källor. Filen skrivs bara om när en källa läggs till eller ändras, och nya källor läggs sist.
-
-**Flöde när en källa läggs in:**
-
-1. Panelen frågar om källan ska refereras per rad eller per stycke, förvalt enligt projektets standard (`defaultGranularity`; i enkelfilsläge *stycke*).
-2. Användaren bekräftar, och svaret sparas som `granularity` på källan.
-3. Först därefter skickas källan till AI:n.
-
-**AI-kontrakt.** Varje ändring som AI:n föreslår returneras som en händelse:
-
-```json
-{
-  "op": "add | update | delete",
-  "elementId": "barrier-12",
-  "change": { },
-  "sources": [ { "sourceId": "9c41f2d0-5b1e-4c7a-8f3e-2d6a1b7c0e55", "segmentId": "s-0042", "quote": "..." } ],
-  "chatTurn": "turn-18"
-}
-```
-
-Panelen avvisar eller flaggar ändringar vars citat inte hittas i källan. Händelserna kan också ge underlag till ett sammanfattande meddelande för ändringen. Modellen följer löst W3C PROV: entitet (element, källa), aktivitet (chattur) och agent (AI:n eller människan). Kontraktet beskrivs i verktygets `schemaPrompt` (avsnitt 10), så det gäller alla leverantörer.
-
-Ändringen visas och godkänns som andra AI-förslag (designprinciperna 1.3); källreferenserna följer med som `ai-suggested`.

@@ -20,22 +20,7 @@ The hub is the way into the HFA tools: a page that shows which tools exist and o
 
 The colours are hand-written copies of `tokens.json`, as in the other tools. The tests in `tests/hub/` and `tests/shared/` check the page.
 
-## 3. Projects and the source library (planned)
+## 3. Projects and the source library
 
-The hub is extended so that it can open a project. It stays a page without a server (the architecture, section 1).
+Planned, not built. The decision is in [planerat/hub-projekt.md](planerat/hub-projekt.md) (in Swedish).
 
-**Decisions (2026-12-10).** Projects follow the same rules as Bowtie's project mode, which are in [planerat/projekt-och-lankar.md](planerat/projekt-och-lankar.md) (in Swedish):
-
-1. **A project is a folder** of analysis files (JSON). Every tool can open the folder itself; the hub opens the same folder. There is no separate project file.
-2. **The models are separate files** (decided 2026-11-18), so each model can be opened and used in its own tool without the hub, also as a single file. Links between them are loose references: the target file's name in the folder and the target element's stable id (`uid`).
-3. **The source library is a file in the folder**, `kallor.json`, the same way as Bowtie's barrier library `bibliotek.json`. Each source is added once and can be used by every model in the project.
-4. **The project's default level** for new sources, *line* or *paragraph*, is in `kallor.json`. The panel suggests it when a source is added, and the user can choose the other (1.8).
-5. **The tools read the source library themselves** when the project is open. Traceability therefore does not need the hub.
-6. **The hub is the exception to the rule that one analysis is shown at a time.** The tools show one analysis at a time with links between them. The hub is where the project is seen as a whole:
-    - the project's analyses and sources in an overview,
-    - a source with highlights on the places the models build on,
-    - reverse lookup: select text in a source and see which elements in all the project's analyses build on it, with a link to the element in its tool.
-
-The hub does not change the analyses. It reads the folder and opens the tool for the analysis to be changed.
-
-**Open:** what the hub looks like with a project open. It is drawn in Penpot before anything is built.

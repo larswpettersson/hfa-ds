@@ -110,6 +110,18 @@ sequenceDiagram
 
 ## 6. Verktygen i webbläsaren
 
+**Status per 2027-01-01.** Allt i det här dokumentet är planerat om inget annat står här:
+
+| Avsnitt | Beslutat | Infört |
+|---|---|---|
+| 6.1 Rena gränssnitt | Ja, som princip | Nej, gränssnittet finns inte |
+| 6.2 Koppling till hubben | Förslag | Nej. Hubben länkar redan till verktygen |
+| 6.3 3PP-villkor | Ja | Delvis: en granskning görs i `docs/3pp` (eget arbete) |
+| 6.4 Storlek | Ja, som riktmärke | Offlinefilerna ligger under gränsen; inget kontrollerar det |
+| 6.5 Läsbar kod | Ja | Inte kontrollerat mot koden |
+| 6.6 Granskning och checksummor | Ja | Nej |
+| 6.7 Säkerhetsåtgärder | Ja, att de ska planeras | Nej |
+
 Verktygen får två sätt att lagra: **mapp** (som i dag) och **server**. I Bowtie går skarven redan vid inläsning och sparning i `scripts/bowtie-project.js` (hfa-bowtie PR 20). Serverdelen skrivs i en fil med originalet i hfa-ds och kopieras till verktygen, som AI-panelen ([arkitekturen](../arkitektur.md), avsnitt 10).
 
 ```mermaid
