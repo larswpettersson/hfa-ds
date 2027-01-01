@@ -164,11 +164,20 @@ flowchart LR
 
 ### 6.3 Beroenden till tredje part (3PP)
 
-- **Verktygen i webbläsaren har inga paket utifrån**, och så förblir det ([arkitekturen](../arkitektur.md), avsnitt 1). Det håller också offlinefilerna enkla.
-- **Servern behöver några få** (webbramverk, databasdrivrutin, inloggning). Ett paket tas bara in om det har lång livslängd, aktivt underhåll och en öppen licens.
-- **Listan hålls på ett ställe** (`package.json` med låsfil), med skälet till varje paket, och bevakas för säkerhetsrättningar.
+**Det går att ta in bibliotek, tjänster, API:er och utvecklingsmiljöer som uppfyller 3PP-villkoren.** Villkoren vägs ihop, inget räcker ensamt:
 
+| Villkor | Fråga att besvara |
+|---|---|
+| Livslängd | Har det funnits ett tag, och finns en plan framåt? |
+| Support och community | Finns det aktiva underhållare, mer än en person, och får frågor och fel svar? |
+| Licens | Är licensen förenlig med hur vi använder och sprider verktygen? |
+| Säkerhet | Rapporteras och rättas sårbarheter, och kan vi bevaka dem? |
+| Utbytbarhet | Bygger det på öppna standarder, och kan vi byta ut det om stödet upphör? |
 
+- **Listan hålls på ett ställe** (för servern `package.json` med låsfil), med version, licens och skälet till varje val.
+- **Verktygen i webbläsaren** har i dag inga paket utifrån. Ett paket tas in där bara om det uppfyller villkoren och kan bäddas in i offlinefilen, så att inget hämtas från nätet ([arkitekturen](../arkitektur.md), avsnitt 1). Den första gången det sker ska avsnitt 1 uppdateras.
+
+## 7. Drift med Kustomize och byggordning
 
 ```
 deploy/
