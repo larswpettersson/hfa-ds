@@ -125,7 +125,7 @@ The visualisation is made in Penpot (HFA DS), in the HTA tool's own layout, and 
 - **Image in the document:** boards are exported as SVG or PNG to `docs/img/` and shown with `![…](img/…)`. The image links to the prototype.
 - **Link to the prototype:** a share link from Penpot's View mode (*Share → Get link*), which opens without a Penpot account. *The link is added when the prototype exists.*
 
-### 1.6 Images in the AI support (planned)
+### 1.6 Images in the AI support
 
 The user should be able to give the AI an image along with the question: a photo of the whiteboard from a workshop, a screenshot of an instruction or a regulation, or a sketch of a bowtie from an earlier meeting. This fits the AI as scribe in 1.5: it phrases what the group has already worked out, for example an HTA tree drawn on the board.
 
@@ -135,7 +135,7 @@ The user should be able to give the AI an image along with the question: a photo
 - **The image does not stay.** It is not saved in the tool or in the export, and it is not sent again with follow-up questions.
 - **Clear about what leaves the computer.** A screenshot can contain more than intended. With a cloud provider this is stated at the attachment; confidential analyses require a local model that reads images.
 
-None of this is built yet (2026-11-03). **It is part of the build of STPA Workbench (decided 2026-11-10):** the function is built in the shared AI panel (`ai-assist.js`, 4.7), so that HTA and Bowtie get it at the same time. The requirements for STPA are in [design-stpa.en.md](design-stpa.en.md) (*STPA-AI-IMG*). The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 7.
+**Current state (2027-01-01):** built in the shared AI panel (`ai-assist.js`, 4.7): an image is pasted or dropped in. The STPA requirements are in [design-stpa.en.md](design-stpa.en.md) (*STPA-AI-IMG*), the technical solution in [ARCHITECTURE.md](ARCHITECTURE.md), section 7. A selectable image size is not built ([planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md), in Swedish).
 
 ### 1.7 Customisable TTA columns
 
@@ -147,31 +147,13 @@ The TTA table in HTA serves different purposes: for example error identification
   - Click a header, or pick the column in the *Columns* panel, to change its name and description. The description shows as a tooltip on the header.
   - **+ Column** adds a column. All columns are equal and can be renamed or removed, except *Task Step*, the link to the task in the HTA tree. A new analysis starts with the HEI columns, and **Reset** brings them back.
   - Changes can be undone and are included when the analysis is exported.
-- **Templates as a starting point.** A choice such as "HEI (HRA)" or "Input to STPA" fills in the columns at once. The template is only a start; the analysis can be changed afterwards.
 - **The AI can also change the columns (decided 2026-12-18).** By default it phrases content in the columns that exist. When the user asks, or the purpose of the analysis calls for it, it proposes changes to the columns themselves: name, description, type and options, order, hidden or shown, new columns and removed ones. The proposal is a patch with `"columns"`; it is shown and applied like any other suggestion: nothing changes until the user presses *Apply to editor*, and *Revert* or Ctrl/⌘+Z undoes it. *Task Step* cannot be changed or removed. **The user is told** in the AI panel's welcome text, by the quick action *Suggest columns*, in the help dialog (*?*) and in the *Columns* panel. A Before/After/Difference view of column changes (1.3) comes later.
 
-**Current state (2026-12-18):** the columns are in `meta.columns` with descriptions, they can be edited in the table, the AI follows them and can change them (`HTA-AI-COL-1` to `8` in `design-hta.en.md`). Templates are not built. The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 8.
+**Current state (2026-12-18):** the columns are in `meta.columns` with descriptions, they can be edited in the table, the AI follows them and can change them (`HTA-AI-COL-1` to `8` in `design-hta.en.md`). Templates are not built. The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 8. Templates are planned in [planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md) (in Swedish).
 
-### 1.8 Traceability to the source material (planned)
+### 1.8 Traceability to the source material
 
-What the AI panel brings into a model must be traceable back to its source, for example an accident investigation or a requirements document pasted into the panel. From an element in HTA, Bowtie, STPA or FETA, one should be able to go to the exact paragraph or line the information came from.
-
-- **Every change carries its sources.** For each change it proposes, the AI states which place in the source it builds on, with a verbatim quote. The panel checks that the quote is in the source and otherwise flags or rejects the proposal.
-- **The user chooses the reference level per source:** *line* for requirements documents with one requirement per line (for example ERA's CSM Monitoring and CSM RA) or *paragraph* for running text (for example accident investigations). The panel asks when the source is added, preset to the project's default, and only then is the source sent to the AI. The question is an ordinary function of the panel, not a tool call to the model, so it works the same with every provider, local models included.
-- **An element can have many source references**, from several parts of one or more documents.
-- **AI-suggested and verified look different.** The user verifies each source reference on its own. An element counts as verified when all its references are, and the difference shows in the diagram by shape or symbol, not only colour (as in 1.3).
-- **A click on an element** shows the quote and the source, with a button that jumps to the place in the source. **Selected text in the source** shows which elements build on it. In a project that covers all the project's analyses, and the hub shows them at once ([design-hub.en.md](design-hub.en.md)).
-- **The same panel everywhere.** Traceability is built in the shared AI panel (`ai-assist.js`, 4.7) and works the same in every tool and in the hub. The only difference is where the sources are stored: in the model file when a single file is open, and in the project folder's source library when a project is open.
-
-**Decisions (2026-11-18):**
-
-1. **The reference level is locked when the source is first used.** Whoever wants another level adds the source again with that level. The panel then moves the references by searching for their quotes.
-2. **A new version of a source becomes a new source** that points to the one it replaces. References whose quote is still there unchanged are moved when the user approves; the others are flagged. The old version stays, so it remains clear what an older reference was based on.
-3. **Verification is per source reference**, not per element (the point above).
-
-**Open:** whether an approved proposal (1.3) also verifies its source references, or whether verification is a step of its own. The question stays open until it has been tried in the design in Penpot.
-
-None of this is built or drawn yet (2026-11-18); the interface is to be sketched in Penpot. The technical solution is described in [ARCHITECTURE.md](ARCHITECTURE.md), section 11.
+Planned, not built. The rules are in [planerat/sparbarhet.md](planerat/sparbarhet.md) (in Swedish) and move back here once built.
 
 ## 2. Typography
 
@@ -552,7 +534,7 @@ Between all panels in all tools there is a **drag bar** for changing the width o
 - **Keyboard:** the arrows ←/→ change the width when the bar has focus, as the AI panel's drag bar does today (`ai-resize`, 4.7). The bar has `role="separator"`.
 - Drag bars replace buttons that only change the panel width.
 
-**Current state (2026-11-09):** drawn in Penpot for STPA, not built. The AI panel has an invisible drag bar today (8 px, visible only on hover). The states for hover and dragging are not drawn.
+**Current state (2027-01-01):** drag bars exist in STPA, FETA and HTA. Bowtie has none. Their appearance has not been compared with the component.
 
 ### 4.12 Views open and close with ▾
 
@@ -746,7 +728,7 @@ The user must be able to build and change the structure of the analysis directly
 - **Links between existing objects** are changed in the tables, not with link modes of their own (5.1).
 - **Diagram and tables are two ways into the same model.** The selection is shared and the text is edited in the table (5.9).
 
-**Current state (2026-11-08):** not built, and *Add Above* is postponed. STPA is the first tool (see [design-stpa.en.md](design-stpa.en.md)). HTA has *C*, *S* and *D* today, with the tool's own words *Child*, *Sibling* and *Duplicate*; aligning the words in all tools is a separate decision. FETA (2026-12-10, `design-feta.en.md` decision 19) has *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* and *Add Consequence* with underlined keys, and builds **outward** and **inward** from the top event instead of above and below, since the cause and consequence sides are mirrored and the orientation can be turned; Shift+click selects several siblings for G and B.
+**Current state (2027-01-01):** STPA has *Add Below* (B) and *Add Beside* (S); *Add Above* is postponed. The other points have not been checked against the code. STPA was the first tool (see [design-stpa.en.md](design-stpa.en.md)). HTA has *C*, *S* and *D* today, with the tool's own words *Child*, *Sibling* and *Duplicate*; aligning the words in all tools is a separate decision. FETA (2026-12-10, `design-feta.en.md` decision 19) has *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* and *Add Consequence* with underlined keys, and builds **outward** and **inward** from the top event instead of above and below, since the cause and consequence sides are mirrored and the orientation can be turned; Shift+click selects several siblings for G and B.
 
 ### 5.11 A click selects the object, Enter edits its text
 

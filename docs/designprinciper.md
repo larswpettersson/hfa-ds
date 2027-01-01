@@ -125,7 +125,7 @@ Visualiseringen görs i Penpot (HFA DS), med HTA-verktygets egen layout, och kop
 - **Bild i dokumentet:** boards exporteras som SVG eller PNG till `docs/img/` och visas med `![…](img/…)`. Bilden länkar till prototypen.
 - **Länk till prototypen:** en delningslänk från Penpots View mode (*Share → Get link*), som kan öppnas utan Penpot-konto. *Länk läggs in när prototypen finns.*
 
-### 1.6 Bilder i AI-stödet (planerat)
+### 1.6 Bilder i AI-stödet
 
 Användaren ska kunna ge AI:n en bild tillsammans med frågan: ett foto av whiteboarden från en workshop, ett skärmklipp av en instruktion eller ett regelverk, eller en skiss av en bowtie från ett tidigare möte. Det passar AI:n som skribent i 1.5: den formulerar det gruppen redan har tagit fram, till exempel ett HTA-träd som ritats på tavlan.
 
@@ -135,7 +135,7 @@ Användaren ska kunna ge AI:n en bild tillsammans med frågan: ett foto av white
 - **Bilden stannar inte kvar.** Den sparas inte i verktyget eller i exporten och skickas inte om vid följdfrågor.
 - **Tydligt vad som lämnar datorn.** Ett skärmklipp kan innehålla mer än man tänkt. Vid en molnleverantör ska det framgå vid bilagan; för sekretessbelagda analyser krävs en lokal modell med bildstöd.
 
-Inget av detta är byggt ännu (2026-11-03). **Det ingår i bygget av STPA Workbench (beslutat 2026-11-10):** funktionen byggs i den delade AI-panelen (`ai-assist.js`, 4.7), så att HTA och Bowtie får den samtidigt. Kraven för STPA står i [design-stpa.md](design-stpa.md) (*STPA-AI-IMG*). Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 7.
+**Nuläge (2027-01-01):** byggt i den delade AI-panelen (`ai-assist.js`, 4.7): bilden klistras in eller dras in. Kraven för STPA står i [design-stpa.md](design-stpa.md) (*STPA-AI-IMG*), den tekniska lösningen i [arkitektur.md](arkitektur.md), avsnitt 7. Valbar bildstorlek är inte byggd ([planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md)).
 
 ### 1.7 Anpassningsbara TTA-kolumner
 
@@ -147,31 +147,13 @@ TTA-tabellen i HTA används för olika syften: t.ex. felidentifiering enligt HEI
   - Klicka på en rubrik, eller välj kolumnen i panelen *Columns*, för att ändra namn och beskrivning. Beskrivningen visas som verktygstips på rubriken.
   - **+ Kolumn** lägger till en kolumn. Alla kolumner är likvärdiga och kan döpas om eller tas bort, utom *Task Step*, som är kopplingen till uppgiften i HTA-trädet. En ny analys börjar med HEI-kolumnerna, och **Reset** tar tillbaka dem.
   - Ändringar går att ångra och följer med när analysen exporteras.
-- **Mallar som utgångspunkt.** Ett val som "HEI (HRA)" eller "Underlag till STPA" fyller i kolumnerna på en gång. Mallen är bara en start; analysen kan ändras efteråt.
 - **AI:n kan också ändra kolumnerna (beslutat 2026-12-18).** I första hand formulerar den innehåll i de kolumner som finns. När användaren ber om det, eller analysens syfte kräver det, föreslår den ändringar av själva kolumnerna: namn, beskrivning, typ och alternativ, ordning, dold eller visad, nya kolumner och borttagna. Förslaget är en patch med `"columns"`; det visas och tillämpas som andra förslag: inget ändras förrän användaren trycker *Apply to editor*, och *Revert* eller Ctrl/⌘+Z ångrar det. *Task Step* går inte att ändra eller ta bort. **Användaren får veta det** i AI-panelens välkomsttext, genom snabbvalet *Suggest columns*, i hjälpdialogen (*?*) och i panelen *Columns*. En vy med Före/Efter/Skillnad för kolumnändringar (1.3) kommer senare.
 
-**Nuläge (2026-12-18):** kolumnerna finns i `meta.columns` med beskrivningar, de går att ändra i tabellen, AI:n följer dem och kan ändra dem (`HTA-AI-COL-1` till `8` i `design-hta.md`). Mallar är inte byggda. Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 8.
+**Nuläge (2026-12-18):** kolumnerna finns i `meta.columns` med beskrivningar, de går att ändra i tabellen, AI:n följer dem och kan ändra dem (`HTA-AI-COL-1` till `8` i `design-hta.md`). Mallar är inte byggda ([planerat/ai-panel-och-hta.md](planerat/ai-panel-och-hta.md)). Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 8.
 
-### 1.8 Spårbarhet till källmaterialet (planerat)
+### 1.8 Spårbarhet till källmaterialet
 
-Det som AI-panelen för in i en modell ska gå att spåra tillbaka till källan, till exempel en olycksutredning eller ett kravdokument som klistrats in i panelen. Från ett element i HTA, Bowtie, STPA eller FETA ska man kunna gå till exakt det stycke eller den rad som informationen kom från.
-
-- **Varje ändring bär sina källor.** AI:n anger för varje föreslagen ändring vilket ställe i källan den bygger på, med ett ordagrant citat. Panelen kontrollerar att citatet finns i källan och flaggar eller avvisar förslaget annars.
-- **Användaren väljer referensnivå per källa:** *rad* för kravdokument med ett krav per rad (till exempel ERA:s CSM Monitoring och CSM RA) eller *stycke* för löpande text (till exempel olycksutredningar). Panelen frågar när källan läggs in, förvalt enligt projektets standardnivå, och först därefter skickas källan till AI:n. Frågan är en vanlig funktion i panelen, inte ett verktygsanrop till modellen, så den fungerar likadant med alla leverantörer, även lokala modeller.
-- **Ett element kan ha många källreferenser**, från flera delar av ett eller flera dokument.
-- **AI-föreslaget och verifierat ser olika ut.** Varje källreferens verifieras för sig av användaren. Ett element räknas som verifierat när alla dess referenser är det, och skillnaden syns i diagrammet med form eller symbol, inte bara färg (som i 1.3).
-- **Klick på ett element** visar citatet och källan, med en knapp som hoppar till stället i källan. **Markerad text i källan** visar vilka element som bygger på den. I ett projekt gäller det projektets alla analyser, och hubben visar dem samtidigt ([design-hub.md](design-hub.md)).
-- **Samma panel överallt.** Spårbarheten byggs i den delade AI-panelen (`ai-assist.js`, 4.7) och fungerar likadant i alla verktyg och i hubben. Det enda som skiljer är var källorna lagras: i modellfilen när en enskild fil är öppen, och i projektmappens källbibliotek när ett projekt är öppet.
-
-**Beslut (2026-11-18):**
-
-1. **Referensnivån låses när källan används första gången.** Den som vill byta nivå lägger in källan på nytt med den andra nivån. Panelen flyttar då referenserna genom att söka upp citaten.
-2. **En ny version av en källa blir en ny källa** som pekar på den den ersätter. Referenser vars citat finns kvar oförändrat flyttas när användaren godkänner det, och de övriga flaggas. Den gamla versionen finns kvar, så att det går att se vad en äldre referens byggde på.
-3. **Verifiering sker per källreferens**, inte per element (punkten ovan).
-
-**Öppet:** om ett godkänt förslag (1.3) också verifierar dess källreferenser, eller om verifieringen är ett eget steg. Frågan står öppen tills den har prövats i designen i Penpot.
-
-Inget av detta är byggt eller ritat ännu (2026-11-18); gränssnittet ska skissas i Penpot. Den tekniska lösningen beskrivs i [arkitektur.md](arkitektur.md), avsnitt 11.
+Planerat, inte byggt. Reglerna står i [planerat/sparbarhet.md](planerat/sparbarhet.md) och flyttas tillbaka hit när de är byggda.
 
 ## 2. Typografi
 
@@ -553,7 +535,7 @@ Mellan alla paneler i alla verktyg finns ett **dragfält** för att ändra panel
 - **Tangentbord:** pilarna ←/→ ändrar bredden när fältet har fokus, som AI-panelens dragfält gör i dag (`ai-resize`, 4.7). Fältet har `role="separator"`.
 - Dragfält ersätter knappar som bara ändrar panelbredd.
 
-**Nuläge (2026-11-09):** ritad i Penpot för STPA, inte byggd. AI-panelen har ett osynligt dragfält i dag (8 px, syns först vid hover). Tillstånden för hover och dragning är inte ritade.
+**Nuläge (2027-01-01):** dragfält finns i STPA, FETA och HTA. Bowtie har inget. Utseendet är inte jämfört med komponenten.
 
 ### 4.12 Vyer öppnas och stängs med ▾
 
@@ -747,7 +729,7 @@ Användaren ska kunna bygga och ändra analysens struktur direkt i diagrammet, m
 - **Kopplingar mellan befintliga objekt** ändras i tabellerna, inte med egna länklägen (5.1).
 - **Diagram och tabeller är två vägar till samma modell.** Markeringen delas och texten redigeras i tabellen (5.9).
 
-**Nuläge (2026-11-08):** inte byggt, och *Add Above* skjuts upp. STPA är första verktyget (se [design-stpa.md](design-stpa.md)). HTA har i dag *C*, *S* och *D* med verktygets egna ord *Child*, *Sibling* och *Duplicate*; att samordna orden i alla verktyg är ett eget beslut. FETA (2026-12-10, `design-feta.md` beslut 19) har *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* och *Add Consequence* med understrukna tangenter, och bygger **utåt** och **inåt** från topphändelsen i stället för ovanför och nedanför, eftersom orsaks- och konsekvenssidan är speglade och orienteringen kan vändas; Shift+klick väljer flera syskon för G och B.
+**Nuläge (2027-01-01):** STPA har *Add Below* (B) och *Add Beside* (S); *Add Above* är uppskjutet. Övriga punkter är inte kontrollerade mot koden. STPA var första verktyget (se [design-stpa.md](design-stpa.md)). HTA har *C*, *S* och *D* med verktygets egna ord *Child*, *Sibling* och *Duplicate*; att samordna orden i alla verktyg är ett eget beslut. FETA (2026-12-10, `design-feta.md` beslut 19) har *Add Cause*, *Add Sibling*, *Add Gate Event*, *Add Preventive Barrier*, *Add Reactive Barrier* och *Add Consequence* med understrukna tangenter, och bygger **utåt** och **inåt** från topphändelsen i stället för ovanför och nedanför, eftersom orsaks- och konsekvenssidan är speglade och orienteringen kan vändas; Shift+klick väljer flera syskon för G och B.
 
 ### 5.11 Ett klick markerar objektet, Enter redigerar texten
 
